@@ -1,6 +1,16 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 12 (backend) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | **285 aprovados**, 3 pulados por desenho (`externo`); ruff, mypy strict, contrato e `pnpm typecheck` aprovados; `pip-audit` sem vulnerabilidades |
+| IA no PG real (`test_ia.py`, 8; documentos **sintéticos** "TESTE"; provedor FALSO, sem rede/custo) | **"posso pagar combustível com a emenda 71100002?"** → emenda confirmada (CGU, fixture do piloto), pagamentos R$ 227.282,00 com ressalva de saldo, **plano ausente**, **elegibilidade não verificada**, autorização `requer_revisao_juridica`, nenhuma linguagem de autorização; despesa condicionada continua sem autorização; **documento malicioso** (injeção + tags) com **modelo comprometido** → afirmação de autorização bloqueada, tags escapadas, alerta de injeção; **citação inexistente/inventada** descartada; **acesso cruzado** (dossiê de A → 404 para B; busca de B não vê trechos de A; histórico/revisão isolados); orçamento zero não chama o provedor; custo registrado (0,014 USD); habilitação/política/permissões/revisão; PDF de 2 páginas citado na página 2; PDF ilegível vira lacuna |
+| Unidades (`test_ia_unidades.py`, 24) | bloqueio de autorização (5 frases) sem falso positivo em negações (5); injeção PT/EN (5); minimização; divisão em trechos; formatos; preços; **contrato do SDK Anthropic** com transporte simulado (endpoint, Bearer, `anthropic-version`, beta de fallback, `output_config`, sem `tools`); recusa e erro; Haiku sem fallback; host fora da lista e modelo sem preço recusados; chave exigida no servidor |
+| Invariante de contrato | pegou colisão `RevisaoIn` (IA × importações) que quebraria o frontend — renomeado `RevisaoRespostaIA` |
+| Provedor real | **não executado** (sem chave; chamada paga — P25) |
+| Banco dev | migração 0013 aplicada |
+
 ## Etapa 13 (backend) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

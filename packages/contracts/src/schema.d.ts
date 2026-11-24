@@ -781,6 +781,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ia/configuracao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Situação da IA na organização */
+        get: operations["obter_configuracao_api_v1_ia_configuracao_get"];
+        /** Habilitar IA e orçamento */
+        put: operations["definir_configuracao_api_v1_ia_configuracao_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ia/indexar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Indexar documentos pendentes */
+        post: operations["indexar_api_v1_ia_indexar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ia/perguntas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Histórico de perguntas
+         * @description Próprias perguntas; quem revisa (ia.revisar) ou audita vê as da organização (RLS).
+         */
+        get: operations["historico_api_v1_ia_perguntas_get"];
+        put?: never;
+        /** Perguntar ao assistente */
+        post: operations["perguntar_api_v1_ia_perguntas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ia/perguntas/{pergunta_id}/revisao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar revisão */
+        post: operations["revisar_api_v1_ia_perguntas__pergunta_id__revisao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ia/politica": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Política institucional de uso da IA */
+        get: operations["politica_api_v1_ia_politica_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/importacoes": {
         parameters: {
             query?: never;
@@ -1197,6 +1287,18 @@ export interface components {
              */
             organizacao_id: string;
         };
+        /** Afirmacao */
+        Afirmacao: {
+            /** Citacoes */
+            citacoes: components["schemas"]["Citacao"][];
+            /**
+             * Classificacao
+             * @enum {string}
+             */
+            classificacao: "confirmado" | "preliminar" | "inferencia" | "pendente" | "nao_encontrado" | "requer_revisao_juridica";
+            /** Texto */
+            texto: string;
+        };
         /** AssinaturaIn */
         AssinaturaIn: {
             /**
@@ -1344,6 +1446,30 @@ export interface components {
             /** Nome */
             nome?: string | null;
         };
+        /** Citacao */
+        Citacao: {
+            /** Documento Id */
+            documento_id?: string | null;
+            /** Pagina */
+            pagina?: number | null;
+            /** Referencia */
+            referencia: string;
+            /** Registro Id */
+            registro_id?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "documento" | "dado_oficial" | "dossie";
+            /** Titulo */
+            titulo: string;
+            /** Trecho */
+            trecho: string;
+            /** Url */
+            url?: string | null;
+            /** Versao */
+            versao?: number | null;
+        };
         /** CodigoIn */
         CodigoIn: {
             /** Codigo */
@@ -1383,6 +1509,44 @@ export interface components {
              * @enum {string}
              */
             status: "conciliado" | "divergente";
+        };
+        /** ConfiguracaoIA */
+        ConfiguracaoIA: {
+            /** Aceita Em */
+            aceita_em: string | null;
+            /** Gasto Mes Usd */
+            gasto_mes_usd: string;
+            /** Habilitada */
+            habilitada: boolean;
+            /** Modelo */
+            modelo: string | null;
+            /**
+             * Modo
+             * @enum {string}
+             */
+            modo: "extrativo" | "provedor";
+            /** Orcamento Mensal Usd */
+            orcamento_mensal_usd: string;
+            /** Politica Atual */
+            politica_atual: string;
+            /** Politica Versao */
+            politica_versao: string | null;
+            /** Provedor */
+            provedor: string | null;
+            /** Provedor Configurado */
+            provedor_configurado: boolean;
+        };
+        /** ConfiguracaoIn */
+        ConfiguracaoIn: {
+            /**
+             * Aceite Politica
+             * @description Obrigatório para habilitar: aceite da política vigente pelo admin.
+             */
+            aceite_politica: boolean;
+            /** Habilitada */
+            habilitada: boolean;
+            /** Orcamento Mensal Usd */
+            orcamento_mensal_usd: number | string;
         };
         /** Consulta */
         Consulta: {
@@ -2388,6 +2552,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** PerguntaIn */
+        PerguntaIn: {
+            /** Dossie Id */
+            dossie_id?: string | null;
+            /** Pergunta */
+            pergunta: string;
+        };
         /** Pesquisa */
         Pesquisa: {
             /** Dados Ate */
@@ -2422,6 +2593,17 @@ export interface components {
             /** Vigencia Inicio */
             vigencia_inicio?: string | null;
         };
+        /** Politica */
+        Politica: {
+            /** Classificacoes */
+            classificacoes: {
+                [key: string]: string;
+            };
+            /** Texto */
+            texto: string;
+            /** Versao */
+            versao: string;
+        };
         /** ProvenienciaFinanceira */
         ProvenienciaFinanceira: {
             /** Coletado Em */
@@ -2453,6 +2635,19 @@ export interface components {
             nova_senha: string;
             /** Token */
             token: string;
+        };
+        /** ReindexacaoOut */
+        ReindexacaoOut: {
+            /** Falhas */
+            falhas: number;
+            /** Indexadas */
+            indexadas: number;
+            /** Nao Suportadas */
+            nao_suportadas: number;
+            /** Sem Texto */
+            sem_texto: number;
+            /** Versoes */
+            versoes: number;
         };
         /** Relatorio */
         Relatorio: {
@@ -2567,6 +2762,51 @@ export interface components {
             /** Observacoes */
             observacoes: components["schemas"]["Observacao"][];
         };
+        /** RespostaIA */
+        RespostaIA: {
+            /** Afirmacoes */
+            afirmacoes: components["schemas"]["Afirmacao"][];
+            /** Alertas Seguranca */
+            alertas_seguranca: string[];
+            /** Aviso */
+            aviso: string;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Dossie Id */
+            dossie_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lacunas */
+            lacunas: string[];
+            /**
+             * Modo
+             * @enum {string}
+             */
+            modo: "extrativo" | "provedor";
+            /** Pergunta */
+            pergunta: string;
+            /**
+             * Requer Revisao Humana
+             * @default true
+             */
+            requer_revisao_humana: boolean;
+            /** Revisao Nota */
+            revisao_nota?: string | null;
+            /**
+             * Revisao Status
+             * @enum {string}
+             */
+            revisao_status: "pendente" | "revisada";
+            uso: components["schemas"]["UsoIA"] | null;
+            /** Verificacoes */
+            verificacoes: components["schemas"]["VerificacaoIA"][];
+        };
         /** RevisaoIn */
         RevisaoIn: {
             /**
@@ -2576,6 +2816,11 @@ export interface components {
             decisao: "aprovar" | "rejeitar";
             /** Nota */
             nota?: string | null;
+        };
+        /** RevisaoRespostaIA */
+        RevisaoRespostaIA: {
+            /** Nota */
+            nota: string;
         };
         /** Saldo */
         Saldo: {
@@ -2698,6 +2943,19 @@ export interface components {
             /** Senha Atual */
             senha_atual: string;
         };
+        /** UsoIA */
+        UsoIA: {
+            /** Custo Usd */
+            custo_usd: string;
+            /** Modelo */
+            modelo: string;
+            /** Provedor */
+            provedor: string;
+            /** Tokens Entrada */
+            tokens_entrada: number;
+            /** Tokens Saida */
+            tokens_saida: number;
+        };
         /** UsuarioOut */
         UsuarioOut: {
             /** Admin Plataforma */
@@ -2786,6 +3044,23 @@ export interface components {
             sha256: string;
             /** Versao */
             versao: number;
+        };
+        /** VerificacaoIA */
+        VerificacaoIA: {
+            /**
+             * Citacoes
+             * @default []
+             */
+            citacoes: components["schemas"]["Citacao"][];
+            /** Detalhe */
+            detalhe: string;
+            /** Item */
+            item: string;
+            /**
+             * Situacao
+             * @enum {string}
+             */
+            situacao: "confirmado" | "preliminar" | "inferencia" | "pendente" | "nao_encontrado" | "requer_revisao_juridica";
         };
         /** VersaoOut */
         VersaoOut: {
@@ -4417,6 +4692,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obter_configuracao_api_v1_ia_configuracao_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoIA"];
+                };
+            };
+        };
+    };
+    definir_configuracao_api_v1_ia_configuracao_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfiguracaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfiguracaoIA"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    indexar_api_v1_ia_indexar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReindexacaoOut"];
+                };
+            };
+        };
+    };
+    historico_api_v1_ia_perguntas_get: {
+        parameters: {
+            query?: {
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostaIA"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    perguntar_api_v1_ia_perguntas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerguntaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostaIA"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revisar_api_v1_ia_perguntas__pergunta_id__revisao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pergunta_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisaoRespostaIA"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespostaIA"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    politica_api_v1_ia_politica_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Politica"];
                 };
             };
         };

@@ -58,6 +58,40 @@
         "title": "AceiteOut",
         "type": "object"
       },
+      "Afirmacao": {
+        "properties": {
+          "citacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Citacao"
+            },
+            "title": "Citacoes",
+            "type": "array"
+          },
+          "classificacao": {
+            "enum": [
+              "confirmado",
+              "preliminar",
+              "inferencia",
+              "pendente",
+              "nao_encontrado",
+              "requer_revisao_juridica"
+            ],
+            "title": "Classificacao",
+            "type": "string"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "texto",
+          "classificacao",
+          "citacoes"
+        ],
+        "title": "Afirmacao",
+        "type": "object"
+      },
       "AssinaturaIn": {
         "additionalProperties": false,
         "properties": {
@@ -491,6 +525,96 @@
         "title": "BuscaPatch",
         "type": "object"
       },
+      "Citacao": {
+        "properties": {
+          "documento_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento Id"
+          },
+          "pagina": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagina"
+          },
+          "referencia": {
+            "title": "Referencia",
+            "type": "string"
+          },
+          "registro_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registro Id"
+          },
+          "tipo": {
+            "enum": [
+              "documento",
+              "dado_oficial",
+              "dossie"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "trecho": {
+            "title": "Trecho",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          }
+        },
+        "required": [
+          "referencia",
+          "tipo",
+          "titulo",
+          "trecho"
+        ],
+        "title": "Citacao",
+        "type": "object"
+      },
       "CodigoIn": {
         "additionalProperties": false,
         "properties": {
@@ -624,6 +748,131 @@
           "status"
         ],
         "title": "ConciliacaoIn",
+        "type": "object"
+      },
+      "ConfiguracaoIA": {
+        "properties": {
+          "aceita_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aceita Em"
+          },
+          "gasto_mes_usd": {
+            "title": "Gasto Mes Usd",
+            "type": "string"
+          },
+          "habilitada": {
+            "title": "Habilitada",
+            "type": "boolean"
+          },
+          "modelo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo"
+          },
+          "modo": {
+            "enum": [
+              "extrativo",
+              "provedor"
+            ],
+            "title": "Modo",
+            "type": "string"
+          },
+          "orcamento_mensal_usd": {
+            "title": "Orcamento Mensal Usd",
+            "type": "string"
+          },
+          "politica_atual": {
+            "title": "Politica Atual",
+            "type": "string"
+          },
+          "politica_versao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Politica Versao"
+          },
+          "provedor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provedor"
+          },
+          "provedor_configurado": {
+            "title": "Provedor Configurado",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "habilitada",
+          "politica_versao",
+          "politica_atual",
+          "aceita_em",
+          "orcamento_mensal_usd",
+          "gasto_mes_usd",
+          "provedor_configurado",
+          "provedor",
+          "modelo",
+          "modo"
+        ],
+        "title": "ConfiguracaoIA",
+        "type": "object"
+      },
+      "ConfiguracaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "aceite_politica": {
+            "description": "Obrigatório para habilitar: aceite da política vigente pelo admin.",
+            "title": "Aceite Politica",
+            "type": "boolean"
+          },
+          "habilitada": {
+            "title": "Habilitada",
+            "type": "boolean"
+          },
+          "orcamento_mensal_usd": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Orcamento Mensal Usd"
+          }
+        },
+        "required": [
+          "habilitada",
+          "aceite_politica",
+          "orcamento_mensal_usd"
+        ],
+        "title": "ConfiguracaoIn",
         "type": "object"
       },
       "Consulta": {
@@ -4080,6 +4329,34 @@
         "title": "PaginaEventos",
         "type": "object"
       },
+      "PerguntaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "dossie_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossie Id"
+          },
+          "pergunta": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Pergunta",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pergunta"
+        ],
+        "title": "PerguntaIn",
+        "type": "object"
+      },
       "Pesquisa": {
         "properties": {
           "dados_ate": {
@@ -4202,6 +4479,32 @@
           "objeto"
         ],
         "title": "PlanoIn",
+        "type": "object"
+      },
+      "Politica": {
+        "properties": {
+          "classificacoes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Classificacoes",
+            "type": "object"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versao",
+          "texto",
+          "classificacoes"
+        ],
+        "title": "Politica",
         "type": "object"
       },
       "ProvenienciaFinanceira": {
@@ -4335,6 +4638,39 @@
           "nova_senha"
         ],
         "title": "RedefinicaoIn",
+        "type": "object"
+      },
+      "ReindexacaoOut": {
+        "properties": {
+          "falhas": {
+            "title": "Falhas",
+            "type": "integer"
+          },
+          "indexadas": {
+            "title": "Indexadas",
+            "type": "integer"
+          },
+          "nao_suportadas": {
+            "title": "Nao Suportadas",
+            "type": "integer"
+          },
+          "sem_texto": {
+            "title": "Sem Texto",
+            "type": "integer"
+          },
+          "versoes": {
+            "title": "Versoes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "versoes",
+          "indexadas",
+          "sem_texto",
+          "nao_suportadas",
+          "falhas"
+        ],
+        "title": "ReindexacaoOut",
         "type": "object"
       },
       "Relatorio": {
@@ -4642,6 +4978,126 @@
         "title": "Resposta",
         "type": "object"
       },
+      "RespostaIA": {
+        "properties": {
+          "afirmacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Afirmacao"
+            },
+            "title": "Afirmacoes",
+            "type": "array"
+          },
+          "alertas_seguranca": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alertas Seguranca",
+            "type": "array"
+          },
+          "aviso": {
+            "title": "Aviso",
+            "type": "string"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "dossie_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossie Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lacunas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lacunas",
+            "type": "array"
+          },
+          "modo": {
+            "enum": [
+              "extrativo",
+              "provedor"
+            ],
+            "title": "Modo",
+            "type": "string"
+          },
+          "pergunta": {
+            "title": "Pergunta",
+            "type": "string"
+          },
+          "requer_revisao_humana": {
+            "default": true,
+            "title": "Requer Revisao Humana",
+            "type": "boolean"
+          },
+          "revisao_nota": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisao Nota"
+          },
+          "revisao_status": {
+            "enum": [
+              "pendente",
+              "revisada"
+            ],
+            "title": "Revisao Status",
+            "type": "string"
+          },
+          "uso": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsoIA"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verificacoes": {
+            "items": {
+              "$ref": "#/components/schemas/VerificacaoIA"
+            },
+            "title": "Verificacoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "pergunta",
+          "dossie_id",
+          "modo",
+          "aviso",
+          "verificacoes",
+          "afirmacoes",
+          "lacunas",
+          "alertas_seguranca",
+          "revisao_status",
+          "uso",
+          "criado_em"
+        ],
+        "title": "RespostaIA",
+        "type": "object"
+      },
       "RevisaoIn": {
         "additionalProperties": false,
         "properties": {
@@ -4670,6 +5126,22 @@
           "decisao"
         ],
         "title": "RevisaoIn",
+        "type": "object"
+      },
+      "RevisaoRespostaIA": {
+        "additionalProperties": false,
+        "properties": {
+          "nota": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Nota",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nota"
+        ],
+        "title": "RevisaoRespostaIA",
         "type": "object"
       },
       "Saldo": {
@@ -5157,6 +5629,39 @@
         "title": "TrocaSenhaIn",
         "type": "object"
       },
+      "UsoIA": {
+        "properties": {
+          "custo_usd": {
+            "title": "Custo Usd",
+            "type": "string"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "provedor": {
+            "title": "Provedor",
+            "type": "string"
+          },
+          "tokens_entrada": {
+            "title": "Tokens Entrada",
+            "type": "integer"
+          },
+          "tokens_saida": {
+            "title": "Tokens Saida",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "provedor",
+          "modelo",
+          "tokens_entrada",
+          "tokens_saida",
+          "custo_usd"
+        ],
+        "title": "UsoIA",
+        "type": "object"
+      },
       "UsuarioOut": {
         "properties": {
           "admin_plataforma": {
@@ -5445,6 +5950,45 @@
           "sha256"
         ],
         "title": "Verificacao",
+        "type": "object"
+      },
+      "VerificacaoIA": {
+        "properties": {
+          "citacoes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Citacao"
+            },
+            "title": "Citacoes",
+            "type": "array"
+          },
+          "detalhe": {
+            "title": "Detalhe",
+            "type": "string"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "situacao": {
+            "enum": [
+              "confirmado",
+              "preliminar",
+              "inferencia",
+              "pendente",
+              "nao_encontrado",
+              "requer_revisao_juridica"
+            ],
+            "title": "Situacao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item",
+          "situacao",
+          "detalhe"
+        ],
+        "title": "VerificacaoIA",
         "type": "object"
       },
       "VersaoOut": {
@@ -8149,6 +8693,250 @@
         "summary": "Solicitar nova consulta de sanções",
         "tags": [
           "fornecedores e sanções"
+        ]
+      }
+    },
+    "/api/v1/ia/configuracao": {
+      "get": {
+        "operationId": "obter_configuracao_api_v1_ia_configuracao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoIA"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Situação da IA na organização",
+        "tags": [
+          "assistente IA"
+        ]
+      },
+      "put": {
+        "operationId": "definir_configuracao_api_v1_ia_configuracao_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfiguracaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfiguracaoIA"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Habilitar IA e orçamento",
+        "tags": [
+          "assistente IA"
+        ]
+      }
+    },
+    "/api/v1/ia/indexar": {
+      "post": {
+        "operationId": "indexar_api_v1_ia_indexar_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReindexacaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Indexar documentos pendentes",
+        "tags": [
+          "assistente IA"
+        ]
+      }
+    },
+    "/api/v1/ia/perguntas": {
+      "get": {
+        "description": "Próprias perguntas; quem revisa (ia.revisar) ou audita vê as da organização (RLS).",
+        "operationId": "historico_api_v1_ia_perguntas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RespostaIA"
+                  },
+                  "title": "Response Historico Api V1 Ia Perguntas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Histórico de perguntas",
+        "tags": [
+          "assistente IA"
+        ]
+      },
+      "post": {
+        "operationId": "perguntar_api_v1_ia_perguntas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaIA"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Perguntar ao assistente",
+        "tags": [
+          "assistente IA"
+        ]
+      }
+    },
+    "/api/v1/ia/perguntas/{pergunta_id}/revisao": {
+      "post": {
+        "operationId": "revisar_api_v1_ia_perguntas__pergunta_id__revisao_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pergunta_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Pergunta Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisaoRespostaIA"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaIA"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registrar revisão",
+        "tags": [
+          "assistente IA"
+        ]
+      }
+    },
+    "/api/v1/ia/politica": {
+      "get": {
+        "operationId": "politica_api_v1_ia_politica_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Politica"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Política institucional de uso da IA",
+        "tags": [
+          "assistente IA"
         ]
       }
     },

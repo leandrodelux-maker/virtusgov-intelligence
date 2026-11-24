@@ -69,3 +69,9 @@
 | E13-4 | 24/11/2026 | Resumo diário/semanal no fuso e hora local de cada assinatura; no máximo um por período, só com eventos (sem resumo vazio) | Critério de fuso do prompt 13; dedupe por chave de período. |
 | E13-5 | 24/11/2026 | WAHA apenas como adaptador opcional desligado; contrato verificado na documentação, sem validação real | Prompt 13 exige validar contrato e autorização antes de usar. |
 | E13-6 | 24/11/2026 | `AppSettings` (comum a API e worker) separado de `Settings` (API) | O worker precisa de e-mail, links e SESSION_SECRET sem exigir a URL do banco da API. |
+| E12-1 | 24/11/2026 | Modo extrativo por padrão; provedor só com configuração no servidor, política aceita e orçamento | "Não realizar chamadas externas pagas sem configuração e autorização" (missão); o assistente é útil sem custo. |
+| E12-2 | 24/11/2026 | Verificações de plano/elegibilidade/autorização determinísticas (dossiê), independentes do modelo | Critério do prompt 12 não pode depender do comportamento do modelo nem de prompt injection. |
+| E12-3 | 24/11/2026 | Saída do modelo em JSON Schema com citações por identificador + trecho literal validado no servidor | Recusar conclusões sem evidência; citação inexistente/inventada é descartada com alerta. |
+| E12-4 | 24/11/2026 | SDK oficial `anthropic` 2.8.0 (linha 2.x sobre `httpx2`, já usado) e `pypdf` 7.0.1 | Biblioteca oficial em vez de HTTP manual; versões com ≥ 2 semanas; sem binários novos. |
+| E12-5 | 24/11/2026 | Recuperação textual PostgreSQL (`tsvector` português, GIN) por trecho/página; sem pgvector | ADR: sem pgvector no início; citações com página e versão do documento. |
+| E12-6 | 24/11/2026 | Modelo padrão `claude-opus-5-5`, esforço `high`, fallback de recusa no servidor ativado | Tarefa sensível (recursos públicos); custo controlado por orçamento; troca de modelo é decisão da organização. |

@@ -19,6 +19,7 @@ from virtusgov.api.routes import (
     emendas,
     fiscal,
     fornecedores,
+    ia,
     importacoes,
     organizacao,
     visao_geral,
@@ -76,6 +77,7 @@ def create_app(
     v1.include_router(importacoes.router)
     v1.include_router(alertas.router)
     v1.include_router(alertas.relatorios_router)
+    v1.include_router(ia.router)
     v1.include_router(admin.router)
     app.include_router(v1)
     return app

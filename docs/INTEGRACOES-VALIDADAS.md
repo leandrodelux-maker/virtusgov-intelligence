@@ -11,6 +11,8 @@ documentado em `docs/integrations/<fonte>.md`. Testes com mocks/fixtures **não*
 | Transferegov | não (API oficial não verificada) | não | catálogo `nao_verificado`, sem conector |
 | FNS / InvestSUS / Goiás / SISLOG | `integrations/goias-saude.md` (sem API verificada; CKAN padrão de Goiás retorna HTML) | não | **desativadas**; entrada por importação autorizada (staging + revisão humana) |
 | DOU | não | não | não verificado |
+| Anthropic (assistente IA) | **sim** — `integrations/ia-provedores.md` (SDK oficial 2.8.0; comportamento conferido com transporte simulado, 24/11/2026) | **não** (sem chave; chamada paga — P25) | adaptador implementado; desligado por padrão (`IA_PROVEDOR=nenhum`) |
+| OpenAI / Gemini (assistente IA) | não | não | sem adaptador (P23) |
 | WAHA (WhatsApp, alertas) | **sim** — `integrations/waha.md` (documentação oficial, 24/11/2026) | **não** (sem instância nem autorização institucional — P19) | adaptador implementado e testado com transporte simulado; **desligado** (`WAHA_ENABLED=false`) |
 
 Etapa 00 verificou apenas disponibilidade HTTP das páginas de documentação (ver

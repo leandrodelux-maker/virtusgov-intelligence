@@ -23,6 +23,7 @@ from virtusgov.api.context import SessionInfo, auth, require_permission, session
 from virtusgov.api.errors import ApiError
 from virtusgov.api.schemas import Entrada
 from virtusgov.exports import csv_bytes
+from virtusgov.ia import indexacao
 from virtusgov.ids import new_id
 from virtusgov.security import uploads
 from virtusgov.storage import LocalStorage, StorageProvider
@@ -408,6 +409,10 @@ async def enviar_versao(
         conn.execute(
             text("UPDATE workspace.documents SET current_version = :v WHERE id = :d"),
             {"v": versao, "d": documento_id},
+        )
+        # Texto por página para a busca do assistente (falha de extração vira lacuna, não erro).
+        indexacao.indexar_versao(
+            conn, document_id=documento_id, version=versao, data=data, mime=mime
         )
         audit.record(
             conn,

@@ -1,6 +1,12 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 12 (backend) concluída
+- Migração 0013: política e orçamento por organização, trechos indexados (texto por página, `tsvector`), situação de indexação, perguntas com custo e revisão.
+- Assistente: verificações determinísticas (emenda, pagamentos, plano, elegibilidade, autorização), recuperação textual, modo extrativo padrão; provedor Anthropic (SDK oficial) opcional com JSON Schema, citações validadas e bloqueio de autorização.
+- Indexação automática no envio de versão do dossiê + `POST /ia/indexar` para pendentes.
+- Requer revisão independente (Codex) antes de produção (REVISOES.md). Telas pendentes (P26).
+
 ## 24/11/2026 — Etapa 13 (backend) concluída
 - Migração 0012: eventos verificáveis, assinaturas opt-in com RLS, outbox com lease/fencing, relatórios; funções do worker no schema `ingestion`.
 - Worker: job `alertas.processar` a cada 10 min (detectar → gerar → despachar). E-mail via backends existentes; WAHA opcional e desligado.

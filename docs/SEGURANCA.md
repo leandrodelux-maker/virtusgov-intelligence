@@ -67,6 +67,22 @@ Estado em 24/11/2026 (fim da etapa 01). Itens de banco abaixo foram **validados 
 
 Limite conhecido: entrega "pelo menos uma vez" — se o worker cair entre o envio e a conclusão, o lease vence e a mensagem é reenviada (Message-ID determinístico permite descarte no destino).
 
+## Implementado (etapa 12 — assistente IA)
+| Controle | Onde |
+|---|---|
+| IA desligada por padrão; habilitar exige `admin_org` + aceite da política versionada; política nova exige novo aceite | `routes/ia.py`, `workspace.ai_settings` |
+| Provedor e chave só no servidor (`IA_PROVEDOR`, `ANTHROPIC_API_KEY`); host fixo em lista de permissão; modelo sem preço conhecido é recusado | `ia/provedores.py` |
+| Sem ferramentas para o modelo (sem busca de URL, sem ações) — sem SSRF via IA | `ia/provedores.py` |
+| Prompt injection: documentos escapados dentro de `<documento>` e tratados como dado; trechos com padrões de instrução marcados (`suspicious`) e alertados | `ia/assistente.py`, `ia/seguranca.py` |
+| Citações verificadas no servidor (fonte existente + trecho literal); afirmações sem evidência descartadas; linguagem de autorização de despesa bloqueada | `ia/assistente.py` |
+| Verificações de plano, elegibilidade e autorização calculadas pelo sistema (não pelo modelo); autorização sempre `requer_revisao_juridica` | `ia/assistente.py` |
+| Minimização: só trechos recuperados (≤ 6, ≤ 40 mil caracteres) com CPF/e-mail/telefone mascarados | `ia/seguranca.py` |
+| Custo: teto estimado antes da chamada, custo real por pergunta, orçamento mensal por organização, 30 perguntas/hora por usuário | `ia/precos.py`, `routes/ia.py` |
+| Perguntas/respostas com RLS (autor; revisores/auditoria veem a organização); auditoria sem conteúdo | migração 0013 |
+| PDF não confiável: extração com limite de páginas/caracteres; falha vira lacuna, não erro | `ia/extracao.py` |
+
+Limites conhecidos: heurísticas de injeção não pegam toda variação (por isso as garantias não dependem delas); extração de PDF roda no processo da API (avaliar isolamento junto com P17).
+
 ## Planejado
 - Etapa 05: CSP com nonce. Etapa 06: upload seguro (MIME, tamanho, nomes aleatórios, path traversal).
 - Etapa 12: defesa contra prompt injection e SSRF. Etapa 15: checklist de segurança de produção.

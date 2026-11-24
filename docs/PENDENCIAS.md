@@ -30,3 +30,7 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P20 | SMTP real configurado no worker e na API (`MAIL_BACKEND=smtp`); sem canal, alertas ficam pendentes | alertas (13), convites (02) |
 | P21 | Detecção de eventos varre as tabelas inteiras a cada 10 min (0,12 s com os dados atuais); com volume nacional, trocar por marca d'água por fonte | desempenho (13) |
 | P22 | Telas de alertas: preferências, registro de entregas, relatório por período e página `/alertas/descadastrar` (o link do e-mail aponta para ela) | interface (13) |
+| P23 | Adaptadores OpenAI e Gemini para o assistente (interface pronta; validar contrato oficial antes) | IA (12) |
+| P24 | Busca textual insensível a acento (extensão `unaccent` + configuração de busca própria); hoje "combustivel" não encontra "combustível" | IA (12) |
+| P25 | Validação real do provedor Anthropic com chave da organização e autorização para custo (1 pergunta de teste com evidência datada) | IA (12) |
+| P26 | Telas do assistente IA (configuração/política, pergunta com verificações e citações, histórico e revisão) | interface (12) |

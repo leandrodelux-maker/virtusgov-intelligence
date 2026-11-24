@@ -92,10 +92,20 @@ class Settings(AppSettings):
     storage_root: str = "./.dados/documentos"
     upload_max_bytes: int = 20 * 1024 * 1024
 
+    # Assistente IA (etapa 12). Sem provedor: modo extrativo, sem envio a terceiros e sem custo.
+    ia_provedor: Literal["nenhum", "anthropic"] = "nenhum"
+    ia_modelo: str = "claude-opus-5-5"
+    ia_esforco: Literal["low", "medium", "high", "xhigh", "max"] = "high"
+    anthropic_api_key: SecretStr | None = None
+    ia_max_tokens: int = 16_000
+    ia_timeout_segundos: float = 120.0
+
     @model_validator(mode="after")
     def _exigir_mfa_fora_de_dev(self) -> Self:
         if self.app_env in {"staging", "production"} and self.mfa_encryption_key is None:
             raise ValueError("MFA_ENCRYPTION_KEY é obrigatório em staging/produção")
+        if self.ia_provedor == "anthropic" and self.anthropic_api_key is None:
+            raise ValueError("IA_PROVEDOR=anthropic exige ANTHROPIC_API_KEY")
         return self
 
     @property
