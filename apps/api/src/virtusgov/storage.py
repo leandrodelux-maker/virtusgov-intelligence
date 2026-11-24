@@ -19,6 +19,8 @@ class StorageProvider(Protocol):
 
     def read(self, organization_id: uuid.UUID, key: str) -> bytes: ...
 
+    def delete(self, organization_id: uuid.UUID, key: str) -> None: ...
+
 
 class LocalStorage:
     def __init__(self, root: Path | str) -> None:
@@ -46,3 +48,7 @@ class LocalStorage:
 
     def read(self, organization_id: uuid.UUID, key: str) -> bytes:
         return self._path(organization_id, key).read_bytes()
+
+    def delete(self, organization_id: uuid.UUID, key: str) -> None:
+        """Remove arquivo cuja gravação no banco não se confirmou (evita órfãos)."""
+        self._path(organization_id, key).unlink(missing_ok=True)

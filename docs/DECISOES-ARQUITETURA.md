@@ -75,3 +75,8 @@
 | E12-4 | 24/11/2026 | SDK oficial `anthropic` 2.8.0 (linha 2.x sobre `httpx2`, já usado) e `pypdf` 7.0.1 | Biblioteca oficial em vez de HTTP manual; versões com ≥ 2 semanas; sem binários novos. |
 | E12-5 | 24/11/2026 | Recuperação textual PostgreSQL (`tsvector` português, GIN) por trecho/página; sem pgvector | ADR: sem pgvector no início; citações com página e versão do documento. |
 | E12-6 | 24/11/2026 | Modelo padrão `claude-opus-5-5`, esforço `high`, fallback de recusa no servidor ativado | Tarefa sensível (recursos públicos); custo controlado por orçamento; troca de modelo é decisão da organização. |
+| E14-1 | 24/11/2026 | Limites de plano aplicados no banco (triggers + SQLSTATE `VG001`) | Valem para todo caminho de escrita (API, funções SECURITY DEFINER, admin), sem corrida entre verificação e inserção. |
+| E14-2 | 24/11/2026 | Portal público como cópia em `public_data.portal_publications` de projeção explícita congelada, publicada por função com quatro olhos | Separação dado público × privado (CLAUDE.md); nenhuma consulta pública toca tabelas privadas. |
+| E14-3 | 24/11/2026 | Encerramento em duas etapas sem exclusão; expurgo depois da retenção | "Exportação e encerramento conforme retenção"; operação destrutiva fora do escopo automático. |
+| E14-4 | 24/11/2026 | Política de auditoria aceita eventos do admin da plataforma sobre qualquer organização | Transparência para a organização auditada (mudança de plano, faturas, suspensão). |
+| E14-5 | 24/11/2026 | Plano "piloto" semeado com limites iniciais de configuração e preço nulo | Não inventar valores comerciais; limites editáveis pelo admin da plataforma. |

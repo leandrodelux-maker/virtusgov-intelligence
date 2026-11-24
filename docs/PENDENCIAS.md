@@ -34,3 +34,7 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P24 | Busca textual insensível a acento (extensão `unaccent` + configuração de busca própria); hoje "combustivel" não encontra "combustível" | IA (12) |
 | P25 | Validação real do provedor Anthropic com chave da organização e autorização para custo (1 pergunta de teste com evidência datada) | IA (12) |
 | P26 | Telas do assistente IA (configuração/política, pergunta com verificações e citações, histórico e revisão) | interface (12) |
+| P27 | Telas de administração SaaS (planos, organizações, faturas, solicitações), conta da organização (assinatura/uso, marca, implantação, exportação, encerramento), publicações e portal público | interface (14) |
+| P28 | Exportação assíncrona (> 200 MB) e expurgo pós-encerramento automatizado (junto com P16) | operação |
+| P29 | Prazo mínimo de 90 dias antes do expurgo após encerramento é política INICIAL — confirmar com o encarregado/jurídico (P6) | LGPD |
+| P30 | Preços dos planos comerciais (hoje nulos = contrato); cobrança permanece manual | comercial |

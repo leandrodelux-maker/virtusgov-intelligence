@@ -1,6 +1,11 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 14 (backend) concluída
+- Migração 0014: planos e limites (triggers), plano por organização com histórico, faturas manuais, marca, solicitações de acesso, publicações com aprovação e portal público, encerramento com retenção.
+- API: `/admin/{planos,organizacoes/*/plano|status|faturas|assinatura|encerramento,solicitacoes,faturas}`, `/organizacao/{assinatura,faturas,marca,marca/logo,implantacao,exportacao,encerramento}`, `/publicacoes`, `/publico/{slug}`, `/onboarding/solicitacoes`.
+- Requer revisão independente (Gemini) — REVISOES.md. Telas pendentes (P27).
+
 ## 24/11/2026 — Etapa 12 (backend) concluída
 - Migração 0013: política e orçamento por organização, trechos indexados (texto por página, `tsvector`), situação de indexação, perguntas com custo e revisão.
 - Assistente: verificações determinísticas (emenda, pagamentos, plano, elegibilidade, autorização), recuperação textual, modo extrativo padrão; provedor Anthropic (SDK oficial) opcional com JSON Schema, citações validadas e bloqueio de autorização.

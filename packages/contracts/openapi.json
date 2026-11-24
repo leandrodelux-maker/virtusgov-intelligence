@@ -92,6 +92,96 @@
         "title": "Afirmacao",
         "type": "object"
       },
+      "Assinatura": {
+        "properties": {
+          "acima_do_limite": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Acima Do Limite",
+            "type": "array"
+          },
+          "desde": {
+            "format": "date-time",
+            "title": "Desde",
+            "type": "string"
+          },
+          "encerrada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encerrada Em"
+          },
+          "encerramento_solicitado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encerramento Solicitado Em"
+          },
+          "expurgo_apos": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expurgo Apos"
+          },
+          "organizacao": {
+            "title": "Organizacao",
+            "type": "string"
+          },
+          "organizacao_id": {
+            "format": "uuid",
+            "title": "Organizacao Id",
+            "type": "string"
+          },
+          "plano": {
+            "$ref": "#/components/schemas/PlanoComercial"
+          },
+          "situacao_cobranca": {
+            "title": "Situacao Cobranca",
+            "type": "string"
+          },
+          "status_organizacao": {
+            "title": "Status Organizacao",
+            "type": "string"
+          },
+          "uso": {
+            "$ref": "#/components/schemas/Uso"
+          }
+        },
+        "required": [
+          "organizacao_id",
+          "organizacao",
+          "status_organizacao",
+          "plano",
+          "situacao_cobranca",
+          "desde",
+          "uso",
+          "acima_do_limite",
+          "encerramento_solicitado_em",
+          "encerrada_em",
+          "expurgo_apos"
+        ],
+        "title": "Assinatura",
+        "type": "object"
+      },
       "AssinaturaIn": {
         "additionalProperties": false,
         "properties": {
@@ -1712,6 +1802,55 @@
         "title": "DadosPublicos",
         "type": "object"
       },
+      "DecisaoSolicitacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decisao": {
+            "enum": [
+              "aprovar",
+              "rejeitar"
+            ],
+            "title": "Decisao",
+            "type": "string"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          },
+          "plano": {
+            "default": "piloto",
+            "pattern": "^[a-z][a-z0-9_]{2,30}$",
+            "title": "Plano",
+            "type": "string"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          }
+        },
+        "required": [
+          "decisao"
+        ],
+        "title": "DecisaoSolicitacaoIn",
+        "type": "object"
+      },
       "DescadastroIn": {
         "additionalProperties": false,
         "properties": {
@@ -2496,6 +2635,74 @@
         "title": "EmendasDaOrganizacao",
         "type": "object"
       },
+      "EncerramentoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmacao": {
+            "description": "Digite o identificador (slug) da organização para confirmar.",
+            "maxLength": 80,
+            "title": "Confirmacao",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirmacao"
+        ],
+        "title": "EncerramentoIn",
+        "type": "object"
+      },
+      "EncerramentoOut": {
+        "properties": {
+          "encerrada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encerrada Em"
+          },
+          "expurgo_apos": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expurgo Apos"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          },
+          "solicitado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solicitado Em"
+          }
+        },
+        "required": [
+          "solicitado_em",
+          "encerrada_em",
+          "expurgo_apos",
+          "mensagem"
+        ],
+        "title": "EncerramentoOut",
+        "type": "object"
+      },
       "Enfileirado": {
         "properties": {
           "enfileirado": {
@@ -2743,6 +2950,29 @@
         "title": "Estatisticas",
         "type": "object"
       },
+      "EtapaImplantacao": {
+        "properties": {
+          "concluida": {
+            "title": "Concluida",
+            "type": "boolean"
+          },
+          "detalhe": {
+            "title": "Detalhe",
+            "type": "string"
+          },
+          "etapa": {
+            "title": "Etapa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "etapa",
+          "concluida",
+          "detalhe"
+        ],
+        "title": "EtapaImplantacao",
+        "type": "object"
+      },
       "EventoAlerta": {
         "properties": {
           "data_referencia": {
@@ -2988,6 +3218,169 @@
           "erro"
         ],
         "title": "ExecucaoOut",
+        "type": "object"
+      },
+      "Fatura": {
+        "properties": {
+          "criada_em": {
+            "format": "date-time",
+            "title": "Criada Em",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mes_referencia": {
+            "format": "date",
+            "title": "Mes Referencia",
+            "type": "string"
+          },
+          "observacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observacao"
+          },
+          "organizacao_id": {
+            "format": "uuid",
+            "title": "Organizacao Id",
+            "type": "string"
+          },
+          "paga_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paga Em"
+          },
+          "referencia_pagamento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Pagamento"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "valor_brl": {
+            "title": "Valor Brl",
+            "type": "string"
+          },
+          "vencimento": {
+            "format": "date",
+            "title": "Vencimento",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizacao_id",
+          "mes_referencia",
+          "valor_brl",
+          "vencimento",
+          "status",
+          "paga_em",
+          "referencia_pagamento",
+          "observacao",
+          "criada_em"
+        ],
+        "title": "Fatura",
+        "type": "object"
+      },
+      "FaturaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "mes_referencia": {
+            "description": "Primeiro dia do mês (AAAA-MM-01).",
+            "format": "date",
+            "title": "Mes Referencia",
+            "type": "string"
+          },
+          "observacao": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observacao"
+          },
+          "valor_brl": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor Brl"
+          },
+          "vencimento": {
+            "format": "date",
+            "title": "Vencimento",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mes_referencia",
+          "valor_brl",
+          "vencimento"
+        ],
+        "title": "FaturaIn",
+        "type": "object"
+      },
+      "FaturaPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "referencia_pagamento": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia Pagamento"
+          },
+          "status": {
+            "enum": [
+              "paga",
+              "cancelada"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FaturaPatch",
         "type": "object"
       },
       "FonteRelatorio": {
@@ -3713,6 +4106,88 @@
         "title": "MapeamentoIn",
         "type": "object"
       },
+      "Marca": {
+        "properties": {
+          "atualizada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atualizada Em"
+          },
+          "cor_primaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor Primaria"
+          },
+          "nome_exibicao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Exibicao"
+          },
+          "tem_logo": {
+            "title": "Tem Logo",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nome_exibicao",
+          "cor_primaria",
+          "tem_logo",
+          "atualizada_em"
+        ],
+        "title": "Marca",
+        "type": "object"
+      },
+      "MarcaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "cor_primaria": {
+            "anyOf": [
+              {
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor Primaria"
+          },
+          "nome_exibicao": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Exibicao"
+          }
+        },
+        "title": "MarcaIn",
+        "type": "object"
+      },
       "Marco": {
         "properties": {
           "data": {
@@ -3882,6 +4357,46 @@
           "segredo"
         ],
         "title": "MfaConfiguracaoOut",
+        "type": "object"
+      },
+      "MudancaPlanoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "motivo": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Motivo",
+            "type": "string"
+          },
+          "plano": {
+            "pattern": "^[a-z][a-z0-9_]{2,30}$",
+            "title": "Plano",
+            "type": "string"
+          },
+          "situacao_cobranca": {
+            "anyOf": [
+              {
+                "enum": [
+                  "teste",
+                  "em_dia",
+                  "pendente",
+                  "inadimplente",
+                  "isento"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao Cobranca"
+          }
+        },
+        "required": [
+          "plano",
+          "motivo"
+        ],
+        "title": "MudancaPlanoIn",
         "type": "object"
       },
       "MunicipioOut": {
@@ -4405,6 +4920,186 @@
         "title": "Pesquisa",
         "type": "object"
       },
+      "PlanoComercial": {
+        "properties": {
+          "ativo": {
+            "default": true,
+            "title": "Ativo",
+            "type": "boolean"
+          },
+          "codigo": {
+            "pattern": "^[a-z][a-z0-9_]{2,30}$",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "max_armazenamento_mb": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Max Armazenamento Mb",
+            "type": "integer"
+          },
+          "max_assinaturas_alerta": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Max Assinaturas Alerta",
+            "type": "integer"
+          },
+          "max_dossies": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Max Dossies",
+            "type": "integer"
+          },
+          "max_membros": {
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Max Membros",
+            "type": "integer"
+          },
+          "max_orcamento_ia_usd": {
+            "title": "Max Orcamento Ia Usd",
+            "type": "string"
+          },
+          "nome": {
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco_mensal_brl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nulo = preço definido em contrato (cobrança manual).",
+            "title": "Preco Mensal Brl"
+          }
+        },
+        "required": [
+          "codigo",
+          "nome",
+          "max_membros",
+          "max_dossies",
+          "max_armazenamento_mb",
+          "max_assinaturas_alerta",
+          "max_orcamento_ia_usd"
+        ],
+        "title": "PlanoComercial",
+        "type": "object"
+      },
+      "PlanoComercialIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ativo": {
+            "default": true,
+            "title": "Ativo",
+            "type": "boolean"
+          },
+          "codigo": {
+            "pattern": "^[a-z][a-z0-9_]{2,30}$",
+            "title": "Codigo",
+            "type": "string"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "max_armazenamento_mb": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Max Armazenamento Mb",
+            "type": "integer"
+          },
+          "max_assinaturas_alerta": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Max Assinaturas Alerta",
+            "type": "integer"
+          },
+          "max_dossies": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Max Dossies",
+            "type": "integer"
+          },
+          "max_membros": {
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Max Membros",
+            "type": "integer"
+          },
+          "max_orcamento_ia_usd": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Max Orcamento Ia Usd"
+          },
+          "nome": {
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Nome",
+            "type": "string"
+          },
+          "preco_mensal_brl": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nulo = preço definido em contrato (cobrança manual).",
+            "title": "Preco Mensal Brl"
+          }
+        },
+        "required": [
+          "codigo",
+          "nome",
+          "max_membros",
+          "max_dossies",
+          "max_armazenamento_mb",
+          "max_assinaturas_alerta",
+          "max_orcamento_ia_usd"
+        ],
+        "title": "PlanoComercialIn",
+        "type": "object"
+      },
       "PlanoIn": {
         "additionalProperties": false,
         "properties": {
@@ -4507,6 +5202,66 @@
         "title": "Politica",
         "type": "object"
       },
+      "PortalOrganizacao": {
+        "properties": {
+          "aviso": {
+            "default": "Portal público: apenas resumos revisados e aprovados pela organização. Documentos privados não são publicados.",
+            "title": "Aviso",
+            "type": "string"
+          },
+          "cor_primaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cor Primaria"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "publicacoes": {
+            "items": {
+              "$ref": "#/components/schemas/PublicacaoPublica"
+            },
+            "title": "Publicacoes",
+            "type": "array"
+          },
+          "tem_logo": {
+            "title": "Tem Logo",
+            "type": "boolean"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo",
+          "municipio_ibge",
+          "cor_primaria",
+          "tem_logo",
+          "publicacoes"
+        ],
+        "title": "PortalOrganizacao",
+        "type": "object"
+      },
       "ProvenienciaFinanceira": {
         "properties": {
           "coletado_em": {
@@ -4600,6 +5355,192 @@
           "versao"
         ],
         "title": "ProvenienciaTerritorio",
+        "type": "object"
+      },
+      "Publicacao": {
+        "properties": {
+          "criada_em": {
+            "format": "date-time",
+            "title": "Criada Em",
+            "type": "string"
+          },
+          "dossie_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dossie Id"
+          },
+          "enviada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enviada Em"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nota_revisao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota Revisao"
+          },
+          "projecao": {
+            "additionalProperties": true,
+            "title": "Projecao",
+            "type": "object"
+          },
+          "publicada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publicada Em"
+          },
+          "retirada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retirada Em"
+          },
+          "revisada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisada Em"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "dossie_id",
+          "tipo",
+          "titulo",
+          "projecao",
+          "sha256",
+          "status",
+          "criada_em",
+          "enviada_em",
+          "revisada_em",
+          "nota_revisao",
+          "publicada_em",
+          "retirada_em"
+        ],
+        "title": "Publicacao",
+        "type": "object"
+      },
+      "PublicacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "dossie_id": {
+            "format": "uuid",
+            "title": "Dossie Id",
+            "type": "string"
+          },
+          "titulo": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dossie_id",
+          "titulo"
+        ],
+        "title": "PublicacaoIn",
+        "type": "object"
+      },
+      "PublicacaoPublica": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "projecao": {
+            "additionalProperties": true,
+            "title": "Projecao",
+            "type": "object"
+          },
+          "publicada_em": {
+            "format": "date-time",
+            "title": "Publicada Em",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "titulo",
+          "projecao",
+          "sha256",
+          "publicada_em"
+        ],
+        "title": "PublicacaoPublica",
         "type": "object"
       },
       "RecuperacaoIn": {
@@ -5128,6 +6069,25 @@
         "title": "RevisaoIn",
         "type": "object"
       },
+      "RevisaoPublicacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "nota": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          }
+        },
+        "title": "RevisaoPublicacaoIn",
+        "type": "object"
+      },
       "RevisaoRespostaIA": {
         "additionalProperties": false,
         "properties": {
@@ -5550,6 +6510,222 @@
         "title": "SincronizarIn",
         "type": "object"
       },
+      "SolicitacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "cnpj": {
+            "maxLength": 18,
+            "minLength": 14,
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "consentimento": {
+            "description": "Aceite do uso dos dados de contato para o retorno.",
+            "title": "Consentimento",
+            "type": "boolean"
+          },
+          "contato_email": {
+            "maxLength": 254,
+            "title": "Contato Email",
+            "type": "string"
+          },
+          "contato_nome": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Contato Nome",
+            "type": "string"
+          },
+          "instituicao": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Instituicao",
+            "type": "string"
+          },
+          "mensagem": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensagem"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{7}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "tipo": {
+            "enum": [
+              "prefeitura",
+              "fundo",
+              "secretaria",
+              "camara",
+              "consorcio",
+              "outro"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instituicao",
+          "tipo",
+          "cnpj",
+          "contato_nome",
+          "contato_email",
+          "consentimento"
+        ],
+        "title": "SolicitacaoIn",
+        "type": "object"
+      },
+      "SolicitacaoOut": {
+        "properties": {
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "contato_email": {
+            "title": "Contato Email",
+            "type": "string"
+          },
+          "contato_nome": {
+            "title": "Contato Nome",
+            "type": "string"
+          },
+          "criada_em": {
+            "format": "date-time",
+            "title": "Criada Em",
+            "type": "string"
+          },
+          "decidida_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decidida Em"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "instituicao": {
+            "title": "Instituicao",
+            "type": "string"
+          },
+          "mensagem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mensagem"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "nota_decisao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota Decisao"
+          },
+          "organizacao_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizacao Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "instituicao",
+          "tipo",
+          "cnpj",
+          "municipio_ibge",
+          "contato_nome",
+          "contato_email",
+          "mensagem",
+          "status",
+          "decidida_em",
+          "nota_decisao",
+          "organizacao_id",
+          "criada_em"
+        ],
+        "title": "SolicitacaoOut",
+        "type": "object"
+      },
+      "StatusOrganizacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "motivo": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Motivo",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ativa",
+              "suspensa"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "motivo"
+        ],
+        "title": "StatusOrganizacaoIn",
+        "type": "object"
+      },
       "StatusUsuarioIn": {
         "additionalProperties": false,
         "properties": {
@@ -5627,6 +6803,44 @@
           "nova_senha"
         ],
         "title": "TrocaSenhaIn",
+        "type": "object"
+      },
+      "Uso": {
+        "properties": {
+          "armazenamento_mb": {
+            "title": "Armazenamento Mb",
+            "type": "string"
+          },
+          "assinaturas_alerta": {
+            "title": "Assinaturas Alerta",
+            "type": "integer"
+          },
+          "convites_pendentes": {
+            "title": "Convites Pendentes",
+            "type": "integer"
+          },
+          "dossies": {
+            "title": "Dossies",
+            "type": "integer"
+          },
+          "membros": {
+            "title": "Membros",
+            "type": "integer"
+          },
+          "orcamento_ia_usd": {
+            "title": "Orcamento Ia Usd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "membros",
+          "convites_pendentes",
+          "dossies",
+          "armazenamento_mb",
+          "assinaturas_alerta",
+          "orcamento_ia_usd"
+        ],
+        "title": "Uso",
         "type": "object"
       },
       "UsoIA": {
@@ -6069,6 +7283,59 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/faturas/{fatura_id}": {
+      "patch": {
+        "operationId": "atualizar_fatura_api_v1_admin_faturas__fatura_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fatura_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Fatura Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FaturaPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fatura"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Baixar/cancelar",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
     "/api/v1/admin/organizacoes": {
       "get": {
         "operationId": "listar_api_v1_admin_organizacoes_get",
@@ -6133,6 +7400,49 @@
         ]
       }
     },
+    "/api/v1/admin/organizacoes/{organizacao_id}/assinatura": {
+      "get": {
+        "operationId": "assinatura_admin_api_v1_admin_organizacoes__organizacao_id__assinatura_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Organizacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assinatura"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "PlanoComercial, cobrança e uso de uma organização",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
     "/api/v1/admin/organizacoes/{organizacao_id}/convites": {
       "post": {
         "operationId": "convidar_api_v1_admin_organizacoes__organizacao_id__convites_post",
@@ -6183,6 +7493,363 @@
         "summary": "Convidar administrador inicial",
         "tags": [
           "administração da plataforma"
+        ]
+      }
+    },
+    "/api/v1/admin/organizacoes/{organizacao_id}/encerramento": {
+      "post": {
+        "operationId": "encerrar_api_v1_admin_organizacoes__organizacao_id__encerramento_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Organizacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncerramentoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Executar encerramento solicitado (bloqueia acesso; não apaga dados)",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/organizacoes/{organizacao_id}/faturas": {
+      "post": {
+        "operationId": "lancar_fatura_api_v1_admin_organizacoes__organizacao_id__faturas_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Organizacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FaturaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fatura"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lançar fatura manual",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/organizacoes/{organizacao_id}/plano": {
+      "put": {
+        "operationId": "mudar_plano_api_v1_admin_organizacoes__organizacao_id__plano_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Organizacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MudancaPlanoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assinatura"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mudar plano (registra histórico e uso acima do limite)",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/organizacoes/{organizacao_id}/status": {
+      "put": {
+        "operationId": "status_organizacao_api_v1_admin_organizacoes__organizacao_id__status_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Organizacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusOrganizacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assinatura"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suspender ou reativar organização",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/planos": {
+      "get": {
+        "operationId": "listar_planos_api_v1_admin_planos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanoComercial"
+                  },
+                  "title": "Response Listar Planos Api V1 Admin Planos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Planos",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/planos/{codigo}": {
+      "put": {
+        "operationId": "salvar_plano_api_v1_admin_planos__codigo__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "title": "Codigo",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanoComercialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanoComercial"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Criar ou alterar plano",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/solicitacoes": {
+      "get": {
+        "operationId": "listar_solicitacoes_api_v1_admin_solicitacoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SolicitacaoOut"
+                  },
+                  "title": "Response Listar Solicitacoes Api V1 Admin Solicitacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Solicitações de acesso",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/solicitacoes/{solicitacao_id}/decisao": {
+      "post": {
+        "operationId": "decidir_solicitacao_api_v1_admin_solicitacoes__solicitacao_id__decisao_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "solicitacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Solicitacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisaoSolicitacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SolicitacaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Aprovar (cria organização + convite do admin) ou rejeitar",
+        "tags": [
+          "administração SaaS"
         ]
       }
     },
@@ -9449,6 +11116,72 @@
         ]
       }
     },
+    "/api/v1/onboarding/solicitacoes": {
+      "post": {
+        "operationId": "solicitar_acesso_api_v1_onboarding_solicitacoes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Solicitar Acesso Api V1 Onboarding Solicitacoes Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Solicitar acesso institucional",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/api/v1/organizacao/assinatura": {
+      "get": {
+        "operationId": "minha_assinatura_api_v1_organizacao_assinatura_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assinatura"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "PlanoComercial, limites e uso",
+        "tags": [
+          "organização (conta)"
+        ]
+      }
+    },
     "/api/v1/organizacao/auditoria": {
       "get": {
         "operationId": "auditoria_api_v1_organizacao_auditoria_get",
@@ -9607,6 +11340,206 @@
         "summary": "Revogar convite",
         "tags": [
           "organização"
+        ]
+      }
+    },
+    "/api/v1/organizacao/encerramento": {
+      "post": {
+        "operationId": "solicitar_encerramento_api_v1_organizacao_encerramento_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EncerramentoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncerramentoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Solicitar encerramento da conta",
+        "tags": [
+          "organização (conta)"
+        ]
+      }
+    },
+    "/api/v1/organizacao/exportacao": {
+      "get": {
+        "operationId": "exportar_api_v1_organizacao_exportacao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Exportar os dados da organização (ZIP com JSON e arquivos)",
+        "tags": [
+          "organização (conta)"
+        ]
+      }
+    },
+    "/api/v1/organizacao/faturas": {
+      "get": {
+        "operationId": "minhas_faturas_api_v1_organizacao_faturas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Fatura"
+                  },
+                  "title": "Response Minhas Faturas Api V1 Organizacao Faturas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Faturas (admin da organização)",
+        "tags": [
+          "organização (conta)"
+        ]
+      }
+    },
+    "/api/v1/organizacao/implantacao": {
+      "get": {
+        "operationId": "implantacao_api_v1_organizacao_implantacao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EtapaImplantacao"
+                  },
+                  "title": "Response Implantacao Api V1 Organizacao Implantacao Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Checklist de implantação",
+        "tags": [
+          "organização (conta)"
+        ]
+      }
+    },
+    "/api/v1/organizacao/marca": {
+      "get": {
+        "operationId": "obter_marca_api_v1_organizacao_marca_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Marca"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Marca da organização",
+        "tags": [
+          "organização (conta)"
+        ]
+      },
+      "put": {
+        "operationId": "salvar_marca_api_v1_organizacao_marca_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarcaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Marca"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alterar nome de exibição e cor",
+        "tags": [
+          "organização (conta)"
+        ]
+      }
+    },
+    "/api/v1/organizacao/marca/logo": {
+      "put": {
+        "operationId": "enviar_logo_api_v1_organizacao_marca_logo_put",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Marca"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Enviar logo (PNG ou JPEG, até 256 KB; corpo binário)",
+        "tags": [
+          "organização (conta)"
         ]
       }
     },
@@ -9972,6 +11905,343 @@
         "summary": "Exportar pesquisa de preços (CSV reproduzível)",
         "tags": [
           "compras e preços"
+        ]
+      }
+    },
+    "/api/v1/publicacoes": {
+      "get": {
+        "operationId": "listar_publicacoes_api_v1_publicacoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Publicacao"
+                  },
+                  "title": "Response Listar Publicacoes Api V1 Publicacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Publicações da organização",
+        "tags": [
+          "portal público (gestão)"
+        ]
+      },
+      "post": {
+        "operationId": "criar_publicacao_api_v1_publicacoes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Criar rascunho a partir de um dossiê (projeção explícita)",
+        "tags": [
+          "portal público (gestão)"
+        ]
+      }
+    },
+    "/api/v1/publicacoes/{publicacao_id}/aprovar": {
+      "post": {
+        "operationId": "aprovar_api_v1_publicacoes__publicacao_id__aprovar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisaoPublicacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Aprovar e publicar",
+        "tags": [
+          "portal público (gestão)"
+        ]
+      }
+    },
+    "/api/v1/publicacoes/{publicacao_id}/enviar": {
+      "post": {
+        "operationId": "enviar_revisao_api_v1_publicacoes__publicacao_id__enviar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enviar à revisão",
+        "tags": [
+          "portal público (gestão)"
+        ]
+      }
+    },
+    "/api/v1/publicacoes/{publicacao_id}/rejeitar": {
+      "post": {
+        "operationId": "rejeitar_api_v1_publicacoes__publicacao_id__rejeitar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisaoPublicacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rejeitar",
+        "tags": [
+          "portal público (gestão)"
+        ]
+      }
+    },
+    "/api/v1/publicacoes/{publicacao_id}/retirar": {
+      "post": {
+        "operationId": "retirar_api_v1_publicacoes__publicacao_id__retirar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "publicacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Publicacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Publicacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retirar do ar",
+        "tags": [
+          "portal público (gestão)"
+        ]
+      }
+    },
+    "/api/v1/publico/{slug}": {
+      "get": {
+        "operationId": "portal_api_v1_publico__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalOrganizacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Portal público da organização",
+        "tags": [
+          "portal público"
+        ]
+      }
+    },
+    "/api/v1/publico/{slug}/logo": {
+      "get": {
+        "operationId": "logo_publica_api_v1_publico__slug__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {},
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Logo pública da organização",
+        "tags": [
+          "portal público"
         ]
       }
     },

@@ -22,6 +22,7 @@ from virtusgov.api.routes import (
     ia,
     importacoes,
     organizacao,
+    saas,
     visao_geral,
 )
 from virtusgov.config import Settings, get_settings
@@ -78,6 +79,11 @@ def create_app(
     v1.include_router(alertas.router)
     v1.include_router(alertas.relatorios_router)
     v1.include_router(ia.router)
+    v1.include_router(saas.admin_router)
+    v1.include_router(saas.org_router)
+    v1.include_router(saas.pub_router)
+    v1.include_router(saas.publico_router)
+    v1.include_router(saas.onboarding_router)
     v1.include_router(admin.router)
     app.include_router(v1)
     return app

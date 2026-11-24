@@ -1,6 +1,14 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 14 (backend) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | **291 aprovados**, 3 pulados por desenho (`externo`); ruff, mypy strict, contrato, `pnpm lint`/`typecheck` aprovados |
+| SaaS (`test_saas.py`, 6; PG 17.12 real) | **limites** (dossiês, convites, armazenamento sem arquivo órfão, orçamento de IA, alertas) → 409 `limite_do_plano`; **mudança de plano** (upgrade libera; downgrade registra excesso e bloqueia novos; histórico); **privilégios** (admin de organização sem acesso a `/admin`, leitor sem faturas/marca, faturas isoladas por organização, suspensão bloqueia e reativação devolve); cobrança manual em BRL (um lançamento por mês, baixa única); **publicação sem vazamento** (segredos de documento, arquivo e justificativa ausentes do rascunho e do portal; rascunho invisível; autor não aprova; projeção congelada; RLS impede alterar publicação aprovada; runtime não escreve no portal; retirada some); onboarding (consentimento, CNPJ com DV, aprovação cria organização no plano piloto e convida o contato); marca e logo pública; exportação só com dados próprios e manifesto; encerramento com retenção (expurgo 31/12/2031) sem apagar dados |
+| Defeitos encontrados durante a etapa | auditoria de ações da plataforma recusada pela RLS (política ampliada, E14-4); colisão `PlanoIn` (plano comercial × plano de trabalho) pega pelo teste de contrato — renomeado `PlanoComercialIn`; arquivo órfão ao exceder limite — corrigido |
+| Banco dev | migração 0014 aplicada; organização piloto no plano `piloto` (teste) |
+
 ## Etapa 12 (backend) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

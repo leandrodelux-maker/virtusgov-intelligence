@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/admin/faturas/{fatura_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Baixar/cancelar */
+        patch: operations["atualizar_fatura_api_v1_admin_faturas__fatura_id__patch"];
+        trace?: never;
+    };
     "/api/v1/admin/organizacoes": {
         parameters: {
             query?: never;
@@ -22,6 +39,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/organizacoes/{organizacao_id}/assinatura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PlanoComercial, cobrança e uso de uma organização */
+        get: operations["assinatura_admin_api_v1_admin_organizacoes__organizacao_id__assinatura_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/organizacoes/{organizacao_id}/convites": {
         parameters: {
             query?: never;
@@ -33,6 +67,142 @@ export interface paths {
         put?: never;
         /** Convidar administrador inicial */
         post: operations["convidar_api_v1_admin_organizacoes__organizacao_id__convites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizacoes/{organizacao_id}/encerramento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Executar encerramento solicitado (bloqueia acesso; não apaga dados) */
+        post: operations["encerrar_api_v1_admin_organizacoes__organizacao_id__encerramento_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizacoes/{organizacao_id}/faturas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lançar fatura manual */
+        post: operations["lancar_fatura_api_v1_admin_organizacoes__organizacao_id__faturas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizacoes/{organizacao_id}/plano": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mudar plano (registra histórico e uso acima do limite) */
+        put: operations["mudar_plano_api_v1_admin_organizacoes__organizacao_id__plano_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/organizacoes/{organizacao_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Suspender ou reativar organização */
+        put: operations["status_organizacao_api_v1_admin_organizacoes__organizacao_id__status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/planos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Planos */
+        get: operations["listar_planos_api_v1_admin_planos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/planos/{codigo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Criar ou alterar plano */
+        put: operations["salvar_plano_api_v1_admin_planos__codigo__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/solicitacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Solicitações de acesso */
+        get: operations["listar_solicitacoes_api_v1_admin_solicitacoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/solicitacoes/{solicitacao_id}/decisao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprovar (cria organização + convite do admin) ou rejeitar */
+        post: operations["decidir_solicitacao_api_v1_admin_solicitacoes__solicitacao_id__decisao_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1025,6 +1195,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/onboarding/solicitacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solicitar acesso institucional */
+        post: operations["solicitar_acesso_api_v1_onboarding_solicitacoes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/assinatura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** PlanoComercial, limites e uso */
+        get: operations["minha_assinatura_api_v1_organizacao_assinatura_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizacao/auditoria": {
         parameters: {
             query?: never;
@@ -1072,6 +1276,109 @@ export interface paths {
         post?: never;
         /** Revogar convite */
         delete: operations["revogar_convite_api_v1_organizacao_convites__convite_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/encerramento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solicitar encerramento da conta */
+        post: operations["solicitar_encerramento_api_v1_organizacao_encerramento_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/exportacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exportar os dados da organização (ZIP com JSON e arquivos) */
+        get: operations["exportar_api_v1_organizacao_exportacao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/faturas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faturas (admin da organização) */
+        get: operations["minhas_faturas_api_v1_organizacao_faturas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/implantacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checklist de implantação */
+        get: operations["implantacao_api_v1_organizacao_implantacao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/marca": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Marca da organização */
+        get: operations["obter_marca_api_v1_organizacao_marca_get"];
+        /** Alterar nome de exibição e cor */
+        put: operations["salvar_marca_api_v1_organizacao_marca_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/marca/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enviar logo (PNG ou JPEG, até 256 KB; corpo binário) */
+        put: operations["enviar_logo_api_v1_organizacao_marca_logo_put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1137,6 +1444,126 @@ export interface paths {
         };
         /** Exportar pesquisa de preços (CSV reproduzível) */
         get: operations["exportar_api_v1_precos_pesquisa_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publicacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Publicações da organização */
+        get: operations["listar_publicacoes_api_v1_publicacoes_get"];
+        put?: never;
+        /** Criar rascunho a partir de um dossiê (projeção explícita) */
+        post: operations["criar_publicacao_api_v1_publicacoes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publicacoes/{publicacao_id}/aprovar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprovar e publicar */
+        post: operations["aprovar_api_v1_publicacoes__publicacao_id__aprovar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publicacoes/{publicacao_id}/enviar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enviar à revisão */
+        post: operations["enviar_revisao_api_v1_publicacoes__publicacao_id__enviar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publicacoes/{publicacao_id}/rejeitar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rejeitar */
+        post: operations["rejeitar_api_v1_publicacoes__publicacao_id__rejeitar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publicacoes/{publicacao_id}/retirar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retirar do ar */
+        post: operations["retirar_api_v1_publicacoes__publicacao_id__retirar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publico/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Portal público da organização */
+        get: operations["portal_api_v1_publico__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publico/{slug}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Logo pública da organização */
+        get: operations["logo_publica_api_v1_publico__slug__logo_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1298,6 +1725,35 @@ export interface components {
             classificacao: "confirmado" | "preliminar" | "inferencia" | "pendente" | "nao_encontrado" | "requer_revisao_juridica";
             /** Texto */
             texto: string;
+        };
+        /** Assinatura */
+        Assinatura: {
+            /** Acima Do Limite */
+            acima_do_limite: string[];
+            /**
+             * Desde
+             * Format: date-time
+             */
+            desde: string;
+            /** Encerrada Em */
+            encerrada_em: string | null;
+            /** Encerramento Solicitado Em */
+            encerramento_solicitado_em: string | null;
+            /** Expurgo Apos */
+            expurgo_apos: string | null;
+            /** Organizacao */
+            organizacao: string;
+            /**
+             * Organizacao Id
+             * Format: uuid
+             */
+            organizacao_id: string;
+            plano: components["schemas"]["PlanoComercial"];
+            /** Situacao Cobranca */
+            situacao_cobranca: string;
+            /** Status Organizacao */
+            status_organizacao: string;
+            uso: components["schemas"]["Uso"];
         };
         /** AssinaturaIn */
         AssinaturaIn: {
@@ -1760,6 +2216,23 @@ export interface components {
             /** Ufs */
             ufs: number;
         };
+        /** DecisaoSolicitacaoIn */
+        DecisaoSolicitacaoIn: {
+            /**
+             * Decisao
+             * @enum {string}
+             */
+            decisao: "aprovar" | "rejeitar";
+            /** Nota */
+            nota?: string | null;
+            /**
+             * Plano
+             * @default piloto
+             */
+            plano: string;
+            /** Slug */
+            slug?: string | null;
+        };
         /** DescadastroIn */
         DescadastroIn: {
             /** Token */
@@ -1962,6 +2435,25 @@ export interface components {
             /** Pago */
             pago: string | null;
         };
+        /** EncerramentoIn */
+        EncerramentoIn: {
+            /**
+             * Confirmacao
+             * @description Digite o identificador (slug) da organização para confirmar.
+             */
+            confirmacao: string;
+        };
+        /** EncerramentoOut */
+        EncerramentoOut: {
+            /** Encerrada Em */
+            encerrada_em: string | null;
+            /** Expurgo Apos */
+            expurgo_apos: string | null;
+            /** Mensagem */
+            mensagem: string;
+            /** Solicitado Em */
+            solicitado_em: string | null;
+        };
         /** Enfileirado */
         Enfileirado: {
             /** Enfileirado */
@@ -2050,6 +2542,15 @@ export interface components {
             q1: string;
             /** Q3 */
             q3: string;
+        };
+        /** EtapaImplantacao */
+        EtapaImplantacao: {
+            /** Concluida */
+            concluida: boolean;
+            /** Detalhe */
+            detalhe: string;
+            /** Etapa */
+            etapa: string;
         };
         /** EventoAlerta */
         EventoAlerta: {
@@ -2140,6 +2641,72 @@ export interface components {
             status: string;
             /** Vistos */
             vistos: number;
+        };
+        /** Fatura */
+        Fatura: {
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Mes Referencia
+             * Format: date
+             */
+            mes_referencia: string;
+            /** Observacao */
+            observacao: string | null;
+            /**
+             * Organizacao Id
+             * Format: uuid
+             */
+            organizacao_id: string;
+            /** Paga Em */
+            paga_em: string | null;
+            /** Referencia Pagamento */
+            referencia_pagamento: string | null;
+            /** Status */
+            status: string;
+            /** Valor Brl */
+            valor_brl: string;
+            /**
+             * Vencimento
+             * Format: date
+             */
+            vencimento: string;
+        };
+        /** FaturaIn */
+        FaturaIn: {
+            /**
+             * Mes Referencia
+             * Format: date
+             * @description Primeiro dia do mês (AAAA-MM-01).
+             */
+            mes_referencia: string;
+            /** Observacao */
+            observacao?: string | null;
+            /** Valor Brl */
+            valor_brl: number | string;
+            /**
+             * Vencimento
+             * Format: date
+             */
+            vencimento: string;
+        };
+        /** FaturaPatch */
+        FaturaPatch: {
+            /** Referencia Pagamento */
+            referencia_pagamento?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "paga" | "cancelada";
         };
         /** FonteRelatorio */
         FonteRelatorio: {
@@ -2357,6 +2924,24 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** Marca */
+        Marca: {
+            /** Atualizada Em */
+            atualizada_em: string | null;
+            /** Cor Primaria */
+            cor_primaria: string | null;
+            /** Nome Exibicao */
+            nome_exibicao: string | null;
+            /** Tem Logo */
+            tem_logo: boolean;
+        };
+        /** MarcaIn */
+        MarcaIn: {
+            /** Cor Primaria */
+            cor_primaria?: string | null;
+            /** Nome Exibicao */
+            nome_exibicao?: string | null;
+        };
         /** Marco */
         Marco: {
             /**
@@ -2415,6 +3000,15 @@ export interface components {
             otpauth_uri: string;
             /** Segredo */
             segredo: string;
+        };
+        /** MudancaPlanoIn */
+        MudancaPlanoIn: {
+            /** Motivo */
+            motivo: string;
+            /** Plano */
+            plano: string;
+            /** Situacao Cobranca */
+            situacao_cobranca?: ("teste" | "em_dia" | "pendente" | "inadimplente" | "isento") | null;
         };
         /** MunicipioOut */
         MunicipioOut: {
@@ -2574,6 +3168,64 @@ export interface components {
             /** Ressalvas */
             ressalvas: string[];
         };
+        /** PlanoComercial */
+        PlanoComercial: {
+            /**
+             * Ativo
+             * @default true
+             */
+            ativo: boolean;
+            /** Codigo */
+            codigo: string;
+            /** Descricao */
+            descricao?: string | null;
+            /** Max Armazenamento Mb */
+            max_armazenamento_mb: number;
+            /** Max Assinaturas Alerta */
+            max_assinaturas_alerta: number;
+            /** Max Dossies */
+            max_dossies: number;
+            /** Max Membros */
+            max_membros: number;
+            /** Max Orcamento Ia Usd */
+            max_orcamento_ia_usd: string;
+            /** Nome */
+            nome: string;
+            /**
+             * Preco Mensal Brl
+             * @description Nulo = preço definido em contrato (cobrança manual).
+             */
+            preco_mensal_brl?: string | null;
+        };
+        /** PlanoComercialIn */
+        PlanoComercialIn: {
+            /**
+             * Ativo
+             * @default true
+             */
+            ativo: boolean;
+            /** Codigo */
+            codigo: string;
+            /** Descricao */
+            descricao?: string | null;
+            /** Max Armazenamento Mb */
+            max_armazenamento_mb: number;
+            /** Max Assinaturas Alerta */
+            max_assinaturas_alerta: number;
+            /** Max Dossies */
+            max_dossies: number;
+            /** Max Membros */
+            max_membros: number;
+            /** Max Orcamento Ia Usd */
+            max_orcamento_ia_usd: number | string;
+            /** Nome */
+            nome: string;
+            /**
+             * Preco Mensal Brl
+             * @description Nulo = preço definido em contrato (cobrança manual).
+             */
+            preco_mensal_brl?: number | string | null;
+        };
         /** PlanoIn */
         PlanoIn: {
             /** Documento Evidencia Id */
@@ -2604,6 +3256,26 @@ export interface components {
             /** Versao */
             versao: string;
         };
+        /** PortalOrganizacao */
+        PortalOrganizacao: {
+            /**
+             * Aviso
+             * @default Portal público: apenas resumos revisados e aprovados pela organização. Documentos privados não são publicados.
+             */
+            aviso: string;
+            /** Cor Primaria */
+            cor_primaria: string | null;
+            /** Municipio Ibge */
+            municipio_ibge: string | null;
+            /** Nome */
+            nome: string;
+            /** Publicacoes */
+            publicacoes: components["schemas"]["PublicacaoPublica"][];
+            /** Tem Logo */
+            tem_logo: boolean;
+            /** Tipo */
+            tipo: string;
+        };
         /** ProvenienciaFinanceira */
         ProvenienciaFinanceira: {
             /** Coletado Em */
@@ -2623,6 +3295,76 @@ export interface components {
             url: string | null;
             /** Versao */
             versao: number | null;
+        };
+        /** Publicacao */
+        Publicacao: {
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /** Dossie Id */
+            dossie_id: string | null;
+            /** Enviada Em */
+            enviada_em: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Nota Revisao */
+            nota_revisao: string | null;
+            /** Projecao */
+            projecao: {
+                [key: string]: unknown;
+            };
+            /** Publicada Em */
+            publicada_em: string | null;
+            /** Retirada Em */
+            retirada_em: string | null;
+            /** Revisada Em */
+            revisada_em: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** Status */
+            status: string;
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo: string;
+        };
+        /** PublicacaoIn */
+        PublicacaoIn: {
+            /**
+             * Dossie Id
+             * Format: uuid
+             */
+            dossie_id: string;
+            /** Titulo */
+            titulo: string;
+        };
+        /** PublicacaoPublica */
+        PublicacaoPublica: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Projecao */
+            projecao: {
+                [key: string]: unknown;
+            };
+            /**
+             * Publicada Em
+             * Format: date-time
+             */
+            publicada_em: string;
+            /** Sha256 */
+            sha256: string;
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo: string;
         };
         /** RecuperacaoIn */
         RecuperacaoIn: {
@@ -2817,6 +3559,11 @@ export interface components {
             /** Nota */
             nota?: string | null;
         };
+        /** RevisaoPublicacaoIn */
+        RevisaoPublicacaoIn: {
+            /** Nota */
+            nota?: string | null;
+        };
         /** RevisaoRespostaIA */
         RevisaoRespostaIA: {
             /** Nota */
@@ -2911,6 +3658,76 @@ export interface components {
             /** Ufs */
             ufs?: string[] | null;
         };
+        /** SolicitacaoIn */
+        SolicitacaoIn: {
+            /** Cnpj */
+            cnpj: string;
+            /**
+             * Consentimento
+             * @description Aceite do uso dos dados de contato para o retorno.
+             */
+            consentimento: boolean;
+            /** Contato Email */
+            contato_email: string;
+            /** Contato Nome */
+            contato_nome: string;
+            /** Instituicao */
+            instituicao: string;
+            /** Mensagem */
+            mensagem?: string | null;
+            /** Municipio Ibge */
+            municipio_ibge?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "prefeitura" | "fundo" | "secretaria" | "camara" | "consorcio" | "outro";
+        };
+        /** SolicitacaoOut */
+        SolicitacaoOut: {
+            /** Cnpj */
+            cnpj: string;
+            /** Contato Email */
+            contato_email: string;
+            /** Contato Nome */
+            contato_nome: string;
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /** Decidida Em */
+            decidida_em: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Instituicao */
+            instituicao: string;
+            /** Mensagem */
+            mensagem: string | null;
+            /** Municipio Ibge */
+            municipio_ibge: string | null;
+            /** Nota Decisao */
+            nota_decisao: string | null;
+            /** Organizacao Id */
+            organizacao_id: string | null;
+            /** Status */
+            status: string;
+            /** Tipo */
+            tipo: string;
+        };
+        /** StatusOrganizacaoIn */
+        StatusOrganizacaoIn: {
+            /** Motivo */
+            motivo: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ativa" | "suspensa";
+        };
         /** StatusUsuarioIn */
         StatusUsuarioIn: {
             /**
@@ -2942,6 +3759,21 @@ export interface components {
             nova_senha: string;
             /** Senha Atual */
             senha_atual: string;
+        };
+        /** Uso */
+        Uso: {
+            /** Armazenamento Mb */
+            armazenamento_mb: string;
+            /** Assinaturas Alerta */
+            assinaturas_alerta: number;
+            /** Convites Pendentes */
+            convites_pendentes: number;
+            /** Dossies */
+            dossies: number;
+            /** Membros */
+            membros: number;
+            /** Orcamento Ia Usd */
+            orcamento_ia_usd: string;
         };
         /** UsoIA */
         UsoIA: {
@@ -3096,6 +3928,41 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    atualizar_fatura_api_v1_admin_faturas__fatura_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fatura_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaturaPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fatura"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     listar_api_v1_admin_organizacoes_get: {
         parameters: {
             query?: never;
@@ -3149,6 +4016,37 @@ export interface operations {
             };
         };
     };
+    assinatura_admin_api_v1_admin_organizacoes__organizacao_id__assinatura_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assinatura"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     convidar_api_v1_admin_organizacoes__organizacao_id__convites_post: {
         parameters: {
             query?: never;
@@ -3171,6 +4069,252 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConviteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    encerrar_api_v1_admin_organizacoes__organizacao_id__encerramento_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncerramentoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lancar_fatura_api_v1_admin_organizacoes__organizacao_id__faturas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FaturaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fatura"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mudar_plano_api_v1_admin_organizacoes__organizacao_id__plano_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MudancaPlanoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assinatura"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    status_organizacao_api_v1_admin_organizacoes__organizacao_id__status_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusOrganizacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assinatura"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_planos_api_v1_admin_planos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanoComercial"][];
+                };
+            };
+        };
+    };
+    salvar_plano_api_v1_admin_planos__codigo__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanoComercialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanoComercial"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_solicitacoes_api_v1_admin_solicitacoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolicitacaoOut"][];
+                };
+            };
+        };
+    };
+    decidir_solicitacao_api_v1_admin_solicitacoes__solicitacao_id__decisao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                solicitacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisaoSolicitacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolicitacaoOut"];
                 };
             };
             /** @description Validation Error */
@@ -5198,6 +6342,61 @@ export interface operations {
             };
         };
     };
+    solicitar_acesso_api_v1_onboarding_solicitacoes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    minha_assinatura_api_v1_organizacao_assinatura_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Assinatura"];
+                };
+            };
+        };
+    };
     auditoria_api_v1_organizacao_auditoria_get: {
         parameters: {
             query?: {
@@ -5308,6 +6507,176 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    solicitar_encerramento_api_v1_organizacao_encerramento_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EncerramentoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncerramentoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportar_api_v1_organizacao_exportacao_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+        };
+    };
+    minhas_faturas_api_v1_organizacao_faturas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fatura"][];
+                };
+            };
+        };
+    };
+    implantacao_api_v1_organizacao_implantacao_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtapaImplantacao"][];
+                };
+            };
+        };
+    };
+    obter_marca_api_v1_organizacao_marca_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Marca"];
+                };
+            };
+        };
+    };
+    salvar_marca_api_v1_organizacao_marca_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarcaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Marca"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enviar_logo_api_v1_organizacao_marca_logo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Marca"];
                 };
             };
         };
@@ -5427,6 +6796,254 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_publicacoes_api_v1_publicacoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publicacao"][];
+                };
+            };
+        };
+    };
+    criar_publicacao_api_v1_publicacoes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publicacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    aprovar_api_v1_publicacoes__publicacao_id__aprovar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisaoPublicacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publicacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enviar_revisao_api_v1_publicacoes__publicacao_id__enviar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publicacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rejeitar_api_v1_publicacoes__publicacao_id__rejeitar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisaoPublicacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publicacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retirar_api_v1_publicacoes__publicacao_id__retirar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Publicacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    portal_api_v1_publico__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalOrganizacao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logo_publica_api_v1_publico__slug__logo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

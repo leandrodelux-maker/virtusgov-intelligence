@@ -3,11 +3,11 @@
 
 ## Resumo
 - **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03, 04 (integração CGU real pendente de chave — P2; revisão Codex pendente), 05 (revisão Gemini pendente), 06 (revisões Codex/Gemini pendentes), 07 (CGU real pendente — P2; Transferegov não verificado).
-- **Backend concluído, telas pendentes:** 08, 09, 10, 11, 12, 13.
+- **Backend concluído, telas pendentes:** 08, 09, 10, 11, 12, 13, 14.
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens), SICONFI (RREO). CGU: contrato documental validado, integração real pendente de chave (P2).
-- **Próxima ação exata:** revisar e validar com E2E real as telas de 08–11 e 13 (subagente em andamento); telas da IA (P26); depois etapa 14 (SaaS) e 15 (deploy).
+- **Próxima ação exata:** etapa 15 (deploy e operação) em `etapa-15`; revisar e validar com E2E real as telas de 08–11 e 13 (subagente em andamento); telas de 12 e 14 (P26, P27).
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -29,7 +29,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 11 | prompts/11-estadual.md | 03, 06 | Em andamento — backend concluído (staging de importação; conectores não verificados desativados); telas pendentes | branch `etapa-06` | — | `test_importacao.py`, `test_api_importacoes.py` |
 | 12 | prompts/12-ia.md | 06 | Em andamento — backend concluído (verificações determinísticas, citações validadas, injeção/SSRF/custo); provedor real não validado (P25); telas pendentes (P26) | branch `etapa-12` | Codex — **pendente (obrigatória)** | `test_ia.py` (8), `test_ia_unidades.py` (24); evidência `docs/evidencias/2026-11-24-etapa-12-ia.md` |
 | 13 | prompts/13-alertas.md | 02, 03 | Em andamento — backend concluído (eventos verificáveis, outbox, opt-out, fuso, relatório); WAHA só documentado (P19); telas pendentes (P22) | branch `etapa-13` | — | `test_alertas.py` (10), `test_alertas_canais.py` (7); ciclo real no banco dev (38 eventos PNCP, idempotente) |
-| 14 | prompts/14-saas.md | 02, 05 | Pendente | | Gemini | |
+| 14 | prompts/14-saas.md | 02, 05 | Em andamento — backend concluído (limites no banco, mudança de plano, cobrança manual, marca, onboarding, portal com quatro olhos, exportação, encerramento com retenção); telas pendentes (P27) | branch `etapa-14` | Gemini — **pendente (obrigatória)** | `test_saas.py` (6) |
 | 15 | prompts/15-deploy.md | 00–06 (MVP) | Pendente | | Codex | |
 
 ## Etapa 00 — registro (24/11/2026)

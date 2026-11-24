@@ -83,6 +83,19 @@ Limite conhecido: entrega "pelo menos uma vez" — se o worker cair entre o envi
 
 Limites conhecidos: heurísticas de injeção não pegam toda variação (por isso as garantias não dependem delas); extração de PDF roda no processo da API (avaliar isolamento junto com P17).
 
+## Implementado (etapa 14 — SaaS)
+| Controle | Onde |
+|---|---|
+| Limites do plano aplicados por **trigger** (membros, convites, dossiês, armazenamento, alertas, orçamento de IA), com bloqueio da linha do plano para serializar concorrência; SQLSTATE `VG001` → 409 | migração 0014, `errors.py` |
+| Arquivo gravado e recusado pelo banco é removido (sem órfãos) | `routes/dossies.py`, `storage.py` |
+| Portal público: projeção por **lista branca** congelada no rascunho; nenhum documento, arquivo, hash, lançamento, justificativa interna ou nome de pessoa; cópia em `public_data` só na publicação | `routes/saas.py`, migração 0014 |
+| Quatro olhos: quem prepara não aprova (`VG002` → 403); publicar/rejeitar/retirar só por funções com `portal.aprovar`; UPDATE direto não alcança publicação aprovada (RLS) e o papel runtime não escreve no portal | migração 0014, `test_saas.py` |
+| Perfil público e solicitação de acesso por funções SECURITY DEFINER mínimas (contexto anônimo não lê tabelas privadas) | migração 0014 |
+| Administração da plataforma restrita a admin global; faturas/plano visíveis só ao `admin_org` da própria organização; ações da plataforma sobre a organização entram na auditoria dela | rotas `/admin`, política `events_insert` |
+| Logo só PNG/JPEG (assinatura do arquivo), ≤ 256 KB, servida com `nosniff` e verificação de SHA-256 | `routes/saas.py` |
+| Encerramento: confirmação pelo slug, execução pela plataforma, acesso bloqueado, **nada apagado**; expurgo só após a maior retenção dos documentos (P16) | `core.admin_encerrar_organizacao` |
+| Exportação dos próprios dados (ZIP com manifesto SHA-256), só `admin_org`, auditada | `routes/saas.py` |
+
 ## Planejado
 - Etapa 05: CSP com nonce. Etapa 06: upload seguro (MIME, tamanho, nomes aleatórios, path traversal).
 - Etapa 12: defesa contra prompt injection e SSRF. Etapa 15: checklist de segurança de produção.

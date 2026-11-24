@@ -383,37 +383,44 @@ async def enviar_versao(
         ).first()
         if doc is None:
             raise ApiError(404, "Documento não encontrado.")
-        key = _storage(request).save(info.organization_id, data)
-        versao = doc.current_version + 1
-        r = conn.execute(
-            text(
-                """
-                INSERT INTO workspace.document_versions (id, organization_id, document_id, version,
-                    storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by)
-                VALUES (:id, core.current_org_id(), :d, :v, :k, :n, :m, :s, :h,
-                        core.current_user_id())
-                RETURNING *
-                """
-            ),
-            {
-                "id": new_id(),
-                "d": documento_id,
-                "v": versao,
-                "k": key,
-                "n": nome_limpo,
-                "m": mime,
-                "s": len(data),
-                "h": hashlib.sha256(data).digest(),
-            },
-        ).one()
-        conn.execute(
-            text("UPDATE workspace.documents SET current_version = :v WHERE id = :d"),
-            {"v": versao, "d": documento_id},
-        )
-        # Texto por página para a busca do assistente (falha de extração vira lacuna, não erro).
-        indexacao.indexar_versao(
-            conn, document_id=documento_id, version=versao, data=data, mime=mime
-        )
+        storage = _storage(request)
+        key = storage.save(info.organization_id, data)
+        try:
+            versao = doc.current_version + 1
+            r = conn.execute(
+                text(
+                    """
+                    INSERT INTO workspace.document_versions (id, organization_id, document_id,
+                        version,
+                        storage_key, original_name, mime_type, size_bytes, sha256, uploaded_by)
+                    VALUES (:id, core.current_org_id(), :d, :v, :k, :n, :m, :s, :h,
+                            core.current_user_id())
+                    RETURNING *
+                    """
+                ),
+                {
+                    "id": new_id(),
+                    "d": documento_id,
+                    "v": versao,
+                    "k": key,
+                    "n": nome_limpo,
+                    "m": mime,
+                    "s": len(data),
+                    "h": hashlib.sha256(data).digest(),
+                },
+            ).one()
+            conn.execute(
+                text("UPDATE workspace.documents SET current_version = :v WHERE id = :d"),
+                {"v": versao, "d": documento_id},
+            )
+            # Texto por página para o assistente (falha de extração vira lacuna, não erro).
+            indexacao.indexar_versao(
+                conn, document_id=documento_id, version=versao, data=data, mime=mime
+            )
+        except Exception:
+            # Banco recusou (ex.: limite do plano): o arquivo não pode ficar órfão.
+            storage.delete(info.organization_id, key)
+            raise
         audit.record(
             conn,
             "documento.versao_enviada",

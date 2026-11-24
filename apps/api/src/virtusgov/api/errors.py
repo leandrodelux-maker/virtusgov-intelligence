@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from virtusgov.logging import get_logger
@@ -111,6 +112,13 @@ def problem(
     return JSONResponse(body, status_code=status, media_type=PROBLEM_JSON, headers=headers)
 
 
+# SQLSTATE próprios levantados por triggers/funções (migração 0014).
+_REGRAS_DO_BANCO = {
+    "VG001": (409, "limite_do_plano"),
+    "VG002": (403, "aprovacao_pelo_autor"),
+}
+
+
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(request: Request, exc: ApiError) -> JSONResponse:
@@ -133,6 +141,18 @@ def install_error_handlers(app: FastAPI) -> None:
             for err in exc.errors()
         ]
         return problem(request, 422, errors=errors)
+
+    @app.exception_handler(DBAPIError)
+    async def _db(request: Request, exc: DBAPIError) -> JSONResponse:
+        """Regras de negócio aplicadas no banco (SQLSTATE próprio, mensagem em PT-BR)."""
+        sqlstate = getattr(exc.orig, "sqlstate", None)
+        diag = getattr(exc.orig, "diag", None)
+        mensagem = getattr(diag, "message_primary", None)
+        if sqlstate in _REGRAS_DO_BANCO:
+            status_code, code = _REGRAS_DO_BANCO[sqlstate]
+            return problem(request, status_code, detail=mensagem, code=code)
+        log.error("erro_nao_tratado", path=request.url.path, error_type=type(exc).__name__)
+        return problem(request, 500)
 
     @app.exception_handler(Exception)
     async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
