@@ -11,6 +11,7 @@ import httpx2
 import pytest
 from sqlalchemy import Engine, text
 
+from tests.db.conftest import limpar_dados_publicos
 from virtusgov.ingestion import core, ibge
 from virtusgov.ingestion.http import NaoAutorizado, SourceClient
 from virtusgov.queue import jobs
@@ -48,19 +49,12 @@ def _servidor(municipios: dict[str, list[dict[str, Any]]], log: list[str]) -> Ca
 @pytest.fixture
 def ingestion(ingestion_engine: Engine, admin_engine: Engine) -> Iterator[Engine]:
     """Garante a fonte IBGE ativa e limpa dados territoriais entre testes."""
+    limpar_dados_publicos(admin_engine)
     with admin_engine.begin() as c:
         c.execute(
             text("UPDATE public_data.sources SET status = 'ativo' WHERE code = :c"),
             {"c": ibge.SOURCE_CODE},
         )
-        c.execute(text("UPDATE core.organizations SET municipality_code_ibge = NULL"))
-        c.execute(text("DELETE FROM core.organization_municipalities"))
-        c.execute(text("DELETE FROM public_data.beneficiary_aliases"))
-        c.execute(text("DELETE FROM public_data.beneficiaries"))
-        c.execute(text("DELETE FROM public_data.municipalities"))
-        c.execute(text("DELETE FROM public_data.states"))
-        c.execute(text("DELETE FROM public_data.source_records"))
-        c.execute(text("DELETE FROM ingestion.checkpoints"))
     yield ingestion_engine
 
 

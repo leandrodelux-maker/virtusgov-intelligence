@@ -1,11 +1,12 @@
 """Registro dos handlers de job e agendamentos dos conectores (importado pelo worker)."""
 
+import os
 import uuid
 from datetime import timedelta
 
 from sqlalchemy import Connection
 
-from virtusgov.ingestion import core, ibge
+from virtusgov.ingestion import cgu, core, ibge
 from virtusgov.queue import jobs
 from virtusgov.queue.scheduler import Schedule
 from virtusgov.worker.__main__ import SCHEDULES, JobContext, register
@@ -25,6 +26,27 @@ def _ibge_localidades(ctx: JobContext) -> None:
             job_id=ctx.job.id,
             triggered_by=uuid.UUID(solicitante) if solicitante else None,
             ufs=[str(u) for u in ufs] if ufs else None,
+            heartbeat=ctx.heartbeat,
+        )
+    finally:
+        client.close()
+
+
+@register(cgu.JOB_TYPE)
+def _cgu_emendas(ctx: JobContext) -> None:
+    """Chave lida do ambiente do worker (CGU_API_KEY), nunca do payload do job."""
+    with ctx.engine.connect() as conn:
+        fonte = core.get_fonte(conn, cgu.SOURCE_CODE)
+    client = cgu.build_client(fonte, os.environ.get("CGU_API_KEY"))
+    try:
+        solicitante = ctx.job.payload.get("solicitado_por")
+        cgu.sincronizar_emendas(
+            ctx.engine,
+            client,
+            ano=int(ctx.job.payload["ano"]),
+            codigo_emenda=ctx.job.payload.get("codigo_emenda"),
+            job_id=ctx.job.id,
+            triggered_by=uuid.UUID(solicitante) if solicitante else None,
             heartbeat=ctx.heartbeat,
         )
     finally:

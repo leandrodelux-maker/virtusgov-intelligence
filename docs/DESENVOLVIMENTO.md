@@ -85,3 +85,9 @@ docker compose up --build   # postgres → migrate (one-shot) → api/worker →
 - Worker contínuo: `uv run python -m virtusgov.worker` (agenda o IBGE mensalmente).
 - Validação real das fontes (internet): `RUN_EXTERNAL=1 uv run pytest tests/externo -q`.
 - Fontes sem contrato verificado ficam `nao_verificado` no catálogo e não sincronizam.
+
+## CGU (etapa 04) — somente com chave NOVA autorizada (P2)
+1. Coloque a chave em `CGU_API_KEY` no `.env` (nunca no Git).
+2. Valide manualmente o contrato com uma consulta real e registre a evidência em `docs/integrations/cgu.md` (formato de valores/datas e paginação — P15).
+3. Só então ative a fonte (`public_data.sources.status = 'ativo'`, com `contract_doc` e `contract_verified_at`) e rode:
+   `uv run python -m virtusgov.scripts.sincronizar cgu.api --ano 2025 --codigo-emenda <código>`.

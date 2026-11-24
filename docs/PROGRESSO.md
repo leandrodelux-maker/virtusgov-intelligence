@@ -1,6 +1,12 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 04 concluída (integração real pendente de chave)
+- Migração 0004 (emendas, documentos financeiros, vínculos N:N, documentos relacionados).
+- Conector CGU com parsers estritos e DTOs do OpenAPI oficial; handler de job (chave via ambiente).
+- API `/emendas`, `/emendas/{id}`, `/documentos-financeiros/{codigo}` — piloto como pagamento, nunca saldo.
+- 165 testes aprovados. CGU segue desativada até chave nova (P2) e confirmação de formatos (P15).
+
 ## 24/11/2026 — Etapa 03 concluída
 - Migração 0003 (catálogo de 12 fontes, registros brutos versionados, UFs/municípios/beneficiários, execuções, checkpoints).
 - Cliente HTTP resiliente; conector IBGE; worker com JobContext/heartbeat; API `/municipios` e `/integracoes`.

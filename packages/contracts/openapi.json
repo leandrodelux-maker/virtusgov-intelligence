@@ -239,6 +239,400 @@
         "title": "ConviteOut",
         "type": "object"
       },
+      "DocumentoOut": {
+        "properties": {
+          "acao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acao"
+          },
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "codigo_resumido": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Resumido"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "detalhe_disponivel": {
+            "title": "Detalhe Disponivel",
+            "type": "boolean"
+          },
+          "fase": {
+            "title": "Fase",
+            "type": "string"
+          },
+          "favorecido_codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favorecido Codigo"
+          },
+          "favorecido_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favorecido Nome"
+          },
+          "link_oficial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Oficial"
+          },
+          "orgao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orgao"
+          },
+          "processo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processo"
+          },
+          "proveniencia": {
+            "$ref": "#/components/schemas/virtusgov__api__routes__emendas__Proveniencia"
+          },
+          "unidade_gestora": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade Gestora"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "codigo",
+          "codigo_resumido",
+          "fase",
+          "data",
+          "valor",
+          "favorecido_codigo",
+          "favorecido_nome",
+          "acao",
+          "processo",
+          "orgao",
+          "unidade_gestora",
+          "detalhe_disponivel",
+          "link_oficial",
+          "proveniencia"
+        ],
+        "title": "DocumentoOut",
+        "type": "object"
+      },
+      "EmendaDetalhe": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "autor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Autor"
+          },
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentoOut"
+            },
+            "title": "Documentos",
+            "type": "array"
+          },
+          "funcao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funcao"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "localidade_do_gasto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Localidade Do Gasto"
+          },
+          "numero": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero"
+          },
+          "proveniencia": {
+            "$ref": "#/components/schemas/virtusgov__api__routes__emendas__Proveniencia"
+          },
+          "saldo": {
+            "$ref": "#/components/schemas/Saldo"
+          },
+          "subfuncao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subfuncao"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
+          "valores_cgu": {
+            "$ref": "#/components/schemas/ValoresCgu"
+          },
+          "valores_do_favorecido": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValoresPorFase"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valores_por_fase": {
+            "$ref": "#/components/schemas/ValoresPorFase"
+          }
+        },
+        "required": [
+          "id",
+          "ano",
+          "codigo",
+          "numero",
+          "tipo",
+          "autor",
+          "localidade_do_gasto",
+          "funcao",
+          "subfuncao",
+          "valores_cgu",
+          "valores_do_favorecido",
+          "proveniencia",
+          "documentos",
+          "valores_por_fase",
+          "saldo"
+        ],
+        "title": "EmendaDetalhe",
+        "type": "object"
+      },
+      "EmendaResumo": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "autor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Autor"
+          },
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "funcao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funcao"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "localidade_do_gasto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Localidade Do Gasto"
+          },
+          "numero": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero"
+          },
+          "proveniencia": {
+            "$ref": "#/components/schemas/virtusgov__api__routes__emendas__Proveniencia"
+          },
+          "subfuncao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subfuncao"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
+          "valores_cgu": {
+            "$ref": "#/components/schemas/ValoresCgu"
+          },
+          "valores_do_favorecido": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValoresPorFase"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ano",
+          "codigo",
+          "numero",
+          "tipo",
+          "autor",
+          "localidade_do_gasto",
+          "funcao",
+          "subfuncao",
+          "valores_cgu",
+          "valores_do_favorecido",
+          "proveniencia"
+        ],
+        "title": "EmendaResumo",
+        "type": "object"
+      },
       "EventoOut": {
         "properties": {
           "acao": {
@@ -643,7 +1037,7 @@
             "type": "string"
           },
           "proveniencia": {
-            "$ref": "#/components/schemas/Proveniencia"
+            "$ref": "#/components/schemas/virtusgov__api__routes__dados__Proveniencia"
           },
           "regiao_imediata": {
             "anyOf": [
@@ -782,6 +1176,34 @@
         "title": "OrganizacaoResumo",
         "type": "object"
       },
+      "PaginaEmendas": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EmendaResumo"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PaginaEmendas",
+        "type": "object"
+      },
       "PaginaEventos": {
         "properties": {
           "items": {
@@ -808,56 +1230,6 @@
           "next_cursor"
         ],
         "title": "PaginaEventos",
-        "type": "object"
-      },
-      "Proveniencia": {
-        "properties": {
-          "coletado_em": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Coletado Em"
-          },
-          "fonte": {
-            "title": "Fonte",
-            "type": "string"
-          },
-          "url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Url"
-          },
-          "versao": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Versao"
-          }
-        },
-        "required": [
-          "fonte",
-          "url",
-          "coletado_em",
-          "versao"
-        ],
-        "title": "Proveniencia",
         "type": "object"
       },
       "RecuperacaoIn": {
@@ -896,6 +1268,39 @@
           "nova_senha"
         ],
         "title": "RedefinicaoIn",
+        "type": "object"
+      },
+      "Saldo": {
+        "properties": {
+          "credito_bancario_conciliado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credito Bancario Conciliado"
+          },
+          "observacao": {
+            "default": "Saldo municipal e crédito bancário não são inferidos a partir de pagamentos federais; dependem de extrato bancário conciliado no dossiê da organização.",
+            "title": "Observacao",
+            "type": "string"
+          },
+          "saldo_municipal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saldo Municipal"
+          }
+        },
+        "title": "Saldo",
         "type": "object"
       },
       "SessaoOut": {
@@ -1012,6 +1417,31 @@
       "SincronizarIn": {
         "additionalProperties": false,
         "properties": {
+          "ano": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 1990.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano"
+          },
+          "codigo_emenda": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Emenda"
+          },
           "ufs": {
             "anyOf": [
               {
@@ -1147,6 +1577,137 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "ValoresCgu": {
+        "description": "Totais informados pela CGU para a emenda (todas as localidades/favorecidos).",
+        "properties": {
+          "empenhado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empenhado"
+          },
+          "liquidado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquidado"
+          },
+          "pago": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pago"
+          },
+          "restos_cancelados": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restos Cancelados"
+          },
+          "restos_inscritos": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restos Inscritos"
+          },
+          "restos_pagos": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restos Pagos"
+          }
+        },
+        "required": [
+          "empenhado",
+          "liquidado",
+          "pago",
+          "restos_inscritos",
+          "restos_cancelados",
+          "restos_pagos"
+        ],
+        "title": "ValoresCgu",
+        "type": "object"
+      },
+      "ValoresPorFase": {
+        "description": "Soma de documentos distintos por fase (fases nunca somadas entre si).",
+        "properties": {
+          "documentos": {
+            "title": "Documentos",
+            "type": "integer"
+          },
+          "empenho": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empenho"
+          },
+          "liquidacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquidacao"
+          },
+          "pagamento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagamento"
+          }
+        },
+        "required": [
+          "empenho",
+          "liquidacao",
+          "pagamento",
+          "documentos"
+        ],
+        "title": "ValoresPorFase",
+        "type": "object"
+      },
       "virtusgov__api__routes__admin__OrganizacaoIn": {
         "additionalProperties": false,
         "properties": {
@@ -1220,6 +1781,101 @@
           "organizacao_id"
         ],
         "title": "OrganizacaoIn",
+        "type": "object"
+      },
+      "virtusgov__api__routes__dados__Proveniencia": {
+        "properties": {
+          "coletado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          }
+        },
+        "required": [
+          "fonte",
+          "url",
+          "coletado_em",
+          "versao"
+        ],
+        "title": "Proveniencia",
+        "type": "object"
+      },
+      "virtusgov__api__routes__emendas__Proveniencia": {
+        "properties": {
+          "coletado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          },
+          "fonte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          }
+        },
+        "required": [
+          "fonte",
+          "coletado_em",
+          "versao"
+        ],
+        "title": "Proveniencia",
         "type": "object"
       }
     }
@@ -1914,6 +2570,257 @@
         "summary": "Aceitar convite",
         "tags": [
           "organização"
+        ]
+      }
+    },
+    "/api/v1/documentos-financeiros/{codigo}": {
+      "get": {
+        "operationId": "obter_documento_api_v1_documentos_financeiros__codigo__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "codigo",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9A-Za-z]{10,40}$",
+              "title": "Codigo",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Documento financeiro (empenho, liquidação ou pagamento)",
+        "tags": [
+          "emendas"
+        ]
+      }
+    },
+    "/api/v1/emendas": {
+      "get": {
+        "operationId": "listar_emendas_api_v1_emendas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ano",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1990,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ano"
+            }
+          },
+          {
+            "in": "query",
+            "name": "autor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Autor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cnpj",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cnpj"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{7}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Municipio Ibge"
+            }
+          },
+          {
+            "in": "query",
+            "name": "acao",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Z]{4}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Acao"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaEmendas"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Radar de emendas",
+        "tags": [
+          "emendas"
+        ]
+      }
+    },
+    "/api/v1/emendas/{emenda_id}": {
+      "get": {
+        "operationId": "detalhar_emenda_api_v1_emendas__emenda_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "emenda_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Emenda Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmendaDetalhe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detalhe da emenda",
+        "tags": [
+          "emendas"
         ]
       }
     },

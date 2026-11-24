@@ -1,6 +1,15 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 04 — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | **165 aprovados**, 1 pulado por desenho (`externo`) |
+| Parsers CGU (`test_cgu_parsers.py`, 34) | valores BR/ponto decimal → Decimal 2 casas; ausente → None; ambíguos recusados (`1.234`, `1,234,567.00`, 4 casas); sem float; datas BR/ISO e datas inexistentes recusadas; fases por texto/código; código de documento normalizado e path traversal recusado; link oficial só para pagamento |
+| Conector CGU (`test_cgu_ingestao.py`, 6; fixture do piloto + transporte simulado + PG real) | pagamento R$ 227.282,00 gravado como **pagamento**; total nacional desconhecido = NULL; documento repetido gravado/consultado 1 vez; reexecução idempotente; fonte não verificada sem chamadas; 401 registrado sem vazar a chave; sem chave não cria cliente |
+| API do radar (`test_api_emendas.py`, 4) | **critério de aceite**: piloto retorna `"227282.00"` como pagamento, saldo e crédito conciliado `null` com observação; filtros (ano, ação, CNPJ), documento por código; 401 sem sessão; sincronização CGU → 409 (fonte inativa); valor ambíguo falha sem gravar documento |
+| Integração **real** CGU | **não executada** — falta chave nova (P2) |
+
 ## Etapa 03 — 24/11/2026
 | Verificação | Resultado |
 |---|---|

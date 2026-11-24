@@ -17,7 +17,7 @@ from virtusgov import audit
 from virtusgov.api.context import SessionInfo, auth, session_tx
 from virtusgov.api.errors import ApiError
 from virtusgov.api.schemas import Entrada
-from virtusgov.ingestion import ibge
+from virtusgov.ingestion import cgu, ibge
 from virtusgov.ingestion.ibge import normalize_name
 from virtusgov.queue import jobs
 
@@ -26,7 +26,7 @@ Sessao = Annotated[SessionInfo, Depends(auth())]
 AdminSessao = Annotated[SessionInfo, Depends(auth(platform_admin=True))]
 
 # Fontes com sincronização disponível nesta versão (tipo de job por código de fonte).
-JOB_POR_FONTE = {ibge.SOURCE_CODE: ibge.JOB_TYPE}
+JOB_POR_FONTE = {ibge.SOURCE_CODE: ibge.JOB_TYPE, cgu.SOURCE_CODE: cgu.JOB_TYPE}
 
 
 class Proveniencia(BaseModel):
@@ -78,6 +78,8 @@ class SincronizarIn(Entrada):
     ufs: list[Annotated[str, Field(pattern=r"^[0-9]{2}$")]] | None = Field(
         default=None, max_length=27
     )
+    ano: Annotated[int | None, Field(ge=1990, le=2100)] = None
+    codigo_emenda: Annotated[str | None, Field(pattern=r"^[0-9A-Za-z]{1,40}$")] = None
 
 
 class SincronizacaoOut(BaseModel):
@@ -264,6 +266,12 @@ def sincronizar(
         payload: dict[str, object] = {"solicitado_por": str(info.user_id)}
         if body.ufs:
             payload["ufs"] = sorted(set(body.ufs))
+        if codigo == cgu.SOURCE_CODE:
+            if body.ano is None:
+                raise ApiError(422, "Informe o ano para sincronizar emendas.")
+            payload["ano"] = body.ano
+            if body.codigo_emenda:
+                payload["codigo_emenda"] = body.codigo_emenda
         job_id = jobs.enqueue(conn, job_type, payload, dedupe_key=job_type, source_id=fonte.id)
         audit.record(
             conn,

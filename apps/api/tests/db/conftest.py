@@ -17,7 +17,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from psycopg import sql
-from sqlalchemy import Engine, make_url
+from sqlalchemy import Engine, make_url, text
 from sqlalchemy.engine import URL
 
 from virtusgov.db.engine import make_engine
@@ -137,3 +137,23 @@ def admin_engine(migrated: dict[str, URL]) -> Iterator[Engine]:
 
 # Cenário A/B compartilhado pelos testes de API (fixture `cenario`).
 from tests.db.cenarios import cenario  # noqa: E402, F401
+
+
+def limpar_dados_publicos(admin_engine: Engine) -> None:
+    """Remove dados públicos de testes anteriores respeitando as dependências (FKs)."""
+    with admin_engine.begin() as c:
+        for stmt in (
+            "UPDATE core.organizations SET municipality_code_ibge = NULL",
+            "DELETE FROM core.organization_municipalities",
+            "DELETE FROM public_data.document_links",
+            "DELETE FROM public_data.amendment_documents",
+            "DELETE FROM public_data.amendments",
+            "DELETE FROM public_data.financial_documents",
+            "DELETE FROM public_data.beneficiary_aliases",
+            "DELETE FROM public_data.beneficiaries",
+            "DELETE FROM public_data.municipalities",
+            "DELETE FROM public_data.states",
+            "DELETE FROM public_data.source_records",
+            "DELETE FROM ingestion.checkpoints",
+        ):
+            c.execute(text(stmt))

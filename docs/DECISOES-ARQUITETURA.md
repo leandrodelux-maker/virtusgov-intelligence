@@ -33,3 +33,8 @@
 | E03-5 | 24/11/2026 | Handlers de job recebem `JobContext` (engine + heartbeat de lease) | Jobs longos confirmam progresso parcial e renovam o lease; checkpoint por job permite retomada. |
 | E03-6 | 24/11/2026 | Testes `externo` (fonte real pela internet) só com `RUN_EXTERNAL=1` | CI não depende de rede externa; validação real registrada em INTEGRACOES-VALIDADAS. |
 | E03-7 | 24/11/2026 | Logs de bibliotecas HTTP em WARNING | Evita URLs completas (com parâmetros) nos logs. |
+| E04-1 | 24/11/2026 | Parsers **estritos** para valores, datas e fase da CGU (formato só `string` no OpenAPI); ambíguo (ex.: `1.234`) → erro, ausente → `NULL` | Não presumir formato; ausência ≠ zero; confirmação com 1ª resposta real (P15). |
+| E04-2 | 24/11/2026 | Vínculo emenda↔documento sem FK para o detalhe do documento | O detalhe (`/despesas/documentos/{codigo}`) pode chegar depois; relação N:N preservada. |
+| E04-3 | 24/11/2026 | API do radar expõe **valores por fase** (soma de documentos distintos) e `saldo` sempre `null` com observação | "Não somar fases" e "não inferir saldo de pagamentos" (ESPECIFICACAO/DADOS). |
+| E04-4 | 24/11/2026 | Link oficial apenas para pagamento, no padrão observado em FONTES.md | Não inventar padrões de URL para empenho/liquidação. |
+| E04-5 | 24/11/2026 | CGU permanece `nao_verificado` (sem sincronização) até validação real com chave nova | Contrato documental ≠ integração validada. Chave lida de `CGU_API_KEY` no worker, nunca do payload. |

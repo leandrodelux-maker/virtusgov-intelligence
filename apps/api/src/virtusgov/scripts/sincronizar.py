@@ -24,6 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Sincroniza uma fonte oficial agora.")
     parser.add_argument("fonte", choices=sorted(JOB_POR_FONTE))
     parser.add_argument("--uf", action="append", default=None, help="código IBGE da UF (ex.: 52)")
+    parser.add_argument("--ano", type=int, default=None, help="exercício (CGU)")
+    parser.add_argument("--codigo-emenda", default=None, help="código da emenda (CGU)")
     args = parser.parse_args(argv)
     url = os.environ.get("INGESTION_DATABASE_URL")
     if not url:
@@ -34,7 +36,11 @@ def main(argv: list[str] | None = None) -> int:
     job_type = JOB_POR_FONTE[args.fonte]
     with engine.begin() as conn:
         fonte = core.get_fonte(conn, args.fonte)
-        payload = {"ufs": sorted(set(args.uf))} if args.uf else {}
+        payload: dict[str, object] = {"ufs": sorted(set(args.uf))} if args.uf else {}
+        if args.ano is not None:
+            payload["ano"] = args.ano
+        if args.codigo_emenda:
+            payload["codigo_emenda"] = args.codigo_emenda
         job_id = jobs.enqueue(conn, job_type, payload, dedupe_key=job_type, source_id=fonte.id)
     if job_id is None:
         print("Já existe um job desta fonte na fila; o worker irá processá-lo.", file=sys.stderr)

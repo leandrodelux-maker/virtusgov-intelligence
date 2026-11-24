@@ -20,6 +20,10 @@ infra/        Dockerfiles, postgres/roles.sql e init
 3. `virtusgov/api/routes/auth.py`: login (tempo constante, bloqueio, rehash, criação de sessão), MFA (cifra + anti-replay), recuperação/redefinição.
 4. `virtusgov/api/routes/organizacao.py`: convites (token no fragmento, savepoint para conflito), aceite (`core.accept_invitation`), membros, auditoria (keyset).
 5. Modelo de ameaça e limites conhecidos em `SEGURANCA.md` (GUC × execução arbitrária de SQL; `forwarded-allow-ips`).
+### Etapa 04
+1. `virtusgov/ingestion/cgu.py`: parsers estritos (`parse_valor`, `parse_data`, `parse_fase`), DTOs do OpenAPI, paginação até página vazia (hipótese P15), dedupe de documentos.
+2. `virtusgov/api/routes/emendas.py`: soma por fase sobre documentos distintos, saldo nunca inferido, filtros parametrizados.
+3. Migração 0004.
 ### Etapa 03
 1. `virtusgov/ingestion/http.py`: allowlist/HTTPS em toda requisição e redirect, política de retry, limite de bytes, circuit breaker.
 2. `virtusgov/ingestion/core.py`: `upsert_record` (FOR UPDATE da versão corrente, hash canônico), checkpoints.

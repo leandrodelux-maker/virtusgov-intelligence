@@ -262,6 +262,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documentos-financeiros/{codigo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documento financeiro (empenho, liquidação ou pagamento) */
+        get: operations["obter_documento_api_v1_documentos_financeiros__codigo__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/emendas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Radar de emendas */
+        get: operations["listar_emendas_api_v1_emendas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/emendas/{emenda_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalhe da emenda */
+        get: operations["detalhar_emenda_api_v1_emendas__emenda_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integracoes": {
         parameters: {
             query?: never;
@@ -607,6 +658,94 @@ export interface components {
             /** Papel */
             papel: string;
         };
+        /** DocumentoOut */
+        DocumentoOut: {
+            /** Acao */
+            acao: string | null;
+            /** Codigo */
+            codigo: string;
+            /** Codigo Resumido */
+            codigo_resumido: string | null;
+            /** Data */
+            data: string | null;
+            /** Detalhe Disponivel */
+            detalhe_disponivel: boolean;
+            /** Fase */
+            fase: string;
+            /** Favorecido Codigo */
+            favorecido_codigo: string | null;
+            /** Favorecido Nome */
+            favorecido_nome: string | null;
+            /** Link Oficial */
+            link_oficial: string | null;
+            /** Orgao */
+            orgao: string | null;
+            /** Processo */
+            processo: string | null;
+            proveniencia: components["schemas"]["virtusgov__api__routes__emendas__Proveniencia"];
+            /** Unidade Gestora */
+            unidade_gestora: string | null;
+            /** Valor */
+            valor: string | null;
+        };
+        /** EmendaDetalhe */
+        EmendaDetalhe: {
+            /** Ano */
+            ano: number;
+            /** Autor */
+            autor: string | null;
+            /** Codigo */
+            codigo: string;
+            /** Documentos */
+            documentos: components["schemas"]["DocumentoOut"][];
+            /** Funcao */
+            funcao: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Localidade Do Gasto */
+            localidade_do_gasto: string | null;
+            /** Numero */
+            numero: string | null;
+            proveniencia: components["schemas"]["virtusgov__api__routes__emendas__Proveniencia"];
+            saldo: components["schemas"]["Saldo"];
+            /** Subfuncao */
+            subfuncao: string | null;
+            /** Tipo */
+            tipo: string | null;
+            valores_cgu: components["schemas"]["ValoresCgu"];
+            valores_do_favorecido: components["schemas"]["ValoresPorFase"] | null;
+            valores_por_fase: components["schemas"]["ValoresPorFase"];
+        };
+        /** EmendaResumo */
+        EmendaResumo: {
+            /** Ano */
+            ano: number;
+            /** Autor */
+            autor: string | null;
+            /** Codigo */
+            codigo: string;
+            /** Funcao */
+            funcao: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Localidade Do Gasto */
+            localidade_do_gasto: string | null;
+            /** Numero */
+            numero: string | null;
+            proveniencia: components["schemas"]["virtusgov__api__routes__emendas__Proveniencia"];
+            /** Subfuncao */
+            subfuncao: string | null;
+            /** Tipo */
+            tipo: string | null;
+            valores_cgu: components["schemas"]["ValoresCgu"];
+            valores_do_favorecido: components["schemas"]["ValoresPorFase"] | null;
+        };
         /** EventoOut */
         EventoOut: {
             /** Acao */
@@ -745,7 +884,7 @@ export interface components {
             microrregiao: string | null;
             /** Nome */
             nome: string;
-            proveniencia: components["schemas"]["Proveniencia"];
+            proveniencia: components["schemas"]["virtusgov__api__routes__dados__Proveniencia"];
             /** Regiao Imediata */
             regiao_imediata: string | null;
             /** Regiao Intermediaria */
@@ -794,23 +933,19 @@ export interface components {
             /** Tipo */
             tipo: string;
         };
+        /** PaginaEmendas */
+        PaginaEmendas: {
+            /** Items */
+            items: components["schemas"]["EmendaResumo"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** PaginaEventos */
         PaginaEventos: {
             /** Items */
             items: components["schemas"]["EventoOut"][];
             /** Next Cursor */
             next_cursor: string | null;
-        };
-        /** Proveniencia */
-        Proveniencia: {
-            /** Coletado Em */
-            coletado_em: string | null;
-            /** Fonte */
-            fonte: string;
-            /** Url */
-            url: string | null;
-            /** Versao */
-            versao: number | null;
         };
         /** RecuperacaoIn */
         RecuperacaoIn: {
@@ -823,6 +958,18 @@ export interface components {
             nova_senha: string;
             /** Token */
             token: string;
+        };
+        /** Saldo */
+        Saldo: {
+            /** Credito Bancario Conciliado */
+            credito_bancario_conciliado?: string | null;
+            /**
+             * Observacao
+             * @default Saldo municipal e crédito bancário não são inferidos a partir de pagamentos federais; dependem de extrato bancário conciliado no dossiê da organização.
+             */
+            observacao: string;
+            /** Saldo Municipal */
+            saldo_municipal?: string | null;
         };
         /** SessaoOut */
         SessaoOut: {
@@ -855,6 +1002,10 @@ export interface components {
         };
         /** SincronizarIn */
         SincronizarIn: {
+            /** Ano */
+            ano?: number | null;
+            /** Codigo Emenda */
+            codigo_emenda?: string | null;
             /** Ufs */
             ufs?: string[] | null;
         };
@@ -902,6 +1053,38 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /**
+         * ValoresCgu
+         * @description Totais informados pela CGU para a emenda (todas as localidades/favorecidos).
+         */
+        ValoresCgu: {
+            /** Empenhado */
+            empenhado: string | null;
+            /** Liquidado */
+            liquidado: string | null;
+            /** Pago */
+            pago: string | null;
+            /** Restos Cancelados */
+            restos_cancelados: string | null;
+            /** Restos Inscritos */
+            restos_inscritos: string | null;
+            /** Restos Pagos */
+            restos_pagos: string | null;
+        };
+        /**
+         * ValoresPorFase
+         * @description Soma de documentos distintos por fase (fases nunca somadas entre si).
+         */
+        ValoresPorFase: {
+            /** Documentos */
+            documentos: number;
+            /** Empenho */
+            empenho: string | null;
+            /** Liquidacao */
+            liquidacao: string | null;
+            /** Pagamento */
+            pagamento: string | null;
+        };
         /** OrganizacaoIn */
         virtusgov__api__routes__admin__OrganizacaoIn: {
             /** Cnpj */
@@ -925,6 +1108,26 @@ export interface components {
              * Format: uuid
              */
             organizacao_id: string;
+        };
+        /** Proveniencia */
+        virtusgov__api__routes__dados__Proveniencia: {
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Fonte */
+            fonte: string;
+            /** Url */
+            url: string | null;
+            /** Versao */
+            versao: number | null;
+        };
+        /** Proveniencia */
+        virtusgov__api__routes__emendas__Proveniencia: {
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Fonte */
+            fonte: string | null;
+            /** Versao */
+            versao: number | null;
         };
     };
     responses: never;
@@ -1465,6 +1668,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AceiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obter_documento_api_v1_documentos_financeiros__codigo__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_emendas_api_v1_emendas_get: {
+        parameters: {
+            query?: {
+                ano?: number | null;
+                autor?: string | null;
+                cnpj?: string | null;
+                uf?: string | null;
+                municipio_ibge?: string | null;
+                acao?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaEmendas"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detalhar_emenda_api_v1_emendas__emenda_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emenda_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmendaDetalhe"];
                 };
             };
             /** @description Validation Error */
