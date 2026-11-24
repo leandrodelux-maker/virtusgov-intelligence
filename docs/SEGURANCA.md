@@ -107,6 +107,9 @@ Limites conhecidos: heurísticas de injeção não pegam toda variação (por is
 | Métricas de operação só para admin da plataforma (contagens, sem conteúdo de tenant) | `core.metricas_operacao()`, `/admin/operacao` |
 | Deploy só manual com aprovação (GitHub Environments); Actions fixadas por SHA; Trivy + pip-audit + pnpm audit | `.github/workflows/` |
 
+| Rede `saida` só para o worker (fontes oficiais, SMTP, WAHA); banco só em rede interna | `compose.prod.yaml` (defeito real corrigido em 24/11/2026) |
+| Imagens finais sem gerenciadores de pacote não usados (pip, npm, corepack) e sem `gosu` no backup; Trivy sem HIGH/CRITICAL corrigíveis | `infra/docker/*.Dockerfile` |
+
 Checklist de produção: `docs/CHECKLIST-SEGURANCA.md`.
 
 ## Planejado

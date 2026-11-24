@@ -25,7 +25,7 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P7 | Tipografia final | 05 |
 | P8 | Domínio, SMTP, projeto Coolify de staging | e-mail (02), deploy (15) |
 | ~~P9~~ | ~~Executar os 12 testes `db`~~ — executados: 12/12 aprovados | — |
-| P10 | Build das imagens e `docker compose up` no ambiente de publicação (Docker indisponível aqui) | etapa 15 |
+| ~~P10~~ | ~~Build das imagens e `docker compose up`~~ — **resolvido localmente em 24/11/2026** com Docker Desktop (ver `evidencias/2026-11-24-etapa-15-docker.md`); staging no Coolify segue em P32 | — |
 | P19 | WAHA: instância própria, autorização institucional, avaliação de termos de uso e validação real (ver `integrations/waha.md`) | canal WhatsApp dos alertas (13) |
 | P20 | SMTP real configurado no worker e na API (`MAIL_BACKEND=smtp`); sem canal, alertas ficam pendentes | alertas (13), convites (02) |
 | P21 | Detecção de eventos varre as tabelas inteiras a cada 10 min (0,12 s com os dados atuais); com volume nacional, trocar por marca d'água por fonte | desempenho (13) |
@@ -44,3 +44,4 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P34 | Renovar periodicamente digests/SHAs fixados (postgres, Actions) — ex.: Renovate/Dependabot após haver remote | manutenção |
 | P35 | Contrato: slug da própria organização, leitura autenticada da logo, listagem de faturas por organização (admin), quem preparou a publicação, listagem de usuários para a plataforma | interface (14) |
 | P36 | Decidir se o portal público deve ser indexado por buscadores (hoje `noindex`) | produto |
+| P37 | `gosu` da imagem oficial do PostgreSQL com CVEs da stdlib Go (só usado na inicialização): avaliar `user: postgres` no serviço ou imagem própria sem `gosu`; acompanhar novas versões da imagem oficial | segurança (15) |

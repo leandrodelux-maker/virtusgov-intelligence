@@ -5,10 +5,10 @@ Legenda: ✅ feito com evidência · ⏳ pendente · ⛔ **bloqueia** produção
 | Item | Situação | Evidência / pendência |
 |---|---|---|
 | Chave CGU antiga revogada e nova emitida, guardada só no ambiente | ⛔ | P2 (usuário) |
-| Build das imagens e `compose up` no ambiente de publicação; smoke test aprovado em staging com HTTPS | ⛔ | P10: sem Docker nesta máquina. Compose validado como YAML; CI valida com `docker compose config` |
-| Backup externo agendado e **restauração testada no ambiente de destino** | ⛔ | Script e ensaio local aprovados (`runbooks/backup-e-restauracao.md`); falta repetir na VPS |
+| Build das imagens e `compose up` no ambiente de publicação; smoke test aprovado em staging com HTTPS | ⛔ | **Local resolvido (P10, 24/11/2026):** 3 imagens construídas, `compose.prod.yaml` no ar com todos os serviços saudáveis, smoke test e backup/restauração **em contêiner** aprovados (`evidencias/2026-11-24-etapa-15-docker.md`). Falta staging no Coolify com HTTPS (P32) |
+| Backup externo agendado e **restauração testada no ambiente de destino** | ⛔ | Ensaios aprovados localmente e **em contêiner** (imagem de backup); falta agendar cópia externa e repetir na VPS (P32) |
 | Encarregado (DPO), política de privacidade, termos e RIPD | ⛔ | P6 |
-| Revisões independentes Codex (02, 04, 06, 09, 12, 15) e Gemini (05, 06, 08, 14) | ⛔ | `REVISOES.md` |
+| Revisões independentes Codex (02, 04, 06, 09, 12, 15) e Gemini (05, 06, 08, 14) | ⛔ | Encaminhadas em 24/11/2026 (`docs/revisoes/`); aguardando relatórios |
 | Remote privado no GitHub e CI rodando verde | ⛔ | B2 / P1 |
 
 ## Aplicação
@@ -37,7 +37,9 @@ Legenda: ✅ feito com evidência · ⏳ pendente · ⛔ **bloqueia** produção
 | Contêineres sem root, `cap_drop: ALL`, `no-new-privileges`; API e worker com sistema de arquivos somente leitura | ✅ | `compose.prod.yaml` |
 | Healthchecks reais (prontidão com banco e armazenamento; heartbeat do worker) | ✅ | `compose.prod.yaml`, `/saude/pronto` |
 | Limites de memória (PostgreSQL 3 GB, demais 1 GB) e ajuste inicial do PostgreSQL | ✅ | Hipótese do piloto: medir (OPERACAO.md) |
-| Scan de imagens (Trivy) e de dependências (`pip-audit`, `pnpm audit`) no CI | ✅ | `ci.yml`; ainda não executado no GitHub (B2) |
+| Scan de imagens (Trivy) e de dependências (`pip-audit`, `pnpm audit`) no CI | ✅ | Trivy 0.76.2 executado localmente: api, web e backup **sem HIGH/CRITICAL corrigíveis** após remover pip/npm/gosu das imagens finais; `ci.yml` ainda não executado no GitHub (B2) |
+| Imagem oficial do PostgreSQL: `gosu` com CVEs da stdlib Go (1 CRITICAL, 25 HIGH; pacotes Debian limpos) | ⏳ | P37 — `gosu` só roda na inicialização (troca root→postgres, sem rede); mitigação proposta: `user: postgres` no serviço ou imagem própria sem `gosu`, validar em staging |
+| Worker com saída para a internet só por rede dedicada (`saida`); banco apenas na rede interna | ✅ | Defeito real encontrado em contêiner (worker sem DNS/saída) e corrigido; sincronização IBGE real dentro do contêiner |
 | Segredos exclusivos por ambiente; rotação documentada | ✅ | `runbooks/incidentes.md` |
 | SMTP real configurado | ⏳ | P8/P20 |
 | Monitoramento com alertas externos (uptime e disco) | ⏳ | Métricas expostas (`/admin/operacao`); falta configurar o alertador |

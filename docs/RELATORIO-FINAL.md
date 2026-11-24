@@ -132,7 +132,8 @@ Detalhes por etapa em `docs/RELATORIO-TESTES.md`.
 | Contrato OpenAPI → TypeScript | Sincronizado (teste garante nomes de esquema únicos) |
 | `pip-audit` | Sem vulnerabilidades conhecidas |
 | Smoke test (`scripts/smoke.sh`) | Aprovado (11 verificações) |
-| Ensaio de backup e restauração | Aprovado (seção 1) |
+| Ensaio de backup e restauração | Aprovado localmente e **em contêiner** |
+| Validação em Docker (P10) | Imagens construídas, stack de produção saudável, smoke test aprovado, Trivy sem HIGH/CRITICAL corrigíveis nas imagens do projeto (`evidencias/2026-11-24-etapa-15-docker.md`) |
 
 **Defeitos reais encontrados pelos testes e corrigidos:**
 - perda de 410 linhas do RREO;
@@ -141,7 +142,9 @@ Detalhes por etapa em `docs/RELATORIO-TESTES.md`.
 - worker com acesso indevido a `workspace`;
 - auditoria de ações da plataforma recusada pela RLS;
 - arquivo órfão ao exceder limite;
-- erros no script de backup.
+- erros no script de backup;
+- **worker sem saída para a internet em produção** (encontrado ao subir em contêiner; corrigido com a rede `saida`);
+- CVEs HIGH/CRITICAL em pip/npm/gosu embutidos nas imagens base (removidos).
 
 ## 8. Segurança
 - **Resumo:** `docs/SEGURANCA.md` (controles por etapa) e `docs/CHECKLIST-SEGURANCA.md` (✅ feito, ⏳ pendente, ⛔ bloqueante).
@@ -173,7 +176,9 @@ Medido no E2E real, em máquina local de desenvolvimento, com dados do piloto: 6
 
 Outras medições: detecção de alertas sobre os dados reais em 0,12 s; suíte Python em cerca de 89 s; E2E completo em cerca de 8 minutos.
 
-**Ainda não medido:** carga concorrente e volume nacional. A varredura completa da detecção de alertas será revista quando os dados crescerem (P21).
+**Em contêiner** (stack de produção local, 24/11/2026): sob carga leve com 20 concorrentes, p50 18 ms, p95 31 ms e p99 34 ms por requisição.
+
+**Ainda não medido:** carga concorrente pesada e volume nacional. A varredura completa da detecção de alertas será revista quando os dados crescerem (P21).
 
 ## 10. Consumo de recursos (quando medido)
 | Item | Medição |
@@ -182,7 +187,10 @@ Outras medições: detecção de alertas sobre os dados reais em 0,12 s; suíte 
 | Backup criptografado completo | **1,08 MB** |
 | Documentos | 8 KB |
 
-A memória por contêiner **não foi medida**: não há Docker nesta máquina. Os limites iniciais do `compose.prod.yaml` (PostgreSQL 3 GB, demais serviços 1 GB) são a hipótese do `OPERACAO.md` e devem ser medidos em staging (P32).
+| Memória por contêiner (`docker stats`, stack de produção local) | **≈ 317 MiB em repouso** (api 137, postgres 78, worker 55, web 48 MiB); **≈ 343 MiB sob carga leve** |
+| Imagens | api 230 MB, web 293 MB, backup 471 MB |
+
+Os limites do `compose.prod.yaml` (PostgreSQL 3 GB, demais serviços 1 GB) têm folga ampla para o piloto. Ainda é preciso medir em staging, com dados e uso reais (P32).
 
 ## 11. Commits realizados
 São 23 commits até a redação deste relatório (o commit do próprio relatório é o 24º), em histórico linear e local (sem push).
@@ -209,7 +217,7 @@ São 23 commits até a redação deste relatório (o commit do próprio relatór
 ## 12. Pendências
 **Bloqueiam produção:**
 - P2: revogar e trocar a chave CGU.
-- P10/P32: build, `compose up`, smoke test e restauração em staging no Coolify; medir RTO.
+- P32: staging no Coolify com HTTPS (build, `compose up`, smoke test e restauração já aprovados localmente em Docker — P10 resolvido); medir RTO.
 - P6: encarregado (DPO), política de privacidade, termos e RIPD.
 - Revisões independentes Codex (02, 04, 06, 09, 12, 15) e Gemini (05, 06, 08, 14).
 - B2/P1: remote privado e CI verde no GitHub.

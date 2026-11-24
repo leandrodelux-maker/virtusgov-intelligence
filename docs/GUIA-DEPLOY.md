@@ -11,7 +11,7 @@ Nenhum deploy foi feito. Para implantar numa VPS real é preciso:
 | `postgres` | `postgres:17.12-trixie@sha256:cdbfb3de…` (digest de 24/11/2026) | `backend` (interna) | nenhuma | 3 GB |
 | `migrate` | imagem da API | backend | nenhuma (job único) | — |
 | `api` | `infra/docker/api.Dockerfile` | backend + frontend | nenhuma (só pela web) | 1 GB |
-| `worker` | mesma imagem da API | backend | nenhuma | 1 GB |
+| `worker` | mesma imagem da API | backend + `saida` (só saída para a internet: fontes oficiais, SMTP, WAHA) | nenhuma | 1 GB |
 | `web` | `infra/docker/web.Dockerfile` | frontend | proxy do Coolify → porta 3000 | 1 GB |
 | `backup` (overlay `compose.backup.yaml`) | `infra/docker/backup.Dockerfile` | backend | nenhuma (job sob demanda) | — |
 

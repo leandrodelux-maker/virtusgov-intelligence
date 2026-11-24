@@ -6,22 +6,13 @@
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens), SICONFI (RREO). CGU: contrato documental validado, integração real pendente de chave (P2).
-- **Próxima ação exata:** aguardar os relatórios das revisões encaminhadas (`docs/revisoes/PEDIDO-CODEX.md`, `PEDIDO-GEMINI.md`) e integrá-los; com o Docker disponível, validar build das imagens, `compose up`, smoke test e restauração em contêiner (P10/P32).
+- **Próxima ação exata:** aguardar e integrar os relatórios das revisões encaminhadas (`docs/revisoes/`); staging no Coolify com HTTPS (P32, exige autorização); P37 (gosu na imagem oficial do PostgreSQL).
 
-## Retomada (salvo em 24/11/2026, antes de reiniciar o computador)
-- **Git:** branch `etapa-15`, HEAD `d756ac0`, árvore limpa, sem remote (B2). Nada a commitar.
-- **Bancos:** PostgreSQL 17.12 portátil desligado de forma limpa (dev 54317 e teste 54318). Para religar:
-  `powershell -File scripts/postgres-portatil.ps1 -Acao iniciar -Perfil dev` (e `-Perfil teste` para rodar os testes).
-- **Servidores:** nenhum em execução (portas 3000/8000/3100/8100 livres).
-- **Scripts auxiliares** (API simulada, capturas): preservados fora do repositório em `%LOCALAPPDATA%\virtusgov-tools\scratch-preservado`.
-- **Aguardando o usuário:**
-  1. Relatórios das revisões encaminhadas (`docs/revisoes/PEDIDO-CODEX.md` e `PEDIDO-GEMINI.md`); integrar quando chegarem.
-  2. Docker: cliente 29.9.2 instalado, mas o Docker Desktop não iniciava. Exige WSL 2 ou Plataforma de Máquina Virtual habilitados, `wsl --update` e reinício.
-  3. Decidir se cria uma organização sintética de revisão para o Gemini (etapas 05/06).
-- **Primeira ação ao voltar:**
-  1. `docker version`. Se o servidor responder, validar P10/P32: build das 3 imagens, `compose.prod.yaml` com `.env` de teste, smoke test nos contêineres, backup/restauração com a imagem de backup e Trivy local, se possível.
-  2. Religar os bancos portáteis.
-  3. Rodar `uv run pytest` para confirmar o estado (esperado: 297 aprovados, 3 pulados).
+## Retomada (atualizado em 24/11/2026, após o reinício)
+- **Concluído nesta retomada:** Docker Desktop 29.9.2 em funcionamento; P10 validado em contêiner (ver `docs/evidencias/2026-11-24-etapa-15-docker.md`); defeito do worker sem internet corrigido; imagens endurecidas (Trivy sem HIGH/CRITICAL corrigíveis).
+- **Bancos portáteis:** `scripts/postgres-portatil.ps1 -Acao iniciar|parar -Perfil dev|teste` (o `iniciar` prende a saída do terminal; rode em segundo plano).
+- **Imagens locais:** `virtusgov-{api,web,backup}:verificacao`. Stack de verificação (`virtusgov-verificacao`) removido após a validação, com seus volumes sintéticos.
+- **Aguardando o usuário:** relatórios das revisões (`docs/revisoes/`), autorização para staging no Coolify (P32), chave CGU (P2), LGPD (P6), remote no GitHub (B2).
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -44,7 +35,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 12 | prompts/12-ia.md | 06 | Concluída (provedor real não validado — sem chave/autorização de custo, P25; modo extrativo validado) | branch `etapa-12` (backend), `etapa-15` (telas) | Codex — **encaminhada 24/11** (`docs/revisoes/PEDIDO-CODEX.md`) | `test_ia.py` (8), `test_ia_unidades.py` (24); tela `/assistente` com E2E real (pergunta real em modo extrativo, revisão, restauração da configuração) |
 | 13 | prompts/13-alertas.md | 02, 03 | Concluída (WAHA só documentado — P19; SMTP real — P20) | branch `etapa-13` (backend), `etapa-15` (telas) | — | `test_alertas.py` (10), `test_alertas_canais.py` (7); ciclo real no banco dev; telas `/alertas`, `/relatorios`, `/alertas/descadastrar` com E2E real |
 | 14 | prompts/14-saas.md | 02, 05 | Concluída (ações de impacto validadas só em PG real via testes de API e em E2E simulado) | branch `etapa-14` (backend), `etapa-15` (telas) | Gemini — **encaminhada 24/11** (`docs/revisoes/PEDIDO-GEMINI.md`) | `test_saas.py` (7); telas `/configuracoes`, `/configuracoes/publicacoes`, `/administracao`, `/portal/[slug]`, `/solicitar-acesso` com E2E real somente leitura |
-| 15 | prompts/15-deploy.md | 00–06 (MVP) | Concluída no escopo local (artefatos + restauração comprovada em ambiente descartável); build/compose/smoke no ambiente de publicação pendentes (P10, P32); **nenhum deploy feito** | branch `etapa-15` | Codex — **encaminhada 24/11** (`docs/revisoes/PEDIDO-CODEX.md`) | `docs/evidencias/2026-11-24-etapa-15-operacao.md`; `test_operacao.py`; checklist `docs/CHECKLIST-SEGURANCA.md` |
+| 15 | prompts/15-deploy.md | 00–06 (MVP) | Concluída localmente, **inclusive em Docker** (P10 resolvido: imagens, stack de produção saudável, smoke, backup/restauração em contêiner, Trivy); staging no Coolify pendente (P32); **nenhum deploy feito** | branch `etapa-15` | Codex — encaminhada 24/11 | `docs/evidencias/2026-11-24-etapa-15-operacao.md`, `…-docker.md`; `test_operacao.py`; `docs/CHECKLIST-SEGURANCA.md` |
 
 ## Etapa 00 — registro (24/11/2026)
 **Arquivos criados:** `docs/adr/0001-arquitetura.md`, `docs/roadmap.md`, `docs/contratos/0001-convencoes-api.md`, `docs/evidencias/2026-11-24-etapa-00.md`. **Alterado:** `STATUS.md`.

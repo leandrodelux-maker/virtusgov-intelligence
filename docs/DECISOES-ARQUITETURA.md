@@ -85,3 +85,6 @@
 | E15-3 | 24/11/2026 | Domínio via `SERVICE_URL_WEB_3000` (convenção oficial do Coolify); `exclude_from_hc` só no editor do Coolify | Compose continua válido para `docker compose` puro. |
 | E15-4 | 24/11/2026 | Métricas por função SECURITY DEFINER (só contagens) e p95 por janela em memória + log de acesso | Monitoramento sem expor dados de tenant e sem dependência nova (Prometheus fica para quando houver coletor). |
 | E15-5 | 24/11/2026 | CSP sem nonce (`'unsafe-inline'` em scripts) como primeiro passo | Bootstrap do Next exige nonce para remover; nonce exige renderização dinâmica (P31). |
+| E15-6 | 24/11/2026 | Rede `saida` (não interna) só para o worker; `backend` continua interna e única rede do banco | **Defeito real encontrado ao subir em contêiner**: o worker só estava em `backend` (`internal: true`) e não resolvia DNS — nenhuma sincronização, e-mail ou WAHA funcionaria em produção. |
+| E15-7 | 24/11/2026 | Imagens finais sem pip (api), npm/corepack (web) e gosu (backup) | Não usados em execução; traziam CVEs HIGH/CRITICAL (Trivy). Menor superfície de ataque. |
+| E15-8 | 24/11/2026 | Trivy nas imagens só com scanner de vulnerabilidades; segredos buscados no código do repositório | Scanner de segredos acusa falsos positivos em docstrings de terceiros (`{"type": "service_account"}` no SDK anthropic). |

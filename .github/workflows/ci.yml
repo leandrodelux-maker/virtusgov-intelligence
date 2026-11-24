@@ -92,10 +92,14 @@ jobs:
       - run: docker build -f infra/docker/api.Dockerfile -t virtusgov-api:ci .
       - run: docker build --build-arg API_INTERNAL_URL=http://api:8000 -f infra/docker/web.Dockerfile -t virtusgov-web:ci .
       - run: docker build -f infra/docker/backup.Dockerfile -t virtusgov-backup:ci .
+      # Imagens: só vulnerabilidades. O scanner de segredos acusa falsos positivos em
+      # docstrings de bibliotecas de terceiros (ex.: `{"type": "service_account"}` no SDK
+      # anthropic — conferido em 24/11/2026); segredos são procurados no NOSSO código abaixo.
       - name: Varredura de vulnerabilidades da imagem da API (Trivy)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: virtusgov-api:ci
+          scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
@@ -103,6 +107,23 @@ jobs:
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: virtusgov-web:ci
+          scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+          exit-code: "1"
+      - name: Varredura de vulnerabilidades da imagem de backup (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: virtusgov-backup:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Segredos no código do repositório (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          skip-dirs: node_modules,apps/web/node_modules,packages/contracts/node_modules
           exit-code: "1"

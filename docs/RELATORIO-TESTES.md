@@ -1,6 +1,21 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Validação em Docker (P10) — 24/11/2026, após reinício
+| Verificação | Resultado |
+|---|---|
+| Suíte Python após o reinício | **297 aprovados**, 3 pulados por desenho, 0 falhas |
+| `docker compose config` (3 combinações) | válidos |
+| Build das 3 imagens; `compose.prod.yaml` no ar | todos os serviços saudáveis; migração 0015 |
+| Smoke test em contêiner | **aprovado** (antes e depois do endurecimento das imagens) |
+| **Defeito real:** worker sem saída para a internet (`backend` interna) | corrigido com rede `saida`; sincronização IBGE real no contêiner: 273 registros |
+| Backup + **restauração em contêiner** | **RESTAURAÇÃO VERIFICADA** (63 tabelas, 625 linhas, documento íntegro, segurança idêntica) |
+| Trivy 0.76.2 (HIGH/CRITICAL corrigíveis) | api 5→**0**, web 6→**0**, backup 15→**0** (pip/npm/gosu removidos das imagens finais); postgres oficial: só `gosu` (P37) |
+| Segredos no repositório (`git archive HEAD`) | **nenhum** |
+| Consumo (`docker stats`) | ≈ 317 MiB em repouso; ≈ 343 MiB sob carga leve (p95 31 ms) |
+
+Evidência: `docs/evidencias/2026-11-24-etapa-15-docker.md`.
+
 ## Telas das etapas 12 e 14 — 24/11/2026
 | Verificação | Resultado |
 |---|---|

@@ -21,6 +21,11 @@ COPY apps/web apps/web
 RUN pnpm --filter web build
 
 FROM node:26.13.1-trixie-slim AS runtime
+# npm/corepack da imagem base não são usados em execução (`node server.js`) e trazem dependências
+# com CVEs (undici, brace-expansion) — removidos (Trivy, 24/11/2026).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/pnpm /usr/local/bin/pnpx
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./

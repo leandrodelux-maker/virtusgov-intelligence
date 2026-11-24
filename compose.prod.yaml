@@ -160,7 +160,9 @@ services:
     deploy:
       resources:
         limits: { memory: 1g }
-    networks: [backend]
+    # `saida`: o worker precisa alcançar as fontes oficiais (IBGE, PNCP, SICONFI, CGU), o SMTP
+    # e o WAHA. `backend` é interna (sem internet) e continua sendo a única rede do banco.
+    networks: [backend, saida]
 
   web:
     image: ${VIRTUS_WEB_IMAGE:?informe a imagem web (tag fixa)}
@@ -187,3 +189,5 @@ networks:
   backend:
     internal: true
   frontend:
+  # Só saída para a internet (nenhum serviço publica porta nela).
+  saida:

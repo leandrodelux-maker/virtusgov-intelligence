@@ -17,7 +17,11 @@ COPY apps/api/alembic.ini ./
 RUN uv sync --locked --no-dev --no-editable
 
 FROM python:3.14.10-slim-trixie AS runtime
-RUN groupadd --system --gid 10001 virtus \
+# O pip da imagem base não é usado em execução (as dependências vivem em /app/.venv) e traz
+# pacotes vendorizados com CVEs (urllib3, msgpack, pkg_resources) — removido (Trivy, 24/11/2026).
+RUN python -m pip uninstall -y pip \
+ && rm -rf /usr/local/bin/pip /usr/local/bin/pip3* /root/.cache \
+ && groupadd --system --gid 10001 virtus \
  && useradd --system --uid 10001 --gid virtus --home-dir /app --shell /usr/sbin/nologin virtus
 WORKDIR /app
 COPY --from=build --chown=virtus:virtus /app/.venv /app/.venv
