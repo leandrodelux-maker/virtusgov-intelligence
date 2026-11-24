@@ -11,13 +11,14 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Path, Query, Request
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, Path, Query, Request, Response
+from pydantic import BaseModel, Field
 from sqlalchemy import Row, text
 
 from virtusgov.api.context import SessionInfo, auth, session_tx
 from virtusgov.api.errors import ApiError
 from virtusgov.api.pagination import decode_cursor, encode_cursor
+from virtusgov.exports import csv_bytes
 from virtusgov.ingestion.cgu import link_oficial
 
 router = APIRouter(tags=["emendas"])
@@ -161,63 +162,141 @@ def _resumo(r: Row[Any], favorecido: ValoresPorFase | None) -> EmendaResumo:
     )
 
 
+_FILTRO_SQL = """
+     WHERE (CAST(:ano AS int) IS NULL OR a.year = :ano)
+       AND (CAST(:autor AS text) IS NULL
+            OR lower(coalesce(a.author_name, a.author)) LIKE '%' || lower(:autor) || '%')
+       AND (CAST(:cnpj AS text) IS NULL AND CAST(:uf AS text) IS NULL
+            AND CAST(:mun AS text) IS NULL AND CAST(:acao AS text) IS NULL
+            OR EXISTS (
+               SELECT 1 FROM public_data.amendment_documents ad
+                 JOIN public_data.financial_documents d ON d.document_code = ad.document_code
+                 LEFT JOIN public_data.beneficiaries b ON b.cnpj = d.favored_code
+                WHERE ad.amendment_id = a.id
+                  AND (CAST(:cnpj AS text) IS NULL OR d.favored_code = :cnpj)
+                  AND (CAST(:uf AS text) IS NULL OR d.favored_uf = upper(:uf))
+                  AND (CAST(:mun AS text) IS NULL OR b.municipality_code = :mun)
+                  AND (CAST(:acao AS text) IS NULL OR d.action = :acao)))
+       AND (CAST(:t AS timestamptz) IS NULL OR (a.updated_at, a.id) < (:t, :i))
+     ORDER BY a.updated_at DESC, a.id DESC
+     LIMIT :lim
+"""
+EXPORT_MAX = 10_000
+
+
+class FiltrosEmendas(BaseModel):
+    ano: Annotated[int | None, Field(ge=1990, le=2100)] = None
+    autor: Annotated[str | None, Field(min_length=2, max_length=120)] = None
+    cnpj: Annotated[str | None, Field(pattern=r"^[0-9]{14}$")] = None
+    uf: Annotated[str | None, Field(pattern=r"^[A-Za-z]{2}$")] = None
+    municipio_ibge: Annotated[str | None, Field(pattern=r"^[0-9]{7}$")] = None
+    acao: Annotated[str | None, Field(pattern=r"^[0-9A-Z]{4}$")] = None
+
+
+def _buscar(
+    conn: Any, f: FiltrosEmendas, after: tuple[datetime, uuid.UUID] | None, lim: int
+) -> list[Row[Any]]:
+    return list(
+        conn.execute(
+            text(_EMENDA_SQL + _FILTRO_SQL),
+            {
+                "ano": f.ano,
+                "autor": f.autor,
+                "cnpj": f.cnpj,
+                "uf": f.uf,
+                "mun": f.municipio_ibge,
+                "acao": f.acao,
+                "t": after[0] if after else None,
+                "i": after[1] if after else None,
+                "lim": lim,
+            },
+        ).all()
+    )
+
+
 @router.get("/emendas", response_model=PaginaEmendas, summary="Radar de emendas")
 def listar_emendas(
     request: Request,
     info: Sessao,
-    ano: Annotated[int | None, Query(ge=1990, le=2100)] = None,
-    autor: Annotated[str | None, Query(min_length=2, max_length=120)] = None,
-    cnpj: Annotated[str | None, Query(pattern=r"^[0-9]{14}$")] = None,
-    uf: Annotated[str | None, Query(pattern=r"^[A-Za-z]{2}$")] = None,
-    municipio_ibge: Annotated[str | None, Query(pattern=r"^[0-9]{7}$")] = None,
-    acao: Annotated[str | None, Query(pattern=r"^[0-9A-Z]{4}$")] = None,
+    filtros: Annotated[FiltrosEmendas, Query()],
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     cursor: str | None = None,
 ) -> PaginaEmendas:
     after = decode_cursor(cursor)
     with session_tx(request, info) as conn:
-        rows = conn.execute(
-            text(
-                _EMENDA_SQL  # noqa: S608 — SQL constante; filtros só por parâmetros
-                + """
-                 WHERE (CAST(:ano AS int) IS NULL OR a.year = :ano)
-                   AND (CAST(:autor AS text) IS NULL
-                        OR lower(coalesce(a.author_name, a.author))
-                           LIKE '%' || lower(:autor) || '%')
-                   AND (CAST(:cnpj AS text) IS NULL AND CAST(:uf AS text) IS NULL
-                        AND CAST(:mun AS text) IS NULL AND CAST(:acao AS text) IS NULL
-                        OR EXISTS (
-                           SELECT 1 FROM public_data.amendment_documents ad
-                             JOIN public_data.financial_documents d
-                               ON d.document_code = ad.document_code
-                             LEFT JOIN public_data.beneficiaries b ON b.cnpj = d.favored_code
-                            WHERE ad.amendment_id = a.id
-                              AND (CAST(:cnpj AS text) IS NULL OR d.favored_code = :cnpj)
-                              AND (CAST(:uf AS text) IS NULL OR d.favored_uf = upper(:uf))
-                              AND (CAST(:mun AS text) IS NULL OR b.municipality_code = :mun)
-                              AND (CAST(:acao AS text) IS NULL OR d.action = :acao)))
-                   AND (CAST(:t AS timestamptz) IS NULL OR (a.updated_at, a.id) < (:t, :i))
-                 ORDER BY a.updated_at DESC, a.id DESC
-                 LIMIT :lim
-                """
-            ),
-            {
-                "ano": ano,
-                "autor": autor,
-                "cnpj": cnpj,
-                "uf": uf,
-                "mun": municipio_ibge,
-                "acao": acao,
-                "t": after[0] if after else None,
-                "i": after[1] if after else None,
-                "lim": limit + 1,
-            },
-        ).all()
-        items = [_resumo(r, _fases(conn, r.id, cnpj) if cnpj else None) for r in rows[:limit]]
+        rows = _buscar(conn, filtros, after, limit + 1)
+        items = [
+            _resumo(r, _fases(conn, r.id, filtros.cnpj) if filtros.cnpj else None)
+            for r in rows[:limit]
+        ]
     next_cursor = (
         encode_cursor(rows[limit - 1].updated_at, rows[limit - 1].id) if len(rows) > limit else None
     )
     return PaginaEmendas(items=items, next_cursor=next_cursor)
+
+
+@router.get(
+    "/emendas/exportar",
+    summary="Exportar radar em CSV (pt-BR, protegido contra fórmulas)",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}}},
+)
+def exportar_emendas(
+    request: Request, info: Sessao, filtros: Annotated[FiltrosEmendas, Query()]
+) -> Response:
+    with session_tx(request, info) as conn:
+        rows = _buscar(conn, filtros, None, EXPORT_MAX + 1)
+        if len(rows) > EXPORT_MAX:
+            raise ApiError(
+                422, f"A exportação está limitada a {EXPORT_MAX} emendas; refine os filtros."
+            )
+        linhas = []
+        for r in rows:
+            fases = _fases(conn, r.id, filtros.cnpj)
+            linhas.append(
+                [
+                    r.year,
+                    r.code,
+                    r.number,
+                    r.author_name or r.author,
+                    r.type,
+                    r.spending_locality,
+                    r.function_name,
+                    r.committed_amount,
+                    r.liquidated_amount,
+                    r.paid_amount,
+                    fases.empenho,
+                    fases.liquidacao,
+                    fases.pagamento,
+                    r.fonte,
+                    r.fetched_at,
+                ]
+            )
+    cabecalho = [
+        "Ano",
+        "Código da emenda",
+        "Número",
+        "Autor",
+        "Tipo",
+        "Localidade do gasto",
+        "Função",
+        "Empenhado (CGU)",
+        "Liquidado (CGU)",
+        "Pago (CGU)",
+        "Empenhos vinculados" + (" ao CNPJ" if filtros.cnpj else ""),
+        "Liquidações vinculadas" + (" ao CNPJ" if filtros.cnpj else ""),
+        "Pagamentos vinculados" + (" ao CNPJ" if filtros.cnpj else ""),
+        "Fonte",
+        "Coletado em (UTC)",
+    ]
+    return Response(
+        content=csv_bytes(cabecalho, linhas),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="radar-emendas.csv"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 def _documento(r: Row[Any]) -> DocumentoOut:

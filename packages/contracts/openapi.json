@@ -239,6 +239,34 @@
         "title": "ConviteOut",
         "type": "object"
       },
+      "DadosPublicos": {
+        "properties": {
+          "documentos_financeiros": {
+            "title": "Documentos Financeiros",
+            "type": "integer"
+          },
+          "emendas": {
+            "title": "Emendas",
+            "type": "integer"
+          },
+          "municipios": {
+            "title": "Municipios",
+            "type": "integer"
+          },
+          "ufs": {
+            "title": "Ufs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ufs",
+          "municipios",
+          "emendas",
+          "documentos_financeiros"
+        ],
+        "title": "DadosPublicos",
+        "type": "object"
+      },
       "DocumentoOut": {
         "properties": {
           "acao": {
@@ -633,6 +661,77 @@
         "title": "EmendaResumo",
         "type": "object"
       },
+      "EmendasDaOrganizacao": {
+        "properties": {
+          "disponivel": {
+            "title": "Disponivel",
+            "type": "boolean"
+          },
+          "documentos": {
+            "title": "Documentos",
+            "type": "integer"
+          },
+          "emendas": {
+            "title": "Emendas",
+            "type": "integer"
+          },
+          "empenhado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Empenhado"
+          },
+          "liquidado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquidado"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "pago": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pago"
+          }
+        },
+        "required": [
+          "disponivel",
+          "motivo",
+          "emendas",
+          "documentos",
+          "empenhado",
+          "liquidado",
+          "pago"
+        ],
+        "title": "EmendasDaOrganizacao",
+        "type": "object"
+      },
       "EventoOut": {
         "properties": {
           "acao": {
@@ -774,6 +873,42 @@
           "erro"
         ],
         "title": "ExecucaoOut",
+        "type": "object"
+      },
+      "Fontes": {
+        "properties": {
+          "ativas": {
+            "title": "Ativas",
+            "type": "integer"
+          },
+          "nao_verificadas": {
+            "title": "Nao Verificadas",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "ultima_sincronizacao": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Sincronizacao"
+          }
+        },
+        "required": [
+          "total",
+          "ativas",
+          "nao_verificadas",
+          "ultima_sincronizacao"
+        ],
+        "title": "Fontes",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1083,6 +1218,29 @@
         "title": "MunicipioOut",
         "type": "object"
       },
+      "MunicipioRef": {
+        "properties": {
+          "codigo_ibge": {
+            "title": "Codigo Ibge",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "uf": {
+            "title": "Uf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo_ibge",
+          "nome",
+          "uf"
+        ],
+        "title": "MunicipioRef",
+        "type": "object"
+      },
       "OrganizacaoOut": {
         "properties": {
           "cnpj": {
@@ -1174,6 +1332,53 @@
           "papel"
         ],
         "title": "OrganizacaoResumo",
+        "type": "object"
+      },
+      "OrganizacaoResumoGeral": {
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MunicipioRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "cnpj",
+          "municipio"
+        ],
+        "title": "OrganizacaoResumoGeral",
         "type": "object"
       },
       "PaginaEmendas": {
@@ -1706,6 +1911,37 @@
           "documentos"
         ],
         "title": "ValoresPorFase",
+        "type": "object"
+      },
+      "VisaoGeral": {
+        "properties": {
+          "dados_publicos": {
+            "$ref": "#/components/schemas/DadosPublicos"
+          },
+          "emendas_da_organizacao": {
+            "$ref": "#/components/schemas/EmendasDaOrganizacao"
+          },
+          "fontes": {
+            "$ref": "#/components/schemas/Fontes"
+          },
+          "organizacao": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganizacaoResumoGeral"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "organizacao",
+          "dados_publicos",
+          "fontes",
+          "emendas_da_organizacao"
+        ],
+        "title": "VisaoGeral",
         "type": "object"
       },
       "virtusgov__api__routes__admin__OrganizacaoIn": {
@@ -2781,6 +3017,139 @@
         ]
       }
     },
+    "/api/v1/emendas/exportar": {
+      "get": {
+        "operationId": "exportar_emendas_api_v1_emendas_exportar_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ano",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1990,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ano"
+            }
+          },
+          {
+            "in": "query",
+            "name": "autor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Autor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cnpj",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cnpj"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{7}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Municipio Ibge"
+            }
+          },
+          {
+            "in": "query",
+            "name": "acao",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Z]{4}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Acao"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exportar radar em CSV (pt-BR, protegido contra fórmulas)",
+        "tags": [
+          "emendas"
+        ]
+      }
+    },
     "/api/v1/emendas/{emenda_id}": {
       "get": {
         "operationId": "detalhar_emenda_api_v1_emendas__emenda_id__get",
@@ -3431,6 +3800,27 @@
         "summary": "Trocar organização ativa",
         "tags": [
           "autenticação"
+        ]
+      }
+    },
+    "/api/v1/visao-geral": {
+      "get": {
+        "operationId": "visao_geral_api_v1_visao_geral_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisaoGeral"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Visão geral (dados reais)",
+        "tags": [
+          "visão geral"
         ]
       }
     }
