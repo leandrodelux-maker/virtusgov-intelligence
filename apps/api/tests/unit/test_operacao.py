@@ -82,3 +82,16 @@ def test_heartbeat_do_worker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(worker, "HEARTBEAT", str(alvo))
     worker._sinal_de_vida()
     assert alvo.exists()
+
+
+def test_heartbeat_falha_avisada_uma_vez(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pasta inexistente (ex.: /tmp no Windows): o laço segue e o aviso não se repete."""
+    from virtusgov.worker import __main__ as worker
+
+    avisos: list[str] = []
+    monkeypatch.setattr(worker, "HEARTBEAT", str(tmp_path / "nao-existe" / "vivo"))
+    monkeypatch.setattr(worker, "_heartbeat_avisado", False)
+    monkeypatch.setattr(worker.log, "warning", lambda evento, **_: avisos.append(evento))
+    for _ in range(5):
+        worker._sinal_de_vida()
+    assert avisos == ["heartbeat_falhou"]

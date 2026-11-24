@@ -8,6 +8,7 @@ para renovar o lease em jobs longos. Encerramento gracioso em SIGTERM/SIGINT.
 import os
 import signal
 import socket
+import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -122,15 +123,23 @@ class Worker:
         log.info("worker_encerrado", worker_id=self.worker_id)
 
 
-HEARTBEAT = os.environ.get("WORKER_HEARTBEAT_FILE", "/tmp/virtusgov-worker.alive")  # noqa: S108
+# Padrão portátil (no contêiner, o compose define /tmp/virtusgov-worker.alive explicitamente).
+HEARTBEAT = os.environ.get(
+    "WORKER_HEARTBEAT_FILE", str(Path(tempfile.gettempdir()) / "virtusgov-worker.alive")
+)
+_heartbeat_avisado = False
 
 
 def _sinal_de_vida() -> None:
-    """Atualiza o arquivo de vida usado pelo healthcheck do contêiner (falha não derruba)."""
+    """Atualiza o arquivo de vida usado pelo healthcheck do contêiner (falha não derruba e é
+    registrada uma única vez, sem repetir o aviso a cada volta do laço)."""
+    global _heartbeat_avisado
     try:
         Path(HEARTBEAT).touch()
-    except OSError:
-        log.warning("heartbeat_falhou")
+    except OSError as exc:
+        if not _heartbeat_avisado:
+            log.warning("heartbeat_falhou", erro=type(exc).__name__)
+            _heartbeat_avisado = True
 
 
 def main() -> None:

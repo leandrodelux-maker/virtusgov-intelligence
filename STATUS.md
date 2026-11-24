@@ -1,12 +1,31 @@
 # Estado do projeto
-**Atualizado:** 24/11/2026 · **Etapa atual:** kit concluído (00–15) — aguardando revisões e itens de produção · **Branch:** histórico linear `etapa-00` → … → `etapa-12` → `etapa-13` → `etapa-14` → `etapa-15` (atual; `main` = etapa 00; sem remote — B2)
+**Atualizado:** 24/11/2026 · **Etapa atual:** 16 (finalização) concluída localmente; etapas finais P2, P32 e backup externo por último, a pedido do usuário · **Branch:** histórico linear `etapa-00` → … → `etapa-15` → `etapa-16` (atual; `main` = etapa 00; sem remote, B2)
 
 ## Resumo
-- **Concluídas:** 00–14 (com as ressalvas da tabela: CGU real — P2; provedor de IA real — P25; WAHA — P19) e 15 no escopo local (publicação pendente — P10/P32). **Nenhum deploy feito.** Revisões independentes Codex/Gemini pendentes conforme a tabela.
+- **Concluídas:**
+  - 00–16, com as ressalvas da tabela: chave CGU (P2), provedor de IA real (P25) e envio real pelo WAHA (P19);
+  - a 15 e a 16 validadas localmente e em Docker.
+- **Nenhum deploy feito.**
+- Revisões independentes Codex e Gemini pendentes; os pedidos têm adendo da etapa 16.
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
-- **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens), SICONFI (RREO). CGU: contrato documental validado, integração real pendente de chave (P2).
-- **Próxima ação exata:** aguardar e integrar os relatórios das revisões encaminhadas (`docs/revisoes/`); staging no Coolify com HTTPS (P32, exige autorização); P37 (gosu na imagem oficial do PostgreSQL).
+- **Integrações validadas com fonte real:**
+  - IBGE Localidades;
+  - PNCP;
+  - SICONFI;
+  - **download oficial de emendas da CGU** (sem chave; GO: 5.634 emendas e 21.792 repasses);
+  - **Transferegov, transferências especiais** (GO: 2.290 planos).
+
+  Ainda pendentes:
+  - CGU API: aguarda a chave nova (P2, etapa final);
+  - SMTP e WAHA: validados contra servidores reais locais;
+  - IA (Anthropic, OpenAI, Gemini): aguarda chave (P25).
+- **Próxima ação exata:**
+  - integrar os relatórios das revisões (`docs/revisoes/`);
+  - depois, as **etapas finais**, nesta ordem:
+    1. P2: chave CGU nova;
+    2. P32: staging no Coolify com HTTPS;
+    3. cópia de backup fora da VPS.
 
 ## Retomada (atualizado em 24/11/2026, após o reinício)
 - **Concluído nesta retomada:** Docker Desktop 29.9.2 em funcionamento; P10 validado em contêiner (ver `docs/evidencias/2026-11-24-etapa-15-docker.md`); defeito do worker sem internet corrigido; imagens endurecidas (Trivy sem HIGH/CRITICAL corrigíveis).
@@ -35,6 +54,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 12 | prompts/12-ia.md | 06 | Concluída (provedor real não validado — sem chave/autorização de custo, P25; modo extrativo validado) | branch `etapa-12` (backend), `etapa-15` (telas) | Codex — **encaminhada 24/11** (`docs/revisoes/PEDIDO-CODEX.md`) | `test_ia.py` (8), `test_ia_unidades.py` (24); tela `/assistente` com E2E real (pergunta real em modo extrativo, revisão, restauração da configuração) |
 | 13 | prompts/13-alertas.md | 02, 03 | Concluída (WAHA só documentado — P19; SMTP real — P20) | branch `etapa-13` (backend), `etapa-15` (telas) | — | `test_alertas.py` (10), `test_alertas_canais.py` (7); ciclo real no banco dev; telas `/alertas`, `/relatorios`, `/alertas/descadastrar` com E2E real |
 | 14 | prompts/14-saas.md | 02, 05 | Concluída (ações de impacto validadas só em PG real via testes de API e em E2E simulado) | branch `etapa-14` (backend), `etapa-15` (telas) | Gemini — **encaminhada 24/11** (`docs/revisoes/PEDIDO-GEMINI.md`) | `test_saas.py` (7); telas `/configuracoes`, `/configuracoes/publicacoes`, `/administracao`, `/portal/[slug]`, `/solicitar-acesso` com E2E real somente leitura |
+| 16 | pedido do usuário (24/11/2026): finalização | 00–15 | Concluída localmente.<br>• Seção 3 (P11–P13, P16–P18, P21, P24, P28, P31, P35–P37) e integrações da seção 2.<br>• P4 verificado: dados reais; o plano de trabalho não é público.<br>• P2, P32 e o backup externo ficaram como etapas finais. | branch `etapa-16` | Codex e Gemini (adendos) | `docs/evidencias/2026-11-24-etapa-16.md`.<br>• Python: 338 aprovados / 5 pulados (externos).<br>• Playwright real: 517 testes, 427 aprovados, 90 pulados, 0 falhas.<br>• Docker: banco sem gosu, ClamAV/EICAR, backup e restauração verificados. |
 | 15 | prompts/15-deploy.md | 00–06 (MVP) | Concluída localmente, **inclusive em Docker** (P10 resolvido: imagens, stack de produção saudável, smoke, backup/restauração em contêiner, Trivy); staging no Coolify pendente (P32); **nenhum deploy feito** | branch `etapa-15` | Codex — encaminhada 24/11 | `docs/evidencias/2026-11-24-etapa-15-operacao.md`, `…-docker.md`; `test_operacao.py`; `docs/CHECKLIST-SEGURANCA.md` |
 
 ## Etapa 00 — registro (24/11/2026)
