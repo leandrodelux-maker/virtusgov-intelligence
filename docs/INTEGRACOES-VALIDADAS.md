@@ -7,7 +7,7 @@ documentado em `docs/integrations/<fonte>.md`. Testes com mocks/fixtures **não*
 | CGU Portal da Transparência | **sim** — `integrations/cgu.md` (OpenAPI oficial v3 arquivado) | não (sem chave nova — P2) | adaptador implementado e testado com fixture do piloto; fonte **desativada** até validação real |
 | **IBGE Localidades** | **sim** — `integrations/ibge.md` | **sim (24/11/2026)**: teste `externo` (GO: 27 UFs + 246 municípios) e sincronização nacional no banco dev: 27 UFs + **5.571 municípios**; reexecução 100% inalterada (idempotente); Moiporá = 5213400 | **VALIDADA** |
 | **PNCP** | **sim** — `integrations/pncp.md` (OpenAPI arquivado) | **sim (24/11/2026)**: teste `externo` (Goiânia, 1 dia, Dispensa, com itens) e sincronização no banco dev (571 registros); 204 = sem resultados | **VALIDADA** |
-| SICONFI | não | não | pendente (etapa 10) |
+| **SICONFI** | **sim** — `integrations/siconfi.md` | **sim (24/11/2026)**: teste `externo` (Moiporá RREO 2024 6º bim. Anexo 01) e sincronização no banco dev (1.238 linhas, 8 anexos, 0 perdidas) | **VALIDADA** |
 | Transferegov | não (API oficial não verificada) | não | catálogo `nao_verificado`, sem conector |
 | FNS / InvestSUS / Goiás / SISLOG / DOU | não | não | pendente (etapa 11) |
 

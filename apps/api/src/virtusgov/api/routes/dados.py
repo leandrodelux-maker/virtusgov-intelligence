@@ -17,7 +17,7 @@ from virtusgov import audit
 from virtusgov.api.context import SessionInfo, auth, session_tx
 from virtusgov.api.errors import ApiError
 from virtusgov.api.schemas import Entrada
-from virtusgov.ingestion import cgu, ibge, pncp
+from virtusgov.ingestion import cgu, ibge, pncp, siconfi
 from virtusgov.ingestion.ibge import normalize_name
 from virtusgov.queue import jobs
 
@@ -30,6 +30,7 @@ JOB_POR_FONTE = {
     ibge.SOURCE_CODE: ibge.JOB_TYPE,
     cgu.SOURCE_CODE: cgu.JOB_TYPE,
     pncp.SOURCE_CODE: pncp.JOB_TYPE,
+    siconfi.SOURCE_CODE: siconfi.JOB_TYPE,
 }
 
 
@@ -87,6 +88,9 @@ class SincronizarIn(Entrada):
     municipio_ibge: Annotated[str | None, Field(pattern=r"^[0-9]{7}$")] = None
     data_inicial: date | None = None
     data_final: date | None = None
+    exercicio: Annotated[int | None, Field(ge=2000, le=2100)] = None
+    periodo: Annotated[int | None, Field(ge=1, le=6)] = None
+    anexo: Annotated[str | None, Field(max_length=60)] = None
 
 
 class SincronizacaoOut(BaseModel):
@@ -282,6 +286,15 @@ def sincronizar(
                 municipio_ibge=body.municipio_ibge,
                 data_inicial=body.data_inicial.isoformat(),
                 data_final=body.data_final.isoformat(),
+            )
+        if codigo == siconfi.SOURCE_CODE:
+            if not (body.municipio_ibge and body.exercicio and body.periodo):
+                raise ApiError(422, "Informe município IBGE, exercício e bimestre do RREO.")
+            payload.update(
+                municipio_ibge=body.municipio_ibge,
+                exercicio=body.exercicio,
+                periodo=body.periodo,
+                anexo=body.anexo,
             )
         if codigo == cgu.SOURCE_CODE:
             if body.ano is None:

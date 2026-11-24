@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from sqlalchemy import Connection
 
-from virtusgov.ingestion import cgu, cgu_convenios, cgu_sancoes, core, ibge, pncp
+from virtusgov.ingestion import cgu, cgu_convenios, cgu_sancoes, core, ibge, pncp, siconfi
 from virtusgov.queue import jobs
 from virtusgov.queue.scheduler import Schedule
 from virtusgov.worker.__main__ import SCHEDULES, JobContext, register
@@ -108,6 +108,27 @@ def _cgu_sancoes(ctx: JobContext) -> None:
             cnpj=str(ctx.job.payload["cnpj"]),
             job_id=ctx.job.id,
             triggered_by=uuid.UUID(solicitante) if solicitante else None,
+            heartbeat=ctx.heartbeat,
+        )
+    finally:
+        client.close()
+
+
+@register(siconfi.JOB_TYPE)
+def _siconfi_rreo(ctx: JobContext) -> None:
+    with ctx.engine.connect() as conn:
+        fonte = core.get_fonte(conn, siconfi.SOURCE_CODE)
+    client = siconfi.build_client(fonte)
+    try:
+        p = ctx.job.payload
+        siconfi.sincronizar_rreo(
+            ctx.engine,
+            client,
+            municipio_ibge=str(p["municipio_ibge"]),
+            exercicio=int(p["exercicio"]),
+            periodo=int(p["periodo"]),
+            anexo=p.get("anexo"),
+            job_id=ctx.job.id,
             heartbeat=ctx.heartbeat,
         )
     finally:

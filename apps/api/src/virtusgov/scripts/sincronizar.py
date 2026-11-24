@@ -29,6 +29,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--municipio", default=None, help="código IBGE (PNCP)")
     parser.add_argument("--desde", default=None, help="data inicial AAAA-MM-DD (PNCP)")
     parser.add_argument("--ate", default=None, help="data final AAAA-MM-DD (PNCP)")
+    parser.add_argument("--exercicio", type=int, default=None, help="exercício (SICONFI)")
+    parser.add_argument("--periodo", type=int, default=None, help="bimestre 1-6 (SICONFI)")
+    parser.add_argument("--anexo", default=None, help='ex.: "RREO-Anexo 01" (SICONFI)')
     args = parser.parse_args(argv)
     url = os.environ.get("INGESTION_DATABASE_URL")
     if not url:
@@ -44,7 +47,14 @@ def main(argv: list[str] | None = None) -> int:
             payload["ano"] = args.ano
         if args.codigo_emenda:
             payload["codigo_emenda"] = args.codigo_emenda
-        if args.municipio:
+        if args.municipio and args.exercicio:
+            payload.update(
+                municipio_ibge=args.municipio,
+                exercicio=args.exercicio,
+                periodo=args.periodo,
+                anexo=args.anexo,
+            )
+        elif args.municipio:
             payload.update(
                 municipio_ibge=args.municipio, data_inicial=args.desde, data_final=args.ate
             )

@@ -1,6 +1,15 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 10 (backend) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | ver total no fim da etapa; SICONFI: 5 testes com **respostas reais** como fixture |
+| SICONFI (`test_siconfi.py`) | unidade percentual × BRL; per capita com população do exercício (1.701 em 2024); denominador ausente com motivo; republicação → nova versão; linha de outro ente rejeitada; **nenhuma linha da fonte perdida** (regressão do defeito E10-2) |
+| **Externo real SICONFI** | aprovado |
+| **Sincronização real no banco dev** | 1ª tentativa revelou perda (410 "alterados" numa carga inicial) → corrigido; reprocessado: 1.238 novos, 0 alterados, 1.238 observações |
+| Defeito da CLI (payload sem `exercicio`) | encontrado na sincronização real, corrigido; job inválido cancelado |
+
 ## Etapa 09 (backend) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

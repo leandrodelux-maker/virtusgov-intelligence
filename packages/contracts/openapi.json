@@ -1877,6 +1877,54 @@
         "title": "Enfileirado",
         "type": "object"
       },
+      "Entrega": {
+        "properties": {
+          "data_status": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Status"
+          },
+          "entregavel": {
+            "title": "Entregavel",
+            "type": "string"
+          },
+          "instituicao": {
+            "title": "Instituicao",
+            "type": "string"
+          },
+          "periodo": {
+            "title": "Periodo",
+            "type": "integer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "entregavel",
+          "periodo",
+          "instituicao",
+          "status",
+          "data_status"
+        ],
+        "title": "Entrega",
+        "type": "object"
+      },
       "Estatisticas": {
         "properties": {
           "maximo": {
@@ -2880,6 +2928,104 @@
         "title": "NovaOrganizacaoIn",
         "type": "object"
       },
+      "Observacao": {
+        "properties": {
+          "anexo": {
+            "title": "Anexo",
+            "type": "string"
+          },
+          "coluna": {
+            "title": "Coluna",
+            "type": "string"
+          },
+          "conta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conta"
+          },
+          "conta_codigo": {
+            "title": "Conta Codigo",
+            "type": "string"
+          },
+          "exercicio": {
+            "title": "Exercicio",
+            "type": "integer"
+          },
+          "motivo_sem_per_capita": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Sem Per Capita"
+          },
+          "per_capita": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Capita"
+          },
+          "periodo": {
+            "title": "Periodo",
+            "type": "integer"
+          },
+          "populacao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Populacao"
+          },
+          "unidade": {
+            "title": "Unidade",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "exercicio",
+          "periodo",
+          "anexo",
+          "coluna",
+          "conta_codigo",
+          "conta",
+          "unidade",
+          "valor",
+          "populacao",
+          "per_capita",
+          "motivo_sem_per_capita"
+        ],
+        "title": "Observacao",
+        "type": "object"
+      },
       "OrganizacaoOut": {
         "properties": {
           "cnpj": {
@@ -3378,6 +3524,58 @@
         "title": "Relatorio",
         "type": "object"
       },
+      "Resposta": {
+        "properties": {
+          "coletado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          },
+          "entregas": {
+            "items": {
+              "$ref": "#/components/schemas/Entrega"
+            },
+            "title": "Entregas",
+            "type": "array"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "municipio_ibge": {
+            "title": "Municipio Ibge",
+            "type": "string"
+          },
+          "observacoes": {
+            "items": {
+              "$ref": "#/components/schemas/Observacao"
+            },
+            "title": "Observacoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "municipio_ibge",
+          "formula",
+          "fonte",
+          "coletado_em",
+          "observacoes",
+          "entregas"
+        ],
+        "title": "Resposta",
+        "type": "object"
+      },
       "Saldo": {
         "properties": {
           "credito_bancario_conciliado": {
@@ -3665,6 +3863,18 @@
       "SincronizarIn": {
         "additionalProperties": false,
         "properties": {
+          "anexo": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anexo"
+          },
           "ano": {
             "anyOf": [
               {
@@ -3714,6 +3924,19 @@
             ],
             "title": "Data Inicial"
           },
+          "exercicio": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 2000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercicio"
+          },
           "municipio_ibge": {
             "anyOf": [
               {
@@ -3725,6 +3948,19 @@
               }
             ],
             "title": "Municipio Ibge"
+          },
+          "periodo": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodo"
           },
           "ufs": {
             "anyOf": [
@@ -6094,6 +6330,189 @@
         "summary": "Detalhe da emenda",
         "tags": [
           "emendas"
+        ]
+      }
+    },
+    "/api/v1/fiscal/rreo": {
+      "get": {
+        "operationId": "rreo_api_v1_fiscal_rreo_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{7}$",
+              "title": "Municipio Ibge",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exercicio",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Exercicio",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "periodo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 6,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Periodo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "anexo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Anexo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "conta",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Conta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resposta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "RREO do município (SICONFI)",
+        "tags": [
+          "inteligência fiscal"
+        ]
+      }
+    },
+    "/api/v1/fiscal/serie": {
+      "get": {
+        "operationId": "serie_api_v1_fiscal_serie_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9]{7}$",
+              "title": "Municipio Ibge",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "anexo",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "title": "Anexo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "conta",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "title": "Conta",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "coluna",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "title": "Coluna",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Observacao"
+                  },
+                  "title": "Response Serie Api V1 Fiscal Serie Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Série comparável de uma conta",
+        "tags": [
+          "inteligência fiscal"
         ]
       }
     },

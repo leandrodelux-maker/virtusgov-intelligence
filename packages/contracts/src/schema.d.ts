@@ -586,6 +586,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fiscal/rreo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** RREO do município (SICONFI) */
+        get: operations["rreo_api_v1_fiscal_rreo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fiscal/serie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Série comparável de uma conta */
+        get: operations["serie_api_v1_fiscal_serie_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fornecedores/{cnpj}/sancoes": {
         parameters: {
             query?: never;
@@ -1436,6 +1470,19 @@ export interface components {
             /** Mensagem */
             mensagem: string;
         };
+        /** Entrega */
+        Entrega: {
+            /** Data Status */
+            data_status: string | null;
+            /** Entregavel */
+            entregavel: string;
+            /** Instituicao */
+            instituicao: string;
+            /** Periodo */
+            periodo: number;
+            /** Status */
+            status: string | null;
+        };
         /** Estatisticas */
         Estatisticas: {
             /** Maximo */
@@ -1745,6 +1792,31 @@ export interface components {
              */
             tipo: "prefeitura" | "fundo" | "secretaria" | "camara" | "consorcio" | "outro";
         };
+        /** Observacao */
+        Observacao: {
+            /** Anexo */
+            anexo: string;
+            /** Coluna */
+            coluna: string;
+            /** Conta */
+            conta: string | null;
+            /** Conta Codigo */
+            conta_codigo: string;
+            /** Exercicio */
+            exercicio: number;
+            /** Motivo Sem Per Capita */
+            motivo_sem_per_capita: string | null;
+            /** Per Capita */
+            per_capita: string | null;
+            /** Periodo */
+            periodo: number;
+            /** Populacao */
+            populacao: number | null;
+            /** Unidade */
+            unidade: string;
+            /** Valor */
+            valor: string | null;
+        };
         /** OrganizacaoOut */
         OrganizacaoOut: {
             /** Cnpj */
@@ -1892,6 +1964,21 @@ export interface components {
             ressalvas: string[];
             valores: components["schemas"]["Valores"];
         };
+        /** Resposta */
+        Resposta: {
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Entregas */
+            entregas: components["schemas"]["Entrega"][];
+            /** Fonte */
+            fonte: string;
+            /** Formula */
+            formula: string;
+            /** Municipio Ibge */
+            municipio_ibge: string;
+            /** Observacoes */
+            observacoes: components["schemas"]["Observacao"][];
+        };
         /** Saldo */
         Saldo: {
             /** Credito Bancario Conciliado */
@@ -1962,6 +2049,8 @@ export interface components {
         };
         /** SincronizarIn */
         SincronizarIn: {
+            /** Anexo */
+            anexo?: string | null;
             /** Ano */
             ano?: number | null;
             /** Codigo Emenda */
@@ -1970,8 +2059,12 @@ export interface components {
             data_final?: string | null;
             /** Data Inicial */
             data_inicial?: string | null;
+            /** Exercicio */
+            exercicio?: number | null;
             /** Municipio Ibge */
             municipio_ibge?: string | null;
+            /** Periodo */
+            periodo?: number | null;
             /** Ufs */
             ufs?: string[] | null;
         };
@@ -3301,6 +3394,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmendaDetalhe"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rreo_api_v1_fiscal_rreo_get: {
+        parameters: {
+            query: {
+                municipio_ibge: string;
+                exercicio: number;
+                periodo?: number | null;
+                anexo?: string | null;
+                conta?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Resposta"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    serie_api_v1_fiscal_serie_get: {
+        parameters: {
+            query: {
+                municipio_ibge: string;
+                anexo: string;
+                conta: string;
+                coluna: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Observacao"][];
                 };
             };
             /** @description Validation Error */
