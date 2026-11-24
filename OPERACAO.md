@@ -1,0 +1,11 @@
+# Operação e implantação
+Topologia mínima: web + api + worker + postgres:17 (imagem fixada por patch/digest em produção). Coolify gerencia HTTPS e domínio. Porta 5432 somente rede privada; acesso administrativo por SSH tunnel/VPN. Sem pgAdmin permanente; se necessário, acesso temporário protegido. Banco e arquivos em volumes persistentes separados. Usuário de runtime não é postgres. Migrações executadas por job único antes do deploy, com backup e estratégia de compatibilidade; não rodar em cada réplica.
+
+## Dimensionamento inicial (hipótese para piloto, medir antes de ajustar)
+Para VPS compartilhada de 16 GB, começar com orçamento de memória PostgreSQL ~2–3 GB, API ~512 MB–1 GB, worker ~512 MB–1 GB, web ~512 MB–1 GB. Reservar memória para SO/Coolify e demais aplicações. Não prometer consumo fixo. Em banco com limite de 2–3 GB, avaliar shared_buffers 256–512 MB, work_mem 4 MB, maintenance_work_mem 64 MB, max_connections 40–60 e pools pequenos (5 por processo, ajustar após medir). Autovacuum ativo. Monitorar WAL, crescimento, OOM, CPU, I/O e queries lentas. Não executar importação nacional concorrente no piloto. Definir limites de upload e disco.
+
+## Backup
+pg_dump -Fc usando credencial de backup protegida, exportação de papéis via pg_dumpall --globals-only quando necessário, backup consistente do volume de documentos e manifesto. Criptografar e transferir cópias para destino externo à VPS; retenção inicial 7 diários, 4 semanais, 6 mensais conforme política. Testar pg_restore em banco isolado e validar contagens e documentos. RPO inicial pretendido 24h, RTO a medir; PITR/WAL arquivado quando exigido. Nunca confundir snapshot local com backup externo. Alertar falhas e espaço insuficiente.
+
+## Deploy
+Ambientes dev/staging/prod separados, segredos exclusivos. Health endpoints liveness/readiness sem vazar informações. CI lint/typecheck/test/build, scan de dependências/imagens, migração em banco descartável, smoke test pós-deploy. Rollback de app e migração planejados. Logs estruturados com correlation ID, rotação, sem chaves. Métricas de jobs, freshness, falhas, p95 e tamanho DB. Configurar SMTP, domínio, certificados, CSP e rate limiting. Autenticação e revisão de segurança obrigatórias antes de exposição pública.

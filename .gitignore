@@ -1,0 +1,30 @@
+# Proteção mínima do kit — a etapa 01 completa este arquivo.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Dados locais e backups
+/data/
+*.dump
+*.backup
+*.sql.gz
+
+# Dependências e builds
+node_modules/
+.next/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+coverage/
+
+# Editor/SO
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
