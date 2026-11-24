@@ -3,8 +3,17 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** <select> nativo (acessível por padrão) no estilo dos campos de formulário. */
-export function Select({ className, children, ...props }: ComponentProps<"select">) {
+/**
+ * <select> nativo (acessível por padrão) no estilo dos campos de formulário. `classeCampo` e
+ * `classeIcone` ajustam o campo e a seta (ex.: variante escura dentro da gaveta de navegação).
+ */
+export function Select({
+  className,
+  classeCampo,
+  classeIcone,
+  children,
+  ...props
+}: ComponentProps<"select"> & { classeCampo?: string; classeIcone?: string }) {
   return (
     <span className={cn("relative block", className)}>
       <select
@@ -13,6 +22,7 @@ export function Select({ className, children, ...props }: ComponentProps<"select
           "text-base text-foreground md:text-sm",
           "disabled:cursor-not-allowed disabled:opacity-60",
           "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
+          classeCampo,
         )}
         {...props}
       >
@@ -20,7 +30,10 @@ export function Select({ className, children, ...props }: ComponentProps<"select
       </select>
       <ChevronDown
         aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        className={cn(
+          "pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
+          classeIcone,
+        )}
       />
     </span>
   );

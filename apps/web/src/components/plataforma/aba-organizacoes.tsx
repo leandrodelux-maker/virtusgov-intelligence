@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Settings2 } from "lucide-react";
+import { Building2, FunnelX, Settings2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { CarregandoTabela, EstadoErro, EstadoVazio } from "@/components/dados/estados";
@@ -161,7 +161,15 @@ export function AbaOrganizacoes() {
           <p>Organizações são criadas ao aprovar uma solicitação de acesso.</p>
         </EstadoVazio>
       ) : linhas.length === 0 ? (
-        <EstadoVazio titulo="Nenhuma organização corresponde ao filtro" />
+        <EstadoVazio
+          titulo="Nenhuma organização corresponde ao filtro"
+          acao={
+            <Button variant="secondary" size="sm" onClick={() => setBusca("")}>
+              <FunnelX aria-hidden="true" />
+              Limpar filtro
+            </Button>
+          }
+        />
       ) : (
         <TabelaDados
           colunas={definicao}

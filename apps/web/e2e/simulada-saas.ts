@@ -1090,7 +1090,7 @@ export function criarSimulacaoSaas(opcoes: OpcoesSaas, json: Responder, problema
             { tabela: "public_data.municipalities", bytes: 2_457_600 },
             { tabela: "audit.events", bytes: 1_048_576 },
           ],
-          fila: { done: 120, queued: 2 },
+          fila: { succeeded: 120, queued: 2 },
           fila_mais_antiga_segundos: 42,
           leases_vencidos: 0,
           dead_letters_7d: 1,

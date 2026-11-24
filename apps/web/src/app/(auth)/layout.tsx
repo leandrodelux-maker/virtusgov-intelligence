@@ -63,7 +63,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div className="w-full max-w-[400px]">{children}</div>
         </main>
         <footer className="flex flex-col gap-3 border-t px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>Precisa de ajuda? Procure o administrador da sua organização.</p>
+          <p>Ambiente institucional VirtusGov. Dúvidas de acesso: fale com o administrador da sua organização ou, se ainda não tem acesso, solicite-o pela própria plataforma.</p>
           <ApiStatus />
         </footer>
       </div>

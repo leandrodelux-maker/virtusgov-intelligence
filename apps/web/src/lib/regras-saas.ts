@@ -233,7 +233,7 @@ export function itensDeUso(uso: UsoPlano, plano: LimitesPlano): ItemUso[] {
       plano.max_membros,
       "inteiro",
       uso.convites_pendentes > 0
-        ? `${uso.convites_pendentes} convite(s) pendente(s): ao convidar, membros ativos + convites pendentes contam para o limite.`
+        ? `${uso.convites_pendentes} ${uso.convites_pendentes === 1 ? "convite pendente" : "convites pendentes"}: ao convidar, membros ativos + convites pendentes contam para o limite.`
         : undefined,
     ),
     item("dossies", "Dossiês", uso.dossies, plano.max_dossies, "inteiro"),
@@ -679,6 +679,19 @@ export function numeroOuNulo(valor: unknown): number | null {
 }
 
 /** Contagens por status ({status: n}) em ordem alfabética; valores não numéricos descartados. */
+/** Status da fila `ingestion.jobs` (CHECK da migração 0001) em português; desconhecido: a chave. */
+const ROTULOS_STATUS_JOB: Record<string, string> = {
+  queued: "Na fila",
+  running: "Em execução",
+  succeeded: "Concluído",
+  dead: "Falhou (tentativas esgotadas)",
+  cancelled: "Cancelado",
+};
+
+export function rotuloStatusJob(status: string): string {
+  return ROTULOS_STATUS_JOB[status] ?? status;
+}
+
 export function contagensPorStatus(valor: unknown): [string, number][] {
   const o = objeto(valor);
   if (!o) return [];

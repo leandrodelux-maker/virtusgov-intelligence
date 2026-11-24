@@ -149,7 +149,7 @@ export function FormularioFiltros({
             id="filtro-cnpj"
             rotulo={ROTULOS_FILTRO.cnpj}
             erro={erros.cnpj}
-            descricao="Numérico ou alfanumérico (letras de A a Z). Mostra também os valores por fase dos documentos desse favorecido."
+            descricao="Numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35). Mostra também os valores por fase dos documentos desse favorecido."
           >
             {(controle) => (
               <Input
@@ -242,7 +242,7 @@ export function FormularioFiltros({
                     <button
                       type="button"
                       onClick={() => remover(campo)}
-                      className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
+                      className="inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                       <span className="sr-only">Remover filtro {descricao}</span>

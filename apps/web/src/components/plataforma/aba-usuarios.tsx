@@ -239,13 +239,13 @@ export function AbaUsuarios() {
         rotuloRegiao="Tabela de usuários da plataforma"
         rodape={
           usuarios.hasNextPage ? (
-            <div className="flex justify-center border-t p-3">
+            <div className="flex justify-center">
               <Button variant="secondary" size="sm" carregando={usuarios.isFetchingNextPage} onClick={() => usuarios.fetchNextPage()}>
                 {usuarios.isFetchingNextPage ? "Carregando…" : `Carregar mais (${PAGINA_USUARIOS} por vez)`}
               </Button>
             </div>
           ) : (
-            <p className="border-t px-4 py-2.5 text-xs text-muted-foreground">Fim da lista.</p>
+            <p className="text-xs text-muted-foreground">Fim da lista.</p>
           )
         }
       />

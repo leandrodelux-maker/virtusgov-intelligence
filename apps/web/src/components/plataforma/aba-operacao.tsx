@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { CarregandoBloco, EstadoErro } from "@/components/dados/estados";
 import { NotaFonte } from "@/components/dados/fonte";
 import { Secao } from "@/components/shell/cabecalho-pagina";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { formatarBytes, formatarInstante, formatarInteiro, formatarUsd, NAO_INFORMADO } from "@/lib/formatacao";
 import { useMetricasOperacao } from "@/lib/plataforma";
@@ -15,10 +16,22 @@ import {
   indicadoresOperacao,
   maioresTabelas,
   numeroOuNulo,
+  rotuloStatusJob,
 } from "@/lib/regras-saas";
 import { cn } from "@/lib/utils";
 
-function Contagens({ titulo, valores, vazio }: { titulo: string; valores: [string, number][]; vazio: string }) {
+function Contagens({
+  titulo,
+  valores,
+  vazio,
+  rotulo = (status) => status,
+}: {
+  titulo: string;
+  valores: [string, number][];
+  vazio: string;
+  /** Rótulo exibido para cada status (padrão: o próprio status, já em português na API). */
+  rotulo?: (status: string) => string;
+}) {
   return (
     <div className="min-w-0 rounded-md border bg-surface p-4">
       <h3 className="text-sm font-semibold">{titulo}</h3>
@@ -28,7 +41,7 @@ function Contagens({ titulo, valores, vazio }: { titulo: string; valores: [strin
         <dl className="mt-2 space-y-1 text-sm">
           {valores.map(([status, n]) => (
             <div key={status} className="flex justify-between gap-3">
-              <dt className="break-all text-muted-foreground">{status}</dt>
+              <dt className="break-words text-muted-foreground">{rotulo(status)}</dt>
               <dd className="tabular-nums">{formatarInteiro(n)}</dd>
             </div>
           ))}
@@ -99,11 +112,17 @@ export function AbaOperacao() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm" role="status">
-          {alertas === 0
-            ? "Nenhum indicador acima do limite sugerido."
-            : `${alertas} indicador(es) acima do limite sugerido — veja os destaques abaixo.`}
-        </p>
+        {alertas === 0 ? (
+          <p className="text-sm" role="status">
+            Nenhum indicador acima do limite sugerido.
+          </p>
+        ) : (
+          <Alert variant="aviso" className="min-w-0 flex-1">
+            {alertas === 1
+              ? "1 indicador acima do limite sugerido — veja o destaque abaixo."
+              : `${alertas} indicadores acima do limite sugerido — veja os destaques abaixo.`}
+          </Alert>
+        )}
         <Button variant="secondary" size="sm" onClick={() => metricas.refetch()} carregando={metricas.isFetching}>
           {metricas.isFetching ? null : <RefreshCw aria-hidden="true" />}
           Atualizar
@@ -111,7 +130,7 @@ export function AbaOperacao() {
       </div>
 
       <Secao id="operacao-indicadores" titulo="Indicadores">
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {indicadores.map((i) => (
             <li
               key={i.chave}
@@ -142,14 +161,19 @@ export function AbaOperacao() {
           </li>
         </ul>
         <p className="text-xs text-muted-foreground">
-          Latência p95 calculada sobre {amostras === null ? "amostras não informadas" : `${formatarInteiro(amostras)} amostra(s)`} deste
+          Latência p95 calculada sobre {amostras === null ? "amostras não informadas" : `${formatarInteiro(amostras)} ${amostras === 1 ? "amostra" : "amostras"}`} deste
           processo da API (reinicia com o processo).
         </p>
       </Secao>
 
       <Secao id="operacao-contagens" titulo="Filas e situações">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <Contagens titulo="Fila de jobs por status" valores={contagensPorStatus(banco.fila)} vazio="Fila vazia." />
+          <Contagens
+            titulo="Fila de jobs por status"
+            valores={contagensPorStatus(banco.fila)}
+            vazio="Fila vazia."
+            rotulo={rotuloStatusJob}
+          />
           <Contagens titulo="Entregas de alerta por status" valores={contagensPorStatus(banco.alertas)} vazio="Nenhuma entrega registrada." />
           <Contagens titulo="Organizações por status" valores={contagensPorStatus(banco.organizacoes)} vazio="Nenhuma organização." />
         </div>

@@ -28,8 +28,9 @@ export interface DialogoProps {
 }
 
 const POSICOES = {
+  // no celular o diálogo usa mais altura útil; o rodapé de ações (RodapeDialogo) fica fixo
   centro:
-    "m-auto mt-[10vh] max-h-[80dvh] w-[calc(100%-2rem)] max-w-lg rounded-lg border shadow-lg",
+    "m-auto mt-[5dvh] max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg rounded-lg border shadow-lg sm:mt-[10vh] sm:max-h-[80dvh]",
   direita:
     "ml-auto mr-0 h-dvh max-h-dvh w-full max-w-2xl border-l shadow-lg sm:w-[min(42rem,100%)]",
   esquerda: "mr-auto ml-0 h-dvh max-h-dvh w-[min(18rem,85vw)] max-w-none border-r shadow-lg",
@@ -113,5 +114,24 @@ export function Dialogo({
       ) : null}
       {aberto ? <div className="min-h-0 flex-1 overflow-y-auto">{children}</div> : null}
     </dialog>
+  );
+}
+
+/**
+ * Rodapé de ações de um diálogo: fica preso ao fim da área rolável (sticky), então os botões
+ * continuam visíveis mesmo quando o conteúdo é mais alto que a tela. Ordem padrão:
+ * [Cancelar] [Ação principal], alinhados à direita. Deve ser o último filho de um bloco com
+ * `p-5` (o recuo negativo encosta o rodapé nas bordas) e pode ficar dentro do <form>.
+ */
+export function RodapeDialogo({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        "sticky bottom-0 z-10 -mx-5 -mb-5 flex flex-wrap items-center justify-end gap-2 border-t bg-surface px-5 py-3",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }

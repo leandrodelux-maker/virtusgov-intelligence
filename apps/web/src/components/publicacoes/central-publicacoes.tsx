@@ -268,7 +268,7 @@ function DetalhePublicacao({ publicacao, aoConcluir }: { publicacao: Publicacao;
   return (
     <section aria-labelledby="publicacao-titulo" className="space-y-6 rounded-md border bg-surface p-4 sm:p-5">
       <div className="space-y-2">
-        <h2 id="publicacao-titulo" ref={titulo} tabIndex={-1} className="text-lg font-semibold leading-7 break-words focus:outline-none">
+        <h2 id="publicacao-titulo" ref={titulo} tabIndex={-1} className="scroll-mt-20 text-lg font-semibold leading-7 break-words focus:outline-none">
           {publicacao.titulo}
         </h2>
         <div className="flex flex-wrap items-center gap-2">

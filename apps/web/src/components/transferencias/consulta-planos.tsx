@@ -221,7 +221,7 @@ function FormularioFiltrosPlanos({
             id="plano-filtro-cnpj"
             rotulo={ROTULOS_FILTRO_PLANOS.cnpj}
             erro={erros.cnpj}
-            descricao="Numérico ou alfanumérico; pontos, barra e hífen são opcionais."
+            descricao="Numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35); pontos, barra e hífen são opcionais."
           >
             {(controle) => (
               <Input

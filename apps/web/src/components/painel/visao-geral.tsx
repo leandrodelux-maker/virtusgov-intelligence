@@ -180,13 +180,19 @@ function Conteudo({
       >
         <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 lg:grid-cols-4">
           <Celula termo="Municípios" valor={formatarInteiro(publicos.municipios)}>
-            {ibge?.nome ?? "IBGE"} · <StatusFonte fonte={ibge} />
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>{ibge?.nome ?? "IBGE"}</span>
+              <StatusFonte fonte={ibge} />
+            </span>
           </Celula>
           <Celula termo="Unidades da Federação" valor={formatarInteiro(publicos.ufs)}>
             {ibge?.nome ?? "IBGE"}
           </Celula>
           <Celula termo="Emendas na base" valor={formatarInteiro(publicos.emendas)}>
-            {cgu?.nome ?? "CGU"} · <StatusFonte fonte={cgu} />
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>{cgu?.nome ?? "CGU"}</span>
+              <StatusFonte fonte={cgu} />
+            </span>
           </Celula>
           <Celula
             termo="Documentos financeiros"
@@ -270,7 +276,7 @@ function Conteudo({
           </Alert>
         ) : (
           <div className="space-y-3">
-            <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 lg:grid-cols-5">
+            <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 lg:grid-cols-5 sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">
               <Celula termo="Emendas vinculadas" valor={formatarInteiro(emendasOrg.emendas)} />
               <Celula termo="Documentos" valor={formatarInteiro(emendasOrg.documentos)} />
               <Celula termo="Empenhado" valor={<ValorMonetario valor={emendasOrg.empenhado} className="text-xl" />} />
@@ -301,7 +307,7 @@ function Conteudo({
       </Secao>
 
       <Secao id="atalhos-titulo" titulo="Atalhos">
-        <ul className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 lg:grid-cols-3 sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2">
           {organizacao?.cnpj ? (
             <Atalho
               href={comAno(`/emendas?cnpj=${encodeURIComponent(organizacao.cnpj)}`, ano)}

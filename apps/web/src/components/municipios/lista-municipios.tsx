@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPinOff } from "lucide-react";
+import { FunnelX, MapPinOff } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CarregandoTabela, EstadoErro, EstadoVazio } from "@/components/dados/estados";
 import { NotaFonte } from "@/components/dados/fonte";
 import { CabecalhoPagina } from "@/components/shell/cabecalho-pagina";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -185,10 +186,30 @@ export function ListaMunicipios() {
             tentando={consulta.isFetching}
           />
         ) : municipios.length === 0 ? (
-          <EstadoVazio icone={MapPinOff} titulo="Nenhum município encontrado">
+          <EstadoVazio
+            icone={MapPinOff}
+            titulo="Nenhum município encontrado"
+            acao={
+              busca || uf ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setBusca("");
+                    setUf("");
+                  }}
+                >
+                  <FunnelX aria-hidden="true" />
+                  Limpar filtros
+                </Button>
+              ) : null
+            }
+          >
             <p>
-              Nenhum município {buscaAdiada ? `com “${buscaAdiada}” no nome` : ""}
-              {uf ? ` na UF ${uf}` : ""} na base do IBGE. Confira a grafia ou altere a UF.
+              {["Nenhum município", buscaAdiada ? `com “${buscaAdiada}” no nome` : null, uf ? `na UF ${uf}` : null]
+                .filter(Boolean)
+                .join(" ")}{" "}
+              na base do IBGE. Confira a grafia ou altere a UF.
             </p>
           </EstadoVazio>
         ) : (

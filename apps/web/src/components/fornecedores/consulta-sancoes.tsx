@@ -299,7 +299,7 @@ function FormularioCnpj({
         id="fornecedor-cnpj"
         rotulo="CNPJ do fornecedor"
         erro={erro}
-        descricao="Numérico ou alfanumérico (12 letras ou números e 2 dígitos verificadores); pontos, barra e hífen são opcionais. O dígito verificador é conferido antes da consulta."
+        descricao="Numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35): 12 letras ou números e 2 dígitos verificadores; pontos, barra e hífen são opcionais. O dígito verificador é conferido antes da consulta."
         className="max-w-md"
       >
         {(controle) => (

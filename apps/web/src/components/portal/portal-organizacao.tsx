@@ -57,7 +57,7 @@ function CabecalhoOrganizacao({ portal, slug }: { portal: Portal; slug: string }
         />
       ) : null}
       <div className="min-w-0 space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em]">Portal público · {rotuloTipo(portal.tipo)}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em]">{rotuloTipo(portal.tipo)}</p>
         <h1 className="text-2xl font-semibold leading-tight tracking-tight text-balance break-words">{portal.nome}</h1>
         {portal.municipio_ibge ? <p className="text-sm">Município (código IBGE): {portal.municipio_ibge}</p> : null}
       </div>
@@ -140,9 +140,13 @@ export function PortalOrganizacao({
               <h2 id="portal-publicacao" className="text-xl font-semibold leading-tight break-words">
                 {publicacao.titulo}
               </h2>
-              <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                Publicada em <time dateTime={publicacao.publicada_em}>{formatarInstante(publicacao.publicada_em)}</time> ·
-                SHA-256 do conteúdo: <HashVerificavel hash={publicacao.sha256} descricao="do conteúdo publicado" />
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span>
+                  Publicada em <time dateTime={publicacao.publicada_em}>{formatarInstante(publicacao.publicada_em)}</time>
+                </span>
+                <span className="inline-flex flex-wrap items-center gap-x-2">
+                  SHA-256 do conteúdo: <HashVerificavel hash={publicacao.sha256} descricao="do conteúdo publicado" />
+                </span>
               </p>
             </div>
             <ProjecaoPublicada projecao={publicacao.projecao} nivelTitulo={3} />

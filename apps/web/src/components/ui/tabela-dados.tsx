@@ -68,24 +68,28 @@ export function TabelaDados<TDado extends RowData>({
 
   return (
     <div className={cn("overflow-hidden rounded-md border bg-surface", className)}>
+      {/* Texto visível da legenda FORA da área rolável: não corta nem some quando a tabela é mais
+          larga que a tela. A <caption> abaixo (oculta) continua nomeando a tabela para leitores de
+          tela; este bloco repete o mesmo texto e por isso fica fora da árvore de acessibilidade
+          (as legendas não têm elementos interativos). */}
+      {legendaOculta ? null : (
+        <div aria-hidden="true" className="border-b px-4 py-2.5 text-left text-xs leading-5 text-muted-foreground">
+          {legenda}
+        </div>
+      )}
       {/* região rolável focável: permite rolar a tabela pelo teclado em telas estreitas.
           `relative` a torna o bloco de contenção de textos .sr-only (posição absoluta) das
-          células, que de outro modo escapariam do recorte e criariam rolagem na página. */}
+          células, que de outro modo escapariam do recorte e criariam rolagem na página.
+          O anel de foco é interno (a moldura tem overflow-hidden e cortaria um anel externo) e a
+          sombra lateral indica que há colunas fora da vista. */}
       <div
         role="region"
         aria-label={rotuloRegiao}
         tabIndex={0}
-        className="relative overflow-x-auto"
+        className="sombra-rolagem-x relative overflow-x-auto focus-visible:outline-offset-[-2px]"
       >
         <table className="w-full border-collapse text-sm">
-          <caption
-            className={cn(
-              "border-b px-4 py-2.5 text-left text-xs leading-5 text-muted-foreground",
-              legendaOculta && "sr-only",
-            )}
-          >
-            {legenda}
-          </caption>
+          <caption className="sr-only">{legenda}</caption>
           <thead className="bg-surface-muted/60">
             {tabela.getHeaderGroups().map((grupo) => (
               <tr key={grupo.id}>

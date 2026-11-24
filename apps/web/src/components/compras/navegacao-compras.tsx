@@ -19,7 +19,8 @@ export function NavegacaoCompras() {
   const ano = useAnoSelecionado();
   return (
     <nav aria-label="Seções de compras e preços" className="border-b">
-      <ul className="flex flex-wrap gap-x-1">
+      {/* duas colunas iguais no celular: os dois links cabem lado a lado em 360 px */}
+      <ul className="grid grid-cols-2 gap-x-1 sm:flex sm:flex-wrap">
         {SECOES.map((secao) => {
           const atual = caminho === secao.href;
           const Icone = secao.icone;
@@ -29,7 +30,7 @@ export function NavegacaoCompras() {
                 href={comAno(secao.href, ano)}
                 aria-current={atual ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-t-md px-3 text-sm font-medium outline-offset-[-2px]",
+                  "relative inline-flex h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-t-md px-2 text-xs font-medium outline-offset-[-2px] sm:w-auto sm:justify-start sm:gap-2 sm:px-3 sm:text-sm",
                   atual
                     ? "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
                     : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",

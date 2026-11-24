@@ -65,9 +65,14 @@ function BotaoSincronizar({
         Sincronizar
       </Button>
       {motivo ? (
-        <span id={idMotivo} className="max-w-48 text-xs leading-4 text-muted-foreground">
-          {motivo}
-        </span>
+        <>
+          <span aria-hidden="true" className="text-xs leading-4 text-muted-foreground">
+            {integracao.status !== "ativo" ? "Requer fonte ativa" : "Sem rotina nesta versão"}
+          </span>
+          <span id={idMotivo} className="sr-only">
+            {motivo}
+          </span>
+        </>
       ) : null}
     </span>
   );

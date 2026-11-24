@@ -124,7 +124,7 @@ function Conteudo({ emenda }: { emenda: EmendaDetalhe }) {
       />
 
       <Secao id="identificacao-titulo" titulo="Identificação">
-        <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 xl:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border xl:grid-cols-4">
           <Item termo="Código">{emenda.codigo}</Item>
           <Item termo="Número">
             <Texto valor={emenda.numero} />
@@ -253,9 +253,9 @@ function Conteudo({ emenda }: { emenda: EmendaDetalhe }) {
         descricao="Planos de ação de transferência especial com o mesmo código desta emenda, declarados pelos entes no Transferegov."
       >
         {emenda.planos_acao_transferegov.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhum plano de ação do Transferegov com o código {emenda.codigo} na base consolidada.
-          </p>
+          <EstadoVazio icone={FileSearch} titulo="Nenhum plano de ação do Transferegov">
+            <p>Não há plano de ação com o código {emenda.codigo} na base consolidada.</p>
+          </EstadoVazio>
         ) : (
           <div className="space-y-3">
             <RessalvasPlano />

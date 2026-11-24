@@ -100,3 +100,7 @@
 | E16-10 | 24/11/2026 | Transferegov com `select` explícito de colunas | A fonte publica banco, agência e conta; não pedir é mais seguro do que filtrar depois |
 | E16-11 | 24/11/2026 | Adaptadores OpenAI e Gemini por HTTP (httpx2), sem SDK; `store: false`; preço conservador do Gemini (valor de 2027) | Menos dependências; nada guardado no provedor; orçamento nunca subestimado |
 | E16-12 | 24/11/2026 | Portal público indexável; app e API com `noindex` (`X-Robots-Tag` no backend, porque o rewrite do Next não aplica cabeçalhos às respostas da API) | Decisão do usuário (P36), sem expor área privada |
+| RG-1 | 24/11/2026 | Diálogos: rodapé de ações fixo (`RodapeDialogo`, sticky no fim da área rolável) e ordem única [Cancelar] [Ação] | Mantém os botões dentro do `<form>` (envio nativo) e visíveis em qualquer altura; menos invasivo que mover as ações para fora do formulário |
+| RG-2 | 24/11/2026 | Tabelas: legenda visível fora da área rolável (`aria-hidden`) e `<caption>` oculta como nome acessível | A legenda não corta ao rolar; leitores de tela não ouvem o texto duas vezes. Vale só para legendas sem elementos interativos |
+| RG-3 | 24/11/2026 | Abas em "pílulas" abaixo de `xl`; sublinhado clássico só quando cabem numa linha | Com quebra de linha, o sublinhado ficava solto no meio das linhas |
+| RG-4 | 24/11/2026 | Seletor de exercício oculto onde o ano não tem efeito (configurações, administração, integrações, assistente) | O ano filtra o radar e é padrão das telas fiscal e de novo dossiê; nas demais sugeria um filtro inexistente |

@@ -30,6 +30,8 @@ export function MenuUsuario({ sessao }: { sessao: SessaoOut }) {
   const sair = useSair();
   const { preferencia, definir } = useTema();
   const { usuario, papel } = sessao;
+  // abaixo de lg o seletor de organização não cabe no cabeçalho: o menu mostra a organização ativa
+  const organizacaoAtiva = sessao.organizacoes.find((o) => o.id === sessao.organizacao_ativa) ?? null;
 
   return (
     <Suspenso
@@ -47,7 +49,10 @@ export function MenuUsuario({ sessao }: { sessao: SessaoOut }) {
           <div className="border-b px-3 pb-3 pt-2">
             <p className="break-words text-sm font-semibold">{usuario.nome}</p>
             <p className="break-all text-xs text-muted-foreground">{usuario.email}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            {organizacaoAtiva ? (
+              <p className="mt-1 break-words text-xs font-medium text-foreground">{organizacaoAtiva.nome}</p>
+            ) : null}
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {sessao.organizacao_ativa ? rotuloPapel(papel) : "Sem organização ativa"}
               {usuario.admin_plataforma ? " · Administração da plataforma" : ""}
             </p>

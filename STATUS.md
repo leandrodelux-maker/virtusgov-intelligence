@@ -7,7 +7,10 @@
   - a 15 e a 16 validadas localmente e em Docker.
 - **Nenhum deploy feito.**
 - **Revisões independentes:**
-  - Gemini: relatório recebido em 24/11/2026 (`docs/revisoes/relatorio-gemini-2026-11-24.md`, REV-01 a REV-23), ainda não conferido nem integrado;
+  - Gemini: relatório recebido em 24/11/2026 (`docs/revisoes/relatorio-gemini-2026-11-24.md`, REV-01 a REV-23). Foi **validado e integrado** na branch `revisao-gemini-2026-11-24` (`docs/revisoes/integracao-gemini-2026-11-24.md`):
+    - 20 confirmadas, 2 com ajuste e 1 recusada em parte;
+    - Playwright: 533 testes, 436 aprovados, 97 pulados, 0 falhas;
+    - falta o merge na `etapa-16`.
   - Codex: pendente.
 - **Revisão final:** opções salvas em `docs/REVISAO-FINAL.md`, nada executado:
   - O1–O6 (plano original × sistema entregue);
@@ -28,7 +31,7 @@
   - SMTP e WAHA: validados contra servidores reais locais;
   - IA (Anthropic, OpenAI, Gemini): aguarda chave (P25).
 - **Próxima ação exata:**
-  - revisão final com o usuário (`docs/REVISAO-FINAL.md`): decidir as opções O1–O6 e aprovar as propostas do Gemini;
+  - revisão final com o usuário (`docs/REVISAO-FINAL.md`): decidir as opções O1–O6 e o merge da revisão do Gemini;
   - depois, as **etapas finais**, nesta ordem:
     1. P2: chave CGU nova;
     2. P32: staging no Coolify com HTTPS;

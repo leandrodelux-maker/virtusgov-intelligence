@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, FilePlus2, FileText, FileUp, Trash2, Upload } from "lucide-react";
-import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { AlertaProblema } from "@/components/auth/estados";
 import { BaixarArquivo } from "@/components/dados/baixar-arquivo";
@@ -50,6 +50,11 @@ export function AbaDocumentos({
   editar: boolean;
 }) {
   const [excluido, setExcluido] = useState<{ titulo: string; resultado: ExclusaoDocumento } | null>(null);
+  // o cartão excluído (onde estava o foco) desmonta: o foco vai para o aviso com a data de expurgo
+  const avisoExclusao = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (excluido) avisoExclusao.current?.focus();
+  }, [excluido]);
   return (
     <div className="space-y-8">
       {editar ? <FormularioDocumento dossieId={dossieId} /> : null}
@@ -59,6 +64,7 @@ export function AbaDocumentos({
         descricao="Cada envio cria uma nova versão; as anteriores são preservadas, com hash SHA-256 calculado pelo servidor. Arquivos privados: o download é autorizado e registrado em auditoria."
       >
         {excluido ? (
+          <div ref={avisoExclusao} tabIndex={-1} className="scroll-mt-20 rounded-md">
           <Alert variant="sucesso" titulo={`Documento “${excluido.titulo}” excluído`}>
             Excluído em{" "}
             <time dateTime={excluido.resultado.excluido_em}>{formatarInstante(excluido.resultado.excluido_em)}</time>{" "}
@@ -68,6 +74,7 @@ export function AbaDocumentos({
             </time>
             , depois da carência de 30 dias e do fim da retenção. A exclusão fica registrada na auditoria.
           </Alert>
+          </div>
         ) : null}
         {documentos.length === 0 ? (
           <EstadoVazio icone={FileText} titulo="Nenhum documento registrado">
@@ -278,6 +285,7 @@ function CartaoDocumento({
           <Button
             variant="ghost"
             size="sm"
+            className="text-danger hover:bg-danger/10 hover:text-danger"
             aria-label={`Excluir documento “${documento.titulo}”`}
             onClick={() => setExcluindo(true)}
           >

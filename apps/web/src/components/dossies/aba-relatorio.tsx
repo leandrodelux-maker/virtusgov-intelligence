@@ -60,7 +60,7 @@ export function AbaRelatorio({
         <div
           id={idRessalvas}
           tabIndex={-1}
-          className="rounded-md border border-l-[3px] border-l-warning bg-surface focus:outline-none focus-visible:outline-2"
+          className="scroll-mt-20 rounded-md border border-l-[3px] border-l-warning bg-surface"
         >
           <p className="flex items-center gap-2 border-b px-4 py-3 text-sm font-semibold">
             <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />
@@ -95,7 +95,7 @@ export function AbaRelatorio({
       </Secao>
 
       <Secao id="relatorio-resumo-titulo" titulo="Resumo do dossiê">
-        <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 xl:grid-cols-3">
+        <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 xl:grid-cols-3 sm:max-xl:[&>*:last-child:nth-child(odd)]:col-span-2">
           <Resumo termo="Plano de trabalho">
             <StatusPlano status={relatorio.plano_status} />
           </Resumo>

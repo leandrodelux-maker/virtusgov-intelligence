@@ -111,14 +111,19 @@ function Conteudo({ integracao }: { integracao: Integracao }) {
             Nenhuma execução registrada para esta fonte.
           </p>
         ) : (
+          <div className="overflow-hidden rounded-md border">
+            {/* legenda visível fora da área rolável (a <caption> oculta nomeia a tabela) */}
+            <p aria-hidden="true" className="border-b px-3 py-2 text-left text-xs text-muted-foreground">
+              Últimas {lista.length} execuções, da mais recente para a mais antiga (horário de Brasília).
+            </p>
           <div
             role="region"
             aria-label="Histórico de execuções (role horizontalmente para ver todas as colunas)"
             tabIndex={0}
-            className="overflow-x-auto rounded-md border"
+            className="sombra-rolagem-x overflow-x-auto focus-visible:outline-offset-[-2px]"
           >
             <table className="w-full text-sm">
-              <caption className="border-b px-3 py-2 text-left text-xs text-muted-foreground">
+              <caption className="sr-only">
                 Últimas {lista.length} execuções, da mais recente para a mais antiga (horário de
                 Brasília).
               </caption>
@@ -159,6 +164,7 @@ function Conteudo({ integracao }: { integracao: Integracao }) {
                 ))}
               </tbody>
             </table>
+          </div>
           </div>
         )}
       </section>

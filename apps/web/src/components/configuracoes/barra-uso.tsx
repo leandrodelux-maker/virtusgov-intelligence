@@ -53,7 +53,10 @@ export function BarraUso({
           {rotuloAcima}
         </p>
       ) : atencao ? (
-        <p className="text-xs text-muted-foreground">Próximo do limite (80% ou mais).</p>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <TriangleAlert className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
+          Próximo do limite (80% ou mais).
+        </p>
       ) : null}
       {nota ? (
         <p id={idNota} className="text-xs leading-5 text-muted-foreground">

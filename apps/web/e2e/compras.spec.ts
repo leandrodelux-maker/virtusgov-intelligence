@@ -148,7 +148,7 @@ test.describe("Compras e preços (API simulada)", () => {
     await expect(segunda).toContainText("Não informado"); // valor estimado ausente, nunca R$ 0,00
     await expect(segunda).toContainText("R$ 9.800,00");
 
-    await page.getByRole("button", { name: /Município da organização: Moiporá/ }).click();
+    await page.getByRole("button", { name: /Usar município da organização: Moiporá/ }).click();
     await expect(page).toHaveURL(/municipio_ibge=5213400/);
     await expect
       .poll(() => requisicoes.some((r) => r.url.pathname === "/api/v1/contratacoes" && r.url.searchParams.get("municipio_ibge") === "5213400"))

@@ -47,7 +47,7 @@ export function Cabecalho({
           onClick={aoAbrirPaleta}
           aria-keyshortcuts={ATALHO_PALETA}
           aria-haspopup="dialog"
-          className="inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground md:h-9 md:w-56 md:justify-start md:border md:border-input md:px-3 md:text-sm"
+          className="inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground md:h-9 md:w-40 md:justify-start lg:w-56 md:border md:border-input md:px-3 md:text-sm"
         >
           <Search className="size-4 shrink-0" aria-hidden="true" />
           <span className="sr-only md:not-sr-only md:flex-1 md:text-left">Buscar…</span>

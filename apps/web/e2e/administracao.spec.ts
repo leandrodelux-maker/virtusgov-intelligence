@@ -378,7 +378,12 @@ test.describe("Administração SaaS (API simulada)", () => {
     await simularApi(page, { adminPlataforma: true });
     await page.goto("/administracao?aba=operacao");
     await esperarConteudo(page);
-    await expect(page.getByText("1 indicador(es) acima do limite sugerido — veja os destaques abaixo.")).toBeVisible();
+    await expect(page.getByText("1 indicador acima do limite sugerido — veja o destaque abaixo.")).toBeVisible();
+    // status da fila traduzidos (nenhuma chave crua em inglês)
+    const fila = page.getByRole("heading", { name: "Fila de jobs por status" }).locator("..");
+    await expect(fila).toContainText("Concluído");
+    await expect(fila).toContainText("Na fila");
+    await expect(fila).not.toContainText("succeeded");
     const deadLetters = page.getByRole("listitem").filter({ hasText: "Dead letters nos últimos 7 dias" });
     await expect(deadLetters).toContainText("Acima do limite sugerido");
     await expect(deadLetters).toContainText("Sugestão: > 0 exige análise do último erro do job");

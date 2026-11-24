@@ -8,7 +8,7 @@ import { CarregandoBloco, EstadoErro, EstadoVazio } from "@/components/dados/est
 import { podeAssinarAlertas, useSessaoAtiva } from "@/components/shell/contexto";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialogo } from "@/components/ui/dialogo";
+import { Dialogo, RodapeDialogo } from "@/components/ui/dialogo";
 import { problemaDe } from "@/lib/api";
 import {
   useAlterarAssinatura,
@@ -261,8 +261,12 @@ export function AbaAssinaturas({
             A exclusão é definitiva. Para apenas parar de receber por um tempo, use “Pausar”.
           </p>
           <AlertaProblema problema={excluir.isError ? problemaDe(excluir.error) : null} />
-          <div className="flex flex-wrap gap-3">
+          <RodapeDialogo>
+            <Button variant="secondary" onClick={() => setExcluindo(null)} data-foco-inicial>
+              Cancelar
+            </Button>
             <Button
+              variant="perigo"
               carregando={excluir.isPending}
               onClick={() => {
                 if (!excluindo) return;
@@ -278,10 +282,7 @@ export function AbaAssinaturas({
               <Trash2 aria-hidden="true" />
               Excluir definitivamente
             </Button>
-            <Button variant="secondary" onClick={() => setExcluindo(null)} data-foco-inicial>
-              Cancelar
-            </Button>
-          </div>
+          </RodapeDialogo>
         </div>
       </Dialogo>
     </div>

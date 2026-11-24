@@ -226,7 +226,7 @@ export function GrupoDePrecos({ grupo, indice }: { grupo: GrupoPrecos; indice: n
           <h4 className="text-sm font-semibold">
             Estatísticas dos valores mantidos{grupo.suficiente ? "" : " (apenas informativas)"}
           </h4>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-4 xl:grid-cols-7">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-4 xl:grid-cols-7 [&>*:first-child]:col-span-2 xl:[&>*:first-child]:col-span-1">
             <Estatistica termo="Mediana" valor={formatarPrecoUnitario(e.mediana)} destaque />
             <Estatistica termo="Média" valor={formatarPrecoUnitario(e.media)} />
             <Estatistica termo="Mínimo" valor={formatarPrecoUnitario(e.minimo)} />

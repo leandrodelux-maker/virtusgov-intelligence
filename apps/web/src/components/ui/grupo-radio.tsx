@@ -56,6 +56,7 @@ export function GrupoRadio<T extends string>({
         {opcoes.map((opcao) => {
           const idOpcao = `${id}-${opcao.valor}`;
           const idExplicacao = opcao.descricao ? `${idOpcao}-descricao` : undefined;
+          const idRotulo = `${idOpcao}-rotulo`;
           const marcado = valor === opcao.valor;
           return (
             <div
@@ -66,7 +67,8 @@ export function GrupoRadio<T extends string>({
                 marcado ? "border-primary bg-primary/5" : "border-input hover:bg-surface-muted",
               )}
             >
-              {/* só o rótulo nomeia o radio; a explicação é ligada por aria-describedby */}
+              {/* só o rótulo nomeia o radio (aria-labelledby); a explicação, também clicável, é
+                  ligada por aria-describedby */}
               <label
                 htmlFor={idOpcao}
                 className="flex cursor-pointer items-start gap-3 px-3 pt-2.5 pb-1 text-sm font-medium leading-5 last:pb-2.5"
@@ -78,15 +80,22 @@ export function GrupoRadio<T extends string>({
                   value={opcao.valor}
                   checked={marcado}
                   onChange={() => aoAlterar(opcao.valor)}
+                  aria-labelledby={idRotulo}
                   aria-describedby={idExplicacao}
                   className="mt-0.5 size-4 shrink-0 accent-[var(--primary)] focus-visible:outline-none"
                 />
-                <span className="min-w-0">{opcao.rotulo}</span>
+                <span id={idRotulo} className="min-w-0">
+                  {opcao.rotulo}
+                </span>
               </label>
               {opcao.descricao ? (
-                <p id={idExplicacao} className="px-3 pb-2.5 pl-10 text-xs leading-5 text-muted-foreground">
+                <label
+                  htmlFor={idOpcao}
+                  id={idExplicacao}
+                  className="block cursor-pointer px-3 pb-2.5 pl-10 text-xs leading-5 text-muted-foreground"
+                >
                   {opcao.descricao}
-                </p>
+                </label>
               ) : null}
             </div>
           );

@@ -50,7 +50,7 @@ export function GavetaNavegacao({
             <p className="text-xs font-medium">Organização</p>
             <SeletorOrganizacao sessao={sessao} variante="gaveta" />
           </div>
-          <SeletorExercicio rotuloVisivel className="md:hidden" />
+          <SeletorExercicio rotuloVisivel variante="gaveta" className="md:hidden" />
         </div>
         <NavegacaoPrincipal
           adminPlataforma={sessao.usuario.admin_plataforma}

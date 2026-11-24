@@ -98,6 +98,8 @@
   }
   html {
     color-scheme: light;
+    /* âncoras e foco programático não ficam sob o cabeçalho fixo (h-14) */
+    scroll-padding-top: 4.5rem;
   }
   html.dark {
     color-scheme: dark;
@@ -118,4 +120,17 @@
   dialog::backdrop {
     background: var(--overlay);
   }
+}
+
+/* Sombra nas bordas de áreas com rolagem horizontal (fundos "local" sobre fundos "scroll"):
+   só aparece do lado em que há conteúdo fora da vista, sem JavaScript. */
+@utility sombra-rolagem-x {
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right center / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--foreground) 22%, transparent), transparent)
+      left center / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--foreground) 22%, transparent), transparent)
+      right center / 0.75rem 100% no-repeat scroll;
+  background-color: var(--surface);
 }

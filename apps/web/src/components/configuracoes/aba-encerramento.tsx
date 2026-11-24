@@ -3,7 +3,8 @@
 import { TriangleAlert } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-import { CarregandoBloco } from "@/components/dados/estados";
+import { CarregandoBloco, EstadoErro } from "@/components/dados/estados";
+import { useSessaoAtiva } from "@/components/shell/contexto";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogoConfirmacao } from "@/components/ui/dialogo-confirmacao";
@@ -27,8 +28,20 @@ export function AbaEncerramento({ aoIrExportacao }: { aoIrExportacao: () => void
   const [ciente, setCiente] = useState(false);
   const [erros, setErros] = useState<{ confirmacao?: string; ciente?: string }>({});
   const [confirmando, setConfirmando] = useState(false);
+  const sessao = useSessaoAtiva();
+  const slug = sessao.organizacoes.find((o) => o.id === sessao.organizacao_ativa)?.slug ?? null;
 
   if (assinatura.isPending) return <CarregandoBloco rotulo="Carregando a situação da conta…" />;
+  // sem a situação real (ex.: pedido já feito), o formulário não é oferecido
+  if (assinatura.isError && !assinatura.data) {
+    return (
+      <EstadoErro
+        erro={assinatura.error}
+        aoTentarNovamente={() => assinatura.refetch()}
+        tentando={assinatura.isFetching}
+      />
+    );
+  }
   const jaSolicitado = Boolean(assinatura.data?.encerramento_solicitado_em || assinatura.data?.encerrada_em);
 
   function revisar(evento: FormEvent<HTMLFormElement>) {
@@ -96,7 +109,11 @@ export function AbaEncerramento({ aoIrExportacao }: { aoIrExportacao: () => void
             maxLength={80}
             value={confirmacao}
             erro={erros.confirmacao}
-            descricao="Digite exatamente como cadastrado — é o mesmo do endereço do portal público (/portal/identificador). Se não souber, peça à administração da plataforma."
+            descricao={
+              slug
+                ? `Digite exatamente: ${slug} (o mesmo do endereço do portal público, /portal/${slug}).`
+                : "Digite exatamente como cadastrado — é o mesmo do endereço do portal público (/portal/identificador). Se não souber, peça à administração da plataforma."
+            }
             onChange={(e) => {
               setConfirmacao(e.target.value);
               if (erros.confirmacao) setErros((a) => ({ ...a, confirmacao: undefined }));

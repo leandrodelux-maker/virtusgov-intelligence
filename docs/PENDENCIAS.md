@@ -11,7 +11,7 @@ Atualizado em 24/11/2026 (etapa 16). Fonte única detalhada; o STATUS.md resume.
 ## Para revisão final (opções salvas em 24/11/2026, nada executado)
 Detalhes, evidência e ordem recomendada estão em `docs/REVISAO-FINAL.md`:
 - opções O1–O6 (plano original × sistema entregue);
-- revisão visual do Gemini: REV-01 a REV-23, recebida e ainda não conferida;
+- revisão visual do Gemini: REV-01 a REV-23, integrada na branch `revisao-gemini-2026-11-24` (falta o merge);
 - revisão do Codex, ainda sem relatório.
 
 ## Bloqueios (exigem intervenção humana)
@@ -37,7 +37,7 @@ Detalhes, evidência e ordem recomendada estão em `docs/REVISAO-FINAL.md`:
 | P41 | Base de legislação e portarias para o assistente de IA (opção O4) | P25 e revisão final |
 | P42 | Módulos do plano original não construídos (opção O5):<br>• dependem da chave CGU: recursos recebidos, licitações e contratos federais, benefícios sociais agregados, rastreamento completo de despesas;<br>• não dependem: inteligência parlamentar, ofícios e justificativas, comparativo entre municípios, indicadores do IBGE | P2 (parte) e revisão final |
 | P43 | STATUS.md deve separar "código pronto" de "operando com dados reais" (opção O6) | Revisão final |
-| P44 | Revisão visual do Gemini (REV-01 a REV-23): conferir contra as regras e integrar o que for aprovado | Aprovação humana |
+| P44 | Revisão visual do Gemini: **integrada** na branch `revisao-gemini-2026-11-24` (`docs/revisoes/integracao-gemini-2026-11-24.md`; Playwright 533 testes, 0 falhas). Falta o merge na `etapa-16`. Adiados: logo na prévia do portal, MFA dentro do shell e `og:image` | Autorização do merge |
 
 ## Resolvidas
 | ID | Resolução (24/11/2026, salvo indicação) |
