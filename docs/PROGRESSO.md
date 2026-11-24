@@ -1,6 +1,16 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 16 (finalização) — branch `etapa-16`
+- **Seção 3:** P11, P12, P13, P16, P17, P18, P21, P24, P28, P31, P35, P36 e P37 resolvidas; P14 já existia.
+- **Seção 2:**
+  - integrações reais sem chave: download oficial de emendas da CGU e Transferegov;
+  - SMTP validado contra servidor real local e WAHA contra instância real local;
+  - adaptadores OpenAI e Gemini.
+- **P4:** a emenda piloto agora tem dados reais. O plano de trabalho não é público (FNS / InvestSUS).
+- **Por decisão do usuário, ficam como etapas finais:** P2, P32 e o backup externo.
+- Evidência em `docs/evidencias/2026-11-24-etapa-16.md`.
+
 ## 24/11/2026 — Kit concluído (00–15) — relatório final
 - Telas de 08–11, 13 (`fe1cda4`) e 12, 14 (`fac9a39`) feitas por subagentes, revisadas e validadas: E2E real final 409 testes, 347 aprovados, 62 pulados por desenho, 0 falhas (produção + CSP).
 - Relatório final com as 16 seções: `docs/RELATORIO-FINAL.md`. Projeto NÃO operacional em produção até os bloqueantes do checklist.

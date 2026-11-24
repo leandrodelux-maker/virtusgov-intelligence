@@ -1,5 +1,5 @@
 # WAHA (WhatsApp HTTP API): adaptador opcional de alertas
-**Status:** contrato documentado e **não validado com instância real**. Fica desligado por padrão (`WAHA_ENABLED=false`).
+**Status:** contrato **validado contra uma instância WAHA real local** em 24/11/2026, sem envio de mensagem, porque não há celular pareado. Fica desligado por padrão (`WAHA_ENABLED=false`). O envio real depende de pareamento e de autorização institucional (P19).
 
 ## Contrato verificado em 24/11/2026
 Fonte: documentação oficial, em https://waha.devlike.pro/docs/how-to/send-messages/ (consultada em 24/11/2026).
@@ -23,7 +23,20 @@ Os campos opcionais `linkPreview`, `reply_to` e `mentions` não são usados.
 - caminho, cabeçalho e corpo conforme o contrato acima;
 - respostas 500 e 401 e erro de rede tratados como `FalhaDeEntrega`, sem vazar conteúdo.
 
-**Nenhum teste foi feito contra uma instância WAHA real.**
+### Validação contra instância real local (24/11/2026)
+- **Imagem oficial:** `devlikeapro/waha:noweb-2026.10.1` (`sha256:0d64cce14a922f61bb9a620474086d1f5695f2522e7e1088704e6eca3a085d0c`), versão `2026.10.1`, motor NOWEB, camada CORE.
+- **Configuração:** chave aleatória, porta só em `127.0.0.1`. A instância foi removida após o teste.
+- **OpenAPI da própria instância:** `/api/sendText` usa `MessageTextRequest`, com `chatId`, `text` e `session` obrigatórios; segurança `api_key` no cabeçalho `X-Api-Key`; sucesso `201`. Bate com o cliente.
+- **Comportamento do `CanalWaha` contra a instância:**
+  - chave errada: HTTP 401;
+  - sessão inexistente: HTTP 422;
+  - sessão criada: fica em `SCAN_QR_CODE`, aguardando pareamento;
+  - envio sem pareamento: HTTP 422.
+
+  Todos viram `FalhaDeEntrega`, sem telefone, texto ou chave no erro.
+- **Memória da instância ociosa:** cerca de 435 MiB.
+
+**Não validado:** a entrega real a um número. Exige parear um celular pelo QR code e a autorização do item 2 abaixo.
 
 ## Pré-requisitos para ligar (pendência P19)
 1. **Instância WAHA própria**, com versão fixada e chave forte, acessível só pela rede interna do worker.

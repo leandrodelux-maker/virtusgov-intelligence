@@ -1,47 +1,50 @@
 # Pendências e bloqueios
-Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
+Atualizado em 24/11/2026 (etapa 16). Fonte única detalhada; o STATUS.md resume.
+
+## Etapas finais (por decisão do usuário em 24/11/2026, ficam por último)
+| Ordem | ID | Etapa | Observação |
+|---|---|---|---|
+| 1 | P2 + P15 | Revogar a chave CGU antiga, emitir uma nova e guardá-la só no ambiente; depois confirmar com a 1ª resposta real o formato de valores e datas e o fim da paginação da API CGU | Os dados de emendas já entram sem chave pelo download oficial (`integrations/cgu-download.md`). A chave segue necessária para documentos, convênios e sanções pela API |
+| 2 | P32 | Staging no Coolify com HTTPS: publicar imagens, smoke test, restauração de teste no destino e medição do RTO | Exige autorização. Artefatos prontos: `compose.prod.yaml`, overlays, workflow de deploy e `GUIA-DEPLOY.md` |
+| 3 | Backup externo | Agendar a cópia dos `.tar.gpg` para fora da VPS e repetir lá a restauração | Script e ensaios prontos (`runbooks/backup-e-restauracao.md`) |
 
 ## Bloqueios (exigem intervenção humana)
-| ID | Bloqueio | Impacto | Como resolver |
-|---|---|---|---|
-| ~~B1~~ | **Resolvido para dev/testes em 24/11/2026**: PostgreSQL 17.12 portátil autorizado pelo usuário (`scripts/postgres-portatil.ps1`). Docker segue indisponível neste computador **por decisão do usuário** — imagens e compose serão validados no ambiente de publicação (P10). Registro original: **Docker Desktop não inicia**: o serviço Windows `LxssManager` (WSL) está *Disabled*; a sessão não tem privilégio de administrador | Sem PostgreSQL 17: testes `db` (migrações, papéis, fila, RLS), `docker compose up` e build de imagens não podem ser executados | Em PowerShell **como administrador**: `Set-Service LxssManager -StartupType Manual; Start-Service LxssManager` e reabrir o Docker Desktop. Alternativa: autorizar o uso dos binários portáteis oficiais do PostgreSQL 17.12 (EDB) já baixados em `%LOCALAPPDATA%\virtusgov-tools\dl\pg.zip` (a execução foi bloqueada pela política de permissões desta sessão) |
-| B2 | Sem remote GitHub / autorização de push | CI não executa | Criar repositório privado e autorizar push |
-
-## Pendências
-| ID | Pendência | Bloqueia |
+| ID | Bloqueio | Como resolver |
 |---|---|---|
-| P2 | Nova chave CGU (revogar a compartilhada) | integração real CGU (etapa 04+) |
-| P4 | Plano de trabalho da emenda 71100002 | conteúdo real do dossiê piloto (06) |
-| ~~P5~~ | ~~Biblioteca TOTP~~ — resolvido: `cryptography` (E02-1) | — |
-| P11 | Códigos de recuperação de MFA (hoje a recuperação é pela redefinição por admin da plataforma) | conveniência; antes de produção |
-| P12 | Limpeza periódica de `core.rate_limits`, sessões expiradas e convites vencidos (job agendado) | etapa 03 (scheduler) |
-| P13 | E-mail assíncrono via outbox (hoje síncrono na requisição) | etapa 13 |
-| P14 | Central de integrações e busca de municípios na interface (API pronta na etapa 03) | etapa 05 |
-| P16 | Retenção: exclusão lógica e expurgo de arquivos após `retention_until` (job agendado) | etapa 15 |
-| P17 | Antivírus/sandbox para uploads (ex.: ClamAV) — avaliar custo de memória na VPS | antes de produção |
-| P18 | Verificar em fonte oficial a adoção do **CNPJ alfanumérico** pela Receita Federal (norma de 2024 com vigência prevista para 2026); hoje todas as restrições aceitam só 14 dígitos | integrações e cadastros |
-| P15 | Formato textual dos valores e datas da CGU e critério de fim da paginação (OpenAPI só diz `string`) — confirmar com a 1ª resposta real | etapa 04 (depende de P2) |
-| P6 | Encarregado (DPO), política de privacidade, termos, RIPD | produção |
-| P7 | Tipografia final | 05 |
-| P8 | Domínio, SMTP, projeto Coolify de staging | e-mail (02), deploy (15) |
-| ~~P9~~ | ~~Executar os 12 testes `db`~~ — executados: 12/12 aprovados | — |
-| ~~P10~~ | ~~Build das imagens e `docker compose up`~~ — **resolvido localmente em 24/11/2026** com Docker Desktop (ver `evidencias/2026-11-24-etapa-15-docker.md`); staging no Coolify segue em P32 | — |
-| P19 | WAHA: instância própria, autorização institucional, avaliação de termos de uso e validação real (ver `integrations/waha.md`) | canal WhatsApp dos alertas (13) |
-| P20 | SMTP real configurado no worker e na API (`MAIL_BACKEND=smtp`); sem canal, alertas ficam pendentes | alertas (13), convites (02) |
-| P21 | Detecção de eventos varre as tabelas inteiras a cada 10 min (0,12 s com os dados atuais); com volume nacional, trocar por marca d'água por fonte | desempenho (13) |
-| ~~P22~~ | ~~Telas de alertas~~ — resolvido: `/alertas`, `/relatorios`, `/alertas/descadastrar` com E2E real | — |
-| P23 | Adaptadores OpenAI e Gemini para o assistente (interface pronta; validar contrato oficial antes) | IA (12) |
-| P24 | Busca textual insensível a acento (extensão `unaccent` + configuração de busca própria); hoje "combustivel" não encontra "combustível" | IA (12) |
-| P25 | Validação real do provedor Anthropic com chave da organização e autorização para custo (1 pergunta de teste com evidência datada) | IA (12) |
-| ~~P26~~ | ~~Telas do assistente IA~~ — resolvido: `/assistente` com E2E real | — |
-| ~~P27~~ | ~~Telas SaaS/conta/publicações/portal~~ — resolvido (E2E real somente leitura; ações de impacto em E2E simulado) | — |
-| P28 | Exportação assíncrona (> 200 MB) e expurgo pós-encerramento automatizado (junto com P16) | operação |
-| P29 | Prazo mínimo de 90 dias antes do expurgo após encerramento é política INICIAL — confirmar com o encarregado/jurídico (P6) | LGPD |
-| P30 | Preços dos planos comerciais (hoje nulos = contrato); cobrança permanece manual | comercial |
-| P31 | CSP com nonce (remover `'unsafe-inline'` de scripts) via proxy/middleware do Next | segurança (15) |
-| P32 | Repetir build das imagens, smoke test e ensaio de restauração NO ambiente de publicação (staging Coolify); medir RTO | operação (15; com P10) |
-| P33 | Alertador externo (uptime, disco, falha de backup) ligado às métricas de `/admin/operacao` | operação (15) |
-| P34 | Renovar periodicamente digests/SHAs fixados (postgres, Actions) — ex.: Renovate/Dependabot após haver remote | manutenção |
-| P35 | Contrato: slug da própria organização, leitura autenticada da logo, listagem de faturas por organização (admin), quem preparou a publicação, listagem de usuários para a plataforma | interface (14) |
-| P36 | Decidir se o portal público deve ser indexado por buscadores (hoje `noindex`) | produto |
-| P37 | `gosu` da imagem oficial do PostgreSQL com CVEs da stdlib Go (só usado na inicialização): avaliar `user: postgres` no serviço ou imagem própria sem `gosu`; acompanhar novas versões da imagem oficial | segurança (15) |
+| B2 / P1 | Sem remote no GitHub nem autorização de push: o CI nunca rodou | Criar repositório privado e autorizar o push |
+
+## Pendências abertas
+| ID | Pendência | Depende de |
+|---|---|---|
+| P4 | Plano de trabalho da emenda piloto. **Verificado em 24/11/2026:** os dados financeiros agora são REAIS (download oficial), mas o plano não existe nos dados abertos: é transferência fundo a fundo do FNS e fica no InvestSUS, de acesso restrito. O gestor precisa anexá-lo ao dossiê | Gestor |
+| P6 / P29 | Encarregado (DPO), política de privacidade, termos, RIPD; confirmar o prazo mínimo de 90 dias antes do expurgo após encerramento | Usuário / jurídico |
+| P7 | Tipografia final (hoje é a fonte do sistema) | Decisão de produto |
+| P8 / P20 | Domínio e SMTP de um provedor real. O protocolo SMTP com STARTTLS já foi validado contra servidor real local | Credencial do provedor |
+| P19 | WAHA: parear um número, ter autorização institucional e avaliar os termos de uso. O contrato já foi validado contra instância real local | Usuário / instituição |
+| P25 | Validação real dos provedores de IA (Anthropic, OpenAI ou Gemini): 1 pergunta de teste com evidência datada | Chave e autorização de custo |
+| P30 | Preços dos planos comerciais (hoje nulos = contrato); cobrança manual | Comercial |
+| P33 | Alertador externo (uptime, disco, falha de backup ou manutenção) ligado a `/admin/operacao` e aos logs | Escolha do serviço |
+| P34 | Renovar periodicamente digests e SHAs fixados (postgres, ClamAV, Actions), por exemplo com Dependabot | Remote (B2) |
+| P38 | Transferegov: módulos discricionárias/legais, fundo a fundo e TED ainda não verificados | Etapa futura |
+
+## Resolvidas
+| ID | Resolução (24/11/2026, salvo indicação) |
+|---|---|
+| B1 | PostgreSQL 17.12 portátil (dev/testes) e Docker Desktop validado (P10) |
+| P3, P5, P9, P22, P26, P27 | Etapas 01–15 |
+| P10 | Build e compose validados localmente em Docker (etapa 15) |
+| P11 | Códigos de recuperação do MFA (migração 0017) |
+| P12 | Limpeza diária de sessões, limites de tentativa, redefinições e convites (0019) |
+| P13 | E-mail transacional por fila cifrada com reenvio pelo worker (0022) |
+| P14 | Central de integrações e busca de municípios já existiam (pendência desatualizada) |
+| P16 | Exclusão lógica de documento e expurgo após carência e retenção (0019) |
+| P17 | Antivírus ClamAV opcional, obrigatório quando configurado (`compose.antivirus.yaml`); EICAR detectado em contêiner |
+| P18 | CNPJ alfanumérico (IN RFB 2.229/2024, vigente desde 27/07/2026), com a regra oficial do DV (0016) |
+| P21 | Detecção de eventos incremental por marca (0021) |
+| P23 | Adaptadores OpenAI e Gemini implementados com contratos oficiais (validação real em P25) |
+| P24 | Busca textual insensível a acento (0020) |
+| P28 | Exportação em segundo plano e expurgo automatizado após encerramento (0019) |
+| P31 | CSP com nonce, sem `'unsafe-inline'` em scripts |
+| P35 | Lacunas de contrato (slug, logo autenticada, faturas por organização, quem preparou a publicação, lista de usuários) |
+| P36 | Portal público indexável (decisão do usuário): robots, sitemap e metadados; API e app privado com `noindex` |
+| P37 | Imagem própria do PostgreSQL sem gosu (Trivy: 0 HIGH/CRITICAL) |

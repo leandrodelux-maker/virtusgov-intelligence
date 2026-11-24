@@ -24,4 +24,9 @@
 ## Rotina diária, ou pelo alerta
 1. Consulte `GET /api/v1/admin/operacao` (admin da plataforma com MFA).
 2. Confira o log do backup e a cópia externa.
-3. Fonte com falha: veja `ingestion.sync_runs.error`, que mostra só a classe e o código. Respeite o `Retry-After` e não contorne bloqueios.
+3. **Manutenção diária do worker (`event=manutencao_concluida`):**
+   - `falhas` deve ser 0;
+   - acompanhe `orfaos_encontrados`;
+   - `exportacoes_expiradas` e `arquivos_expurgados` mostram o expurgo por retenção.
+4. **Fila de e-mail:** `email_fila_falha` repetido indica SMTP fora do ar. As mensagens ficam pendentes e são reenviadas com backoff por até 8 tentativas.
+5. Fonte com falha: veja `ingestion.sync_runs.error`, que mostra só a classe e o código. Respeite o `Retry-After` e não contorne bloqueios.

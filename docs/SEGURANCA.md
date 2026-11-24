@@ -112,6 +112,24 @@ Limites conhecidos: heurísticas de injeção não pegam toda variação (por is
 
 Checklist de produção: `docs/CHECKLIST-SEGURANCA.md`.
 
+## Implementado (etapa 16 — finalização)
+- **CSP com nonce** (`apps/web/src/proxy.ts`): nonce de 128 bits por requisição, `'strict-dynamic'`, sem `'unsafe-inline'` em scripts. App privado e API com `noindex`; só o portal é indexável.
+- **Códigos de recuperação do MFA:** 10 códigos de uso único, guardados só como HMAC (subchave da `MFA_ENCRYPTION_KEY` + id do usuário). Gerar exige a senha atual, regenerar invalida os anteriores, usar é auditado e o limite de tentativas é o mesmo do TOTP.
+- **Antivírus de uploads (ClamAV, INSTREAM):** obrigatório quando configurado. Antivírus fora do ar faz o upload ser recusado com 503, nunca aceito sem verificação.
+- **E-mail transacional em fila cifrada** (AES-256-GCM): o link de uso único não fica em claro no banco, e o conteúdo é apagado ao concluir. A reserva e a conclusão usam lease e fencing.
+- **Retenção:**
+  - exclusão lógica auditada, com motivo, e bloqueada para evidência em uso;
+  - expurgo só após a carência e o fim da retenção;
+  - o texto indexado para a IA é apagado junto;
+  - o expurgo da organização encerrada mantém só o que tem base legal (faturas e auditoria).
+- **Worker** continua sem acesso ao `workspace`: tudo passa por funções SECURITY DEFINER do schema `ingestion`.
+- **Fontes externas:** o Transferegov é consultado com `select` explícito (banco, agência e conta nunca são pedidos). Do download da CGU, só pessoa jurídica é guardada; CPF nunca, nem mascarado.
+- **Adaptadores de IA:**
+  - OpenAI e Gemini com `store: false`;
+  - sem ferramentas;
+  - host fixo, sem redirecionamento;
+  - erros sem conteúdo.
+- **Imagem do banco sem `gosu`**, como usuário `postgres` (Trivy: 0 HIGH/CRITICAL).
+
 ## Planejado
-- Etapa 05: CSP com nonce. Etapa 06: upload seguro (MIME, tamanho, nomes aleatórios, path traversal).
-- Etapa 12: defesa contra prompt injection e SSRF. Etapa 15: checklist de segurança de produção.
+- Alertador externo (P33), renovação automática de digests (P34, depende do remote) e validação real dos canais (SMTP de provedor, WAHA e IA).

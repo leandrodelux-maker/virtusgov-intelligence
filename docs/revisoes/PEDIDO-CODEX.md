@@ -68,3 +68,41 @@ Avise o Claude Code com o caminho do relatório. Ele:
 - atualiza `STATUS.md`.
 
 Nenhuma mudança de outro agente é aceita automaticamente.
+
+---
+
+## Adendo — etapa 16 (24/11/2026, branch `etapa-16`)
+Inclua na auditoria as áreas novas. Evidência: `docs/evidencias/2026-11-24-etapa-16.md`.
+
+1. **Códigos de recuperação do MFA**
+   - arquivos: `security/recuperacao.py`, migração 0017, `routes/auth.py`;
+   - confira entropia, HMAC com id do usuário, uso único sob concorrência, limite de tentativas e auditoria.
+2. **Manutenção e expurgo**
+   - arquivos: migração 0019 e `manutencao.py`;
+   - confira:
+     - se algo pode ser apagado antes da carência ou da retenção;
+     - se o expurgo de uma organização pode afetar outra;
+     - a ordem commit → apagar arquivo;
+     - a varredura de órfãos;
+     - a liberação da trava do último admin só para organização expurgada.
+3. **Exportação assíncrona**
+   - arquivo: `routes/saas.py` (`_gerar_exportacao`);
+   - confira RLS do solicitante, arquivo parcial, expiração e o download.
+4. **Fila de e-mail**
+   - arquivos: migração 0022 e `email_fila.py`;
+   - confira cifra e AAD, fencing, backoff e o apagamento do conteúdo.
+5. **Antivírus**
+   - arquivo: `security/antivirus.py`;
+   - confira se existe caminho de upload que pule a varredura quando `CLAMAV_HOST` está definido.
+6. **CNPJ alfanumérico**
+   - arquivos: `documentos.py` e migração 0016;
+   - confira regra do DV, normalização e extração (CPF nunca guardado).
+7. **Integrações sem chave**
+   - arquivos: `ingestion/cgu_download.py`, `ingestion/transferegov.py`, `ingestion/http.py` (`download`);
+   - confira hosts e redirecionamentos, limites de tamanho, colunas bancárias nunca pedidas e parsing monetário.
+8. **Adaptadores de IA**
+   - arquivo: `ia/provedores.py` (OpenAI e Gemini);
+   - confira `store: false`, ausência de ferramentas e que os erros não vazam conteúdo.
+9. **CSP com nonce e portal indexável**
+   - arquivos: `apps/web/src/proxy.ts`, `robots.ts`, `sitemap.ts`;
+   - confira se alguma rota privada fica indexável e se alguma resposta sai sem CSP.

@@ -61,3 +61,15 @@ Depois da aprovação humana, refinamentos **apenas visuais** em branch separada
 
 ## Depois da revisão
 Avise o Claude Code com o caminho do relatório. Ele confere cada proposta contra as regras do domínio e de acessibilidade e integra só o que for aprovado.
+
+---
+
+## Adendo — etapa 16 (24/11/2026, branch `etapa-16`)
+Telas novas ou alteradas para revisão visual e de acessibilidade:
+- verificação em duas etapas com **código de recuperação** e tela de segurança da conta (gerar, copiar e baixar códigos);
+- **Administração**: aba Usuários (busca e "carregar mais") e faturas por organização;
+- **Configurações**: endereço do portal, logo, exportação em segundo plano e publicações com "preparada por" e "revisada por";
+- **Emendas**: filtro por código, repasses por favorecido e planos de ação do Transferegov, com dados reais de GO no banco dev;
+- **Dossiê**: exclusão de documento com motivo e data de expurgo;
+- **Portal público** indexável: título, descrição e Open Graph;
+- campos de **CNPJ alfanumérico** (máscara `12.ABC.345/01DE-35`).
