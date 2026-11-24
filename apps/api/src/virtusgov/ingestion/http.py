@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from email.utils import parsedate_to_datetime
-from typing import Any
+from typing import Any, BinaryIO
 from urllib.parse import urljoin
 
 import httpx2
@@ -193,3 +193,62 @@ class SourceClient:
             self._register(True)
             return data
         raise FonteIndisponivel(f"fonte indisponível ({last_error})")
+
+    def download(self, path: str, destino: BinaryIO) -> int:
+        """Baixa um ARQUIVO (ex.: ZIP de dados abertos) em fluxo para `destino`, com as mesmas
+        regras de host, redirecionamento, tentativas e limite de tamanho (`max_bytes`)."""
+        if self._open_until > time.monotonic():
+            raise CircuitoAberto("fonte temporariamente suspensa após falhas consecutivas")
+        url = self.base_url.rstrip("/") + "/" + path.lstrip("/")
+        last_error = "falha desconhecida"
+        for attempt in range(self.max_retries + 1):
+            destino.seek(0)
+            destino.truncate()
+            try:
+                status, tamanho = self._download_once(url, destino)
+            except (httpx2.TimeoutException, httpx2.TransportError) as exc:
+                last_error = type(exc).__name__
+                if attempt < self.max_retries:
+                    self.sleep(self._backoff(attempt))
+                    continue
+                self._register(False)
+                raise FonteIndisponivel(f"fonte indisponível ({last_error})") from exc
+            if status in (401, 403):
+                self._register(True)
+                raise NaoAutorizado(f"acesso negado pela fonte (HTTP {status})")
+            if status == 404:
+                self._register(True)
+                raise NaoEncontrado("arquivo não encontrado na fonte (HTTP 404)")
+            if status == 429 or status >= 500:
+                last_error = f"HTTP {status}"
+                if attempt < self.max_retries:
+                    self.sleep(self._backoff(attempt))
+                    continue
+                self._register(False)
+                raise FonteIndisponivel(f"fonte indisponível ({last_error})")
+            if not 200 <= status < 300:
+                self._register(True)
+                raise RespostaInvalida(f"resposta inesperada (HTTP {status})")
+            self._register(True)
+            return tamanho
+        raise FonteIndisponivel(f"fonte indisponível ({last_error})")
+
+    def _download_once(self, url: str, destino: BinaryIO) -> tuple[int, int]:
+        current = url
+        for _ in range(MAX_REDIRECTS + 1):
+            self._check_url(current)
+            self._throttle()
+            with self._http.stream("GET", current, headers={"Accept": "*/*"}) as response:
+                if response.is_redirect:
+                    current = urljoin(current, response.headers.get("location", ""))
+                    continue
+                if not 200 <= response.status_code < 300:
+                    return response.status_code, 0
+                tamanho = 0
+                for chunk in response.iter_bytes():
+                    tamanho += len(chunk)
+                    if tamanho > self.max_bytes:
+                        raise RespostaInvalida(f"arquivo acima do limite de {self.max_bytes} bytes")
+                    destino.write(chunk)
+                return response.status_code, tamanho
+        raise RespostaInvalida("redirecionamentos em excesso")

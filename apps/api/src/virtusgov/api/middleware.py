@@ -108,6 +108,8 @@ class RequestIdMiddleware:
                 status_http = int(message["status"])
                 headers = [(k, v) for k, v in message.get("headers", []) if k.lower() != HEADER]
                 headers.append((HEADER, request_id.encode()))
+                # A API nunca é indexada (o portal público indexável é servido pela web).
+                headers.append((b"x-robots-tag", b"noindex, nofollow"))
                 message["headers"] = headers
             await send(message)
 

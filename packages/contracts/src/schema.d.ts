@@ -2547,6 +2547,11 @@ export interface components {
             /** Numero */
             numero: string | null;
             proveniencia: components["schemas"]["ProvenienciaFinanceira"];
+            /**
+             * Repasses Por Favorecido
+             * @description Até 500, mais recentes primeiro; valor recebido NÃO é saldo
+             */
+            repasses_por_favorecido: components["schemas"]["RepasseFavorecido"][];
             saldo: components["schemas"]["Saldo"];
             /** Subfuncao */
             subfuncao: string | null;
@@ -3764,6 +3769,30 @@ export interface components {
             sha256: string;
             /** Status */
             status: string;
+        };
+        /**
+         * RepasseFavorecido
+         * @description Valor recebido por favorecido e mês (download oficial da CGU; só pessoa jurídica).
+         */
+        RepasseFavorecido: {
+            /**
+             * Ano Mes
+             * @description AAAAMM
+             */
+            ano_mes: number;
+            /** Favorecido */
+            favorecido: string | null;
+            /** Favorecido Cnpj */
+            favorecido_cnpj: string;
+            /** Municipio */
+            municipio: string | null;
+            /** Natureza Juridica */
+            natureza_juridica: string | null;
+            proveniencia: components["schemas"]["ProvenienciaFinanceira"];
+            /** Uf */
+            uf: string | null;
+            /** Valor */
+            valor: string | null;
         };
         /** Resposta */
         Resposta: {
@@ -6088,6 +6117,8 @@ export interface operations {
         parameters: {
             query?: {
                 ano?: number | null;
+                /** @description Código completo (ex.: 202571100002) ou autor+número (71100002) */
+                codigo?: string | null;
                 autor?: string | null;
                 cnpj?: string | null;
                 uf?: string | null;
@@ -6126,6 +6157,8 @@ export interface operations {
         parameters: {
             query?: {
                 ano?: number | null;
+                /** @description Código completo (ex.: 202571100002) ou autor+número (71100002) */
+                codigo?: string | null;
                 autor?: string | null;
                 cnpj?: string | null;
                 uf?: string | null;

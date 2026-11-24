@@ -15,7 +15,7 @@ from sqlalchemy.exc import DBAPIError
 from virtusgov import audit, importacao
 from virtusgov.api.context import SessionInfo, auth, require_permission, session_tx, settings_of
 from virtusgov.api.errors import ApiError
-from virtusgov.api.routes.dossies import _ler_corpo
+from virtusgov.api.routes.dossies import _ler_corpo, verificar_antivirus
 from virtusgov.api.schemas import Entrada
 from virtusgov.ids import new_id
 from virtusgov.security.uploads import sanitize_filename
@@ -122,6 +122,7 @@ async def enviar(
             422, "Modelo ou fonte não permitidos para importação.", code="origem_invalida"
         )
     data = await _ler_corpo(request, settings_of(request).upload_max_bytes)
+    verificar_antivirus(request, data, "importacao")
     try:
         arquivo = importacao.ler_csv(data)
     except importacao.ArquivoInvalido as exc:

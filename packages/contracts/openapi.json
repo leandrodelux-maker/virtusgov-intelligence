@@ -2454,6 +2454,14 @@
           "proveniencia": {
             "$ref": "#/components/schemas/ProvenienciaFinanceira"
           },
+          "repasses_por_favorecido": {
+            "description": "Até 500, mais recentes primeiro; valor recebido NÃO é saldo",
+            "items": {
+              "$ref": "#/components/schemas/RepasseFavorecido"
+            },
+            "title": "Repasses Por Favorecido",
+            "type": "array"
+          },
           "saldo": {
             "$ref": "#/components/schemas/Saldo"
           },
@@ -2511,6 +2519,7 @@
           "proveniencia",
           "documentos",
           "valores_por_fase",
+          "repasses_por_favorecido",
           "saldo"
         ],
         "title": "EmendaDetalhe",
@@ -6181,6 +6190,90 @@
           "amostra_problemas"
         ],
         "title": "RelatorioImportacao",
+        "type": "object"
+      },
+      "RepasseFavorecido": {
+        "description": "Valor recebido por favorecido e mês (download oficial da CGU; só pessoa jurídica).",
+        "properties": {
+          "ano_mes": {
+            "description": "AAAAMM",
+            "title": "Ano Mes",
+            "type": "integer"
+          },
+          "favorecido": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favorecido"
+          },
+          "favorecido_cnpj": {
+            "title": "Favorecido Cnpj",
+            "type": "string"
+          },
+          "municipio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio"
+          },
+          "natureza_juridica": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Natureza Juridica"
+          },
+          "proveniencia": {
+            "$ref": "#/components/schemas/ProvenienciaFinanceira"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "ano_mes",
+          "favorecido_cnpj",
+          "favorecido",
+          "natureza_juridica",
+          "uf",
+          "municipio",
+          "valor",
+          "proveniencia"
+        ],
+        "title": "RepasseFavorecido",
         "type": "object"
       },
       "Resposta": {
@@ -10436,6 +10529,25 @@
             }
           },
           {
+            "description": "Código completo (ex.: 202571100002) ou autor+número (71100002)",
+            "in": "query",
+            "name": "codigo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{8,20}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código completo (ex.: 202571100002) ou autor+número (71100002)",
+              "title": "Codigo"
+            }
+          },
+          {
             "in": "query",
             "name": "autor",
             "required": false,
@@ -10598,6 +10710,25 @@
                 }
               ],
               "title": "Ano"
+            }
+          },
+          {
+            "description": "Código completo (ex.: 202571100002) ou autor+número (71100002)",
+            "in": "query",
+            "name": "codigo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{8,20}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Código completo (ex.: 202571100002) ou autor+número (71100002)",
+              "title": "Codigo"
             }
           },
           {

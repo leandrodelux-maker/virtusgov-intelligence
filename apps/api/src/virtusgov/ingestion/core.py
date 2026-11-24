@@ -39,6 +39,7 @@ class Contagem:
     novos: int = 0
     alterados: int = 0
     inalterados: int = 0
+    ignorados: int = 0
     _por_tipo: dict[str, int] = field(default_factory=dict, repr=False)
 
     def registrar(self, outcome: Outcome) -> None:

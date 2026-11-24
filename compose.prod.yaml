@@ -1,6 +1,8 @@
 # PRODUÇÃO/STAGING (Coolify ou `docker compose`). Etapa 15. Guia: docs/GUIA-DEPLOY.md.
 # - Banco sem portas publicadas e em rede interna; só `web` recebe tráfego (proxy do Coolify).
-# - Imagens SEMPRE com tag fixa (nunca latest); postgres fixado por digest (24/11/2026).
+# - Imagens SEMPRE com tag fixa (nunca latest); a do banco é construída de
+#   infra/docker/postgres.Dockerfile (oficial 17.12 fixada por digest, sem gosu — P37).
+# - Overlays opcionais: compose.backup.yaml (backup) e compose.antivirus.yaml (ClamAV, P17).
 # - Limites de memória iniciais conforme OPERACAO.md (hipótese do piloto: medir e ajustar).
 name: virtusgov
 
@@ -31,6 +33,10 @@ x-app-env: &app-env
   WAHA_BASE_URL: ${WAHA_BASE_URL:-}
   WAHA_API_KEY: ${WAHA_API_KEY:-}
   WAHA_SESSION: ${WAHA_SESSION:-default}
+  # Arquivos privados: a API grava; o worker expurga por retenção/encerramento (P16/P28).
+  STORAGE_ROOT: /data/documents
+  MANUTENCAO_CARENCIA_DIAS: ${MANUTENCAO_CARENCIA_DIAS:-30}
+  MANUTENCAO_REMOVER_ORFAOS: ${MANUTENCAO_REMOVER_ORFAOS:-false}
 
 x-api: &api-common
   image: ${VIRTUS_API_IMAGE:?informe a imagem da API (tag fixa)}
@@ -43,7 +49,7 @@ x-api: &api-common
 
 services:
   postgres:
-    image: postgres:17.12-trixie@sha256:cdbfb3de010ef603c29f10a5dfc79e023f66ad662ec6fddcda7130afe5d65e7b
+    image: ${VIRTUS_POSTGRES_IMAGE:?informe a imagem do banco (infra/docker/postgres.Dockerfile)}
     restart: unless-stopped
     # Ajuste inicial para limite de 3 GB (OPERACAO.md); revisar após medir.
     command:
@@ -113,7 +119,6 @@ services:
       IA_ESFORCO: ${IA_ESFORCO:-high}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       DATABASE_URL: postgresql+psycopg://virtus_runtime:${VIRTUS_RUNTIME_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      STORAGE_ROOT: /data/documents
     volumes:
       # Documentos privados: volume próprio, incluído no backup (OPERACAO.md).
       - documents:/data/documents
@@ -143,6 +148,9 @@ services:
       CGU_API_KEY: ${CGU_API_KEY:-}
       INGESTION_DATABASE_URL: postgresql+psycopg://virtus_ingestion:${VIRTUS_INGESTION_PASSWORD}@postgres:5432/${POSTGRES_DB}
       WORKER_HEARTBEAT_FILE: /tmp/virtusgov-worker.alive
+    volumes:
+      # Mesmo volume da API: a manutenção diária apaga arquivos vencidos (nunca antes do prazo).
+      - documents:/data/documents
     # Vivo = laço principal tocou o arquivo de vida nos últimos 2 minutos.
     healthcheck:
       test:
@@ -172,6 +180,10 @@ services:
       # Coolify: gera/atribui o domínio deste serviço e roteia para a porta 3000
       # (docs oficiais: Docker Compose › Generate domains for services).
       SERVICE_URL_WEB_3000: /
+      # URL pública (canonical, Open Graph, robots e sitemap do portal) e API interna, lidas
+      # em execução pelo servidor Next (sitemap e portal renderizado no servidor).
+      APP_BASE_URL: ${APP_BASE_URL:?}
+      API_INTERNAL_URL: http://api:8000
     <<: *hardening
     depends_on:
       api: { condition: service_healthy }

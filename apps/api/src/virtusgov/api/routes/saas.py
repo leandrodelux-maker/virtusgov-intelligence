@@ -40,7 +40,7 @@ from virtusgov.api.context import (
 from virtusgov.api.errors import ApiError
 from virtusgov.api.middleware import LATENCIAS, p95
 from virtusgov.api.routes.dossies import _relatorio as relatorio_dossie
-from virtusgov.api.routes.dossies import _storage
+from virtusgov.api.routes.dossies import _storage, verificar_antivirus
 from virtusgov.api.routes.organizacao import criar_convite
 from virtusgov.api.schemas import Email, Entrada, TipoOrganizacao
 from virtusgov.documentos import normalizar_cnpj
@@ -976,6 +976,7 @@ async def enviar_logo(request: Request, info: OrgSessao) -> Marca:
         raise ApiError(415, "Envie a logo em PNG ou JPEG.", code="arquivo_recusado") from exc
     if mime not in (uploads.PNG, uploads.JPEG):
         raise ApiError(415, "Envie a logo em PNG ou JPEG.", code="arquivo_recusado")
+    verificar_antivirus(request, data, "logo")
     with session_tx(request, info) as conn:
         require_permission(conn, "organizacao.administrar")
         chave = _storage(request).save(info.organization_id, data)

@@ -52,6 +52,9 @@ class AppSettings(BaseSettings):
     # remoção de arquivos órfãos (desligada por padrão: só relata; ver runbook de incidentes).
     manutencao_carencia_dias: int = 30
     manutencao_remover_orfaos: bool = False
+    # Recorte do download oficial de emendas da CGU (siglas ou códigos IBGE separados por
+    # vírgula, ex.: "GO"). Vazio: o agendamento semanal não roda.
+    cgu_download_ufs: str = ""
 
     @model_validator(mode="after")
     def _exigir_segredos_fora_de_dev(self) -> Self:
@@ -97,6 +100,9 @@ class Settings(AppSettings):
 
     # Limite de upload (a raiz dos arquivos privados está em AppSettings).
     upload_max_bytes: int = 20 * 1024 * 1024
+    # Antivírus (P17): com CLAMAV_HOST a varredura de uploads é obrigatória (falha fechada).
+    clamav_host: str | None = None
+    clamav_port: int = 3310
 
     # Assistente IA (etapa 12). Sem provedor: modo extrativo, sem envio a terceiros e sem custo.
     ia_provedor: Literal["nenhum", "anthropic"] = "nenhum"

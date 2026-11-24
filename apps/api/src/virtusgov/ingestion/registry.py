@@ -3,13 +3,23 @@
 import os
 import uuid
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 from sqlalchemy import Connection
 
 from virtusgov import email_fila, manutencao
 from virtusgov.alertas import processamento
 from virtusgov.config import AppSettings
-from virtusgov.ingestion import cgu, cgu_convenios, cgu_sancoes, core, ibge, pncp, siconfi
+from virtusgov.ingestion import (
+    cgu,
+    cgu_convenios,
+    cgu_download,
+    cgu_sancoes,
+    core,
+    ibge,
+    pncp,
+    siconfi,
+)
 from virtusgov.logging import get_logger
 from virtusgov.mail import build_mailer
 from virtusgov.queue import jobs
@@ -215,4 +225,43 @@ def _enfileirar_email(conn: Connection) -> None:
 
 SCHEDULES.append(
     Schedule(name="email.enviar", every=timedelta(minutes=1), enqueue=_enfileirar_email)
+)
+
+
+@register(cgu_download.JOB_TYPE)
+def _cgu_download(ctx: JobContext) -> None:
+    """Download oficial de emendas (dados abertos, sem chave), recortado por UF."""
+    settings = AppSettings()
+    ufs = ctx.job.payload.get("ufs") or [
+        u.strip() for u in settings.cgu_download_ufs.split(",") if u.strip()
+    ]
+    with ctx.engine.connect() as conn:
+        fonte = core.get_fonte(conn, cgu_download.SOURCE_CODE)
+    client = cgu_download.build_client(fonte)
+    try:
+        solicitante = ctx.job.payload.get("solicitado_por")
+        cgu_download.sincronizar(
+            ctx.engine,
+            client,
+            ufs=[str(u) for u in ufs],
+            job_id=ctx.job.id,
+            triggered_by=uuid.UUID(solicitante) if solicitante else None,
+            heartbeat=ctx.heartbeat,
+            diretorio_temporario=Path(settings.storage_root) / ".downloads",
+        )
+    finally:
+        client.close()
+
+
+def _enfileirar_cgu_download(conn: Connection) -> None:
+    if AppSettings().cgu_download_ufs.strip():
+        jobs.enqueue(conn, cgu_download.JOB_TYPE, {}, dedupe_key=cgu_download.JOB_TYPE)
+
+
+SCHEDULES.append(
+    Schedule(
+        name="cgu.download.emendas.semanal",
+        every=timedelta(days=7),
+        enqueue=_enfileirar_cgu_download,
+    )
 )

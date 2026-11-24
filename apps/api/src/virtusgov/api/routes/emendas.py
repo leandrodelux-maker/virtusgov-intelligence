@@ -100,9 +100,25 @@ class Saldo(BaseModel):
     observacao: str = NOTA_SALDO
 
 
+class RepasseFavorecido(BaseModel):
+    """Valor recebido por favorecido e mês (download oficial da CGU; só pessoa jurídica)."""
+
+    ano_mes: int = Field(description="AAAAMM")
+    favorecido_cnpj: str
+    favorecido: str | None
+    natureza_juridica: str | None
+    uf: str | None
+    municipio: str | None
+    valor: Decimal | None
+    proveniencia: ProvenienciaFinanceira
+
+
 class EmendaDetalhe(EmendaResumo):
     documentos: list[DocumentoFinanceiroOut]
     valores_por_fase: ValoresPorFase
+    repasses_por_favorecido: list[RepasseFavorecido] = Field(
+        description="Até 500, mais recentes primeiro; valor recebido NÃO é saldo"
+    )
     saldo: Saldo
 
 
@@ -167,8 +183,15 @@ _FILTRO_SQL = """
      WHERE (CAST(:ano AS int) IS NULL OR a.year = :ano)
        AND (CAST(:autor AS text) IS NULL
             OR lower(coalesce(a.author_name, a.author)) LIKE '%' || lower(:autor) || '%')
+       AND (CAST(:codigo AS text) IS NULL OR a.code = :codigo
+            OR (length(:codigo) = 8 AND right(a.code, 8) = :codigo))
        AND (CAST(:cnpj AS text) IS NULL AND CAST(:uf AS text) IS NULL
             AND CAST(:mun AS text) IS NULL AND CAST(:acao AS text) IS NULL
+            OR (CAST(:cnpj AS text) IS NOT NULL AND CAST(:mun AS text) IS NULL
+                AND CAST(:acao AS text) IS NULL
+                AND EXISTS (SELECT 1 FROM public_data.amendment_recipients ar
+                             WHERE ar.amendment_id = a.id AND ar.favored_cnpj = :cnpj
+                               AND (CAST(:uf AS text) IS NULL OR ar.uf = upper(:uf))))
             OR EXISTS (
                SELECT 1 FROM public_data.amendment_documents ad
                  JOIN public_data.financial_documents d ON d.document_code = ad.document_code
@@ -187,6 +210,13 @@ EXPORT_MAX = 10_000
 
 class FiltrosEmendas(BaseModel):
     ano: Annotated[int | None, Field(ge=1990, le=2100)] = None
+    codigo: Annotated[
+        str | None,
+        Field(
+            pattern=r"^[0-9]{8,20}$",
+            description="Código completo (ex.: 202571100002) ou autor+número (71100002)",
+        ),
+    ] = None
     autor: Annotated[str | None, Field(min_length=2, max_length=120)] = None
     cnpj: Annotated[str | None, Field(pattern=PADRAO_CNPJ)] = None
     uf: Annotated[str | None, Field(pattern=r"^[A-Za-z]{2}$")] = None
@@ -202,6 +232,7 @@ def _buscar(
             text(_EMENDA_SQL + _FILTRO_SQL),
             {
                 "ano": f.ano,
+                "codigo": f.codigo,
                 "autor": f.autor,
                 "cnpj": f.cnpj,
                 "uf": f.uf,
@@ -346,11 +377,38 @@ def detalhar_emenda(emenda_id: uuid.UUID, request: Request, info: Sessao) -> Eme
             {"a": emenda_id},
         ).all()
         fases = _fases(conn, emenda_id, None)
+        repasses = conn.execute(
+            text(
+                """
+                SELECT ar.*, src.name AS fonte, sr.fetched_at, sr.version
+                  FROM public_data.amendment_recipients ar
+                  LEFT JOIN public_data.source_records sr ON sr.id = ar.source_record_id
+                  LEFT JOIN public_data.sources src ON src.id = sr.source_id
+                 WHERE ar.amendment_id = :a
+                 ORDER BY ar.year_month DESC, ar.amount DESC NULLS LAST, ar.favored_cnpj
+                 LIMIT 500
+                """
+            ),
+            {"a": emenda_id},
+        ).all()
     resumo = _resumo(r, None)
     return EmendaDetalhe(
         **resumo.model_dump(),
         documentos=[_documento(d) for d in docs if (d.phase or d.link_phase)],
         valores_por_fase=fases,
+        repasses_por_favorecido=[
+            RepasseFavorecido(
+                ano_mes=x.year_month,
+                favorecido_cnpj=x.favored_cnpj,
+                favorecido=x.favored_name,
+                natureza_juridica=x.legal_nature,
+                uf=x.uf,
+                municipio=x.municipality_name,
+                valor=x.amount,
+                proveniencia=_prov(x),
+            )
+            for x in repasses
+        ],
         saldo=Saldo(),
     )
 

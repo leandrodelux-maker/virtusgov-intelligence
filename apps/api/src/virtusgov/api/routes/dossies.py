@@ -26,9 +26,11 @@ from virtusgov.documentos import PADRAO_CNPJ
 from virtusgov.exports import csv_bytes
 from virtusgov.ia import indexacao
 from virtusgov.ids import new_id
-from virtusgov.security import uploads
+from virtusgov.logging import get_logger
+from virtusgov.security import antivirus, uploads
 from virtusgov.storage import LocalStorage, StorageProvider
 
+log = get_logger(__name__)
 router = APIRouter(prefix="/dossies", tags=["dossiês"])
 OrgSessao = Annotated[SessionInfo, Depends(auth(require_org=True))]
 
@@ -407,6 +409,27 @@ def excluir_documento(
     return ExclusaoDocumentoOut(excluido_em=excluido_em, expurgo_a_partir_de=expurgo)
 
 
+def verificar_antivirus(request: Request, data: bytes, contexto: str) -> None:
+    """P17: sem CLAMAV_HOST não há varredura; com ele, arquivo só entra se o clamd aprovar."""
+    settings = settings_of(request)
+    if not settings.clamav_host:
+        return
+    try:
+        antivirus.Clamd(settings.clamav_host, settings.clamav_port).verificar(data)
+    except antivirus.Infectado as exc:
+        log.warning("upload_bloqueado_antivirus", contexto=contexto, assinatura=exc.assinatura)
+        raise ApiError(
+            422, "O arquivo foi bloqueado pelo antivírus.", code="arquivo_infectado"
+        ) from exc
+    except antivirus.AntivirusIndisponivel as exc:
+        log.error("antivirus_indisponivel", contexto=contexto, erro=str(exc))
+        raise ApiError(
+            503,
+            "A verificação antivírus está indisponível; tente novamente em instantes.",
+            code="antivirus_indisponivel",
+        ) from exc
+
+
 async def _ler_corpo(request: Request, limite: int) -> bytes:
     declarado = request.headers.get("content-length")
     if declarado and declarado.isdigit() and int(declarado) > limite:
@@ -450,6 +473,7 @@ async def enviar_versao(
         raise ApiError(415, str(exc), code="arquivo_recusado") from exc
     if info.organization_id is None:
         raise ApiError(403, "Selecione uma organização.")
+    verificar_antivirus(request, data, "documento")
     with session_tx(request, info) as conn:
         _escrever(conn)
         doc = conn.execute(

@@ -86,6 +86,7 @@ def test_request_id_valido_e_ecoado(settings: Settings) -> None:
     rid = "0b1e2c3d-4f50-4a61-8b72-9c83d94ea5f6"
     resp = client.get("/api/v1/saude/vivo", headers={"X-Request-Id": rid})
     assert resp.headers["x-request-id"] == rid
+    assert resp.headers["x-robots-tag"] == "noindex, nofollow", "API nunca indexada (P36)"
 
 
 def test_request_id_invalido_e_substituido(settings: Settings) -> None:
