@@ -68,8 +68,15 @@ export function TabelaDados<TDado extends RowData>({
 
   return (
     <div className={cn("overflow-hidden rounded-md border bg-surface", className)}>
-      {/* região rolável focável: permite rolar a tabela pelo teclado em telas estreitas */}
-      <div role="region" aria-label={rotuloRegiao} tabIndex={0} className="overflow-x-auto">
+      {/* região rolável focável: permite rolar a tabela pelo teclado em telas estreitas.
+          `relative` a torna o bloco de contenção de textos .sr-only (posição absoluta) das
+          células, que de outro modo escapariam do recorte e criariam rolagem na página. */}
+      <div
+        role="region"
+        aria-label={rotuloRegiao}
+        tabIndex={0}
+        className="relative overflow-x-auto"
+      >
         <table className="w-full border-collapse text-sm">
           <caption
             className={cn(

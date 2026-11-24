@@ -17,6 +17,8 @@ Estado: autenticação (etapa 02) e shell + dashboards (etapa 05) implementados;
 | `/emendas/[id]` | Detalhe: valores CGU, tabela + gráfico ECharts por fase (alternativa tabular), linha do tempo, saldo com observação, proveniência |
 | `/municipios`, `/municipios/[codigo]` | Busca (debounce 300 ms, UF), proveniência IBGE |
 | `/integracoes` | Central: 12 fontes, badges com texto, histórico em gaveta, sincronizar (admin, com confirmação) |
+| `/dossies`, `/dossies/[id]` | Lista + diálogo; detalhe com abas acessíveis (documentos com upload e progresso, plano, elegibilidade com evidência, execução, relatório com ressalvas e valores separados — sem saldo) |
+| `/convenios`, `/convenios/[id]` | Filtros na URL, selo de dias até o fim da vigência, alerta de datas incoerentes, valores separados, linha do tempo |
 
 **Shell** (`apps/web/src/components/shell/`): sidebar recolhível (gaveta < 1024 px), módulos futuros desabilitados "Em breve", breadcrumb, busca global + command palette (Ctrl/Cmd+K, cmdk), seletor de exercício (`?ano=`), seletor de organização, tema claro/escuro/sistema sem flash, menu do usuário, "Pular para o conteúdo". Diálogos com `<dialog>` nativo.
 
@@ -25,12 +27,15 @@ Componentes base em `apps/web/src/components/ui/` (button, input, label, field-e
 ## Capturas
 - Etapa 02 (fluxo real): `docs/capturas/etapa-02/`.
 - Etapa 05 (API simulada; telas com fixture marcadas "FIXTURE"): `docs/capturas/etapa-05/` — visão geral (claro/escuro), radar vazio, detalhe de emenda 360 px, central de integrações, gaveta mobile, municípios.
+- Etapas 06/07 (API simulada, "FIXTURE"): `docs/capturas/etapa-06/` — dossiês (lista, diálogo, documentos, elegibilidade, relatório claro/escuro, leitor) e convênios (lista, vazio, datas incoerentes).
 
 ## Pontos de melhoria visual sugeridos
 - Tipografia final (P7) — hoje fonte do sistema.
 - Tabela do radar em telas estreitas rola dentro de região focável (a página não rola horizontalmente); avaliar visão em cartões no mobile.
 - Token `--primary` claro ajustado para `#077A87` (contraste AA sobre o fundo); `#087E8B` mantido na marca e no foco.
 - Falta `favicon.ico`.
+- Capturas de página inteira mostram faixa vazia acima do cabeçalho fixo (artefato da captura; conferir no navegador).
+- Dossiê: a API não devolve o conteúdo do plano/metas/lançamentos; as abas mostram só o registrado na sessão e avisam isso (limitação de contrato, não visual).
 - `/seguranca/mfa` usa o layout de autenticação mesmo quando aberta do painel (até existir o shell da etapa 05).
 - QR code do MFA não implementado (sem dependência nova); hoje mostra a chave em blocos e o link `otpauth:`.
 

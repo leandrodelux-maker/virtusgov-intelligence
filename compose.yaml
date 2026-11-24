@@ -45,6 +45,9 @@ services:
     environment:
       APP_ENV: development
       DATABASE_URL: postgresql+psycopg://virtus_runtime:${VIRTUS_RUNTIME_PASSWORD}@postgres:5432/${POSTGRES_DB:-virtus_intelligence}
+      STORAGE_ROOT: /data/documents
+    volumes:
+      - documents:/data/documents
     depends_on:
       migrate: { condition: service_completed_successfully }
     ports:
@@ -76,6 +79,7 @@ services:
 
 volumes:
   pgdata:
+  documents:
 
 networks:
   backend:

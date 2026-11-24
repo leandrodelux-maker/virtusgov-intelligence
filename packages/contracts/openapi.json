@@ -8012,7 +8012,7 @@
             "description": "Dependência indisponível"
           }
         },
-        "summary": "Readiness (verifica o banco)",
+        "summary": "Readiness (verifica o banco e o armazenamento de documentos)",
         "tags": [
           "saúde"
         ]

@@ -952,7 +952,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Readiness (verifica o banco) */
+        /** Readiness (verifica o banco e o armazenamento de documentos) */
         get: operations["pronto_api_v1_saude_pronto_get"];
         put?: never;
         post?: never;

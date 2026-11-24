@@ -58,6 +58,21 @@ export function formatarCnpj(valor: string | null | undefined): string {
   return m ? `${m[1]}.${m[2]}.${m[3]}/${m[4]}-${m[5]}` : valor;
 }
 
+const tamanho = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+
+/** Tamanho de arquivo legível: "512 bytes", "12,4 KB", "3,1 MB" (base 1024). */
+export function formatarBytes(bytes: number | null | undefined): string {
+  if (bytes == null || !Number.isFinite(bytes) || bytes < 0) return NAO_INFORMADO;
+  if (bytes < 1024) return `${inteiro.format(bytes)} ${bytes === 1 ? "byte" : "bytes"}`;
+  if (bytes < 1024 * 1024) return `${tamanho.format(bytes / 1024)} KB`;
+  return `${tamanho.format(bytes / (1024 * 1024))} MB`;
+}
+
+/** Hash hexadecimal abreviado para exibição ("3f9a1c0b2e7d…"); o valor completo fica à parte. */
+export function abreviarHash(hash: string, caracteres = 12): string {
+  return hash.length > caracteres ? `${hash.slice(0, caracteres)}…` : hash;
+}
+
 /** Remove acentos e caixa para comparações de texto no cliente. */
 export function normalizarTexto(valor: string): string {
   return valor

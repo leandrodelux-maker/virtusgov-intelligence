@@ -23,9 +23,12 @@ WORKDIR /app
 COPY --from=build --chown=virtus:virtus /app/.venv /app/.venv
 COPY --from=build --chown=virtus:virtus /app/migrations /app/migrations
 COPY --from=build --chown=virtus:virtus /app/alembic.ini /app/alembic.ini
+# Documentos privados dos dossiês: SEMPRE em volume (os compose montam /data/documents).
+RUN mkdir -p /data/documents && chown virtus:virtus /data/documents && chmod 0750 /data/documents
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    STORAGE_ROOT=/data/documents
 USER virtus
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

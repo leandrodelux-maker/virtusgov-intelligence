@@ -54,6 +54,10 @@ services:
       APP_ENV: ${APP_ENV:-production}
       APP_BASE_URL: ${APP_BASE_URL:?}
       DATABASE_URL: postgresql+psycopg://virtus_runtime:${VIRTUS_RUNTIME_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      STORAGE_ROOT: /data/documents
+    volumes:
+      # Documentos privados: volume próprio, incluído no backup (OPERACAO.md).
+      - documents:/data/documents
     depends_on:
       migrate: { condition: service_completed_successfully }
     deploy:
@@ -89,6 +93,7 @@ services:
 
 volumes:
   pgdata:
+  documents:
 
 networks:
   backend:

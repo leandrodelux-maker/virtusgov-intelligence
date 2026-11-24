@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 /** Credenciais de um usuário real do ambiente de desenvolvimento (nunca versionadas). */
@@ -25,7 +26,9 @@ export function ehMobile(testInfo: TestInfo): boolean {
 export const PAGINAS_PRINCIPAIS = [
   { rotulo: "Visão geral", caminho: "/painel" },
   { rotulo: "Radar de emendas", caminho: "/emendas", titulo: "Emendas parlamentares federais" },
+  { rotulo: "Convênios", caminho: "/convenios", titulo: "Convênios e instrumentos" },
   { rotulo: "Municípios", caminho: "/municipios", titulo: "Municípios brasileiros" },
+  { rotulo: "Dossiês", caminho: "/dossies", titulo: "Dossiês de recursos" },
   {
     rotulo: "Central de integrações",
     caminho: "/integracoes",
@@ -36,11 +39,9 @@ export const PAGINAS_PRINCIPAIS = [
 /** Módulos futuros: aparecem desabilitados, com "Em breve". */
 export const MODULOS_FUTUROS = [
   "Transferências",
-  "Convênios",
   "Compras e preços",
   "Fornecedores",
   "Inteligência fiscal",
-  "Dossiês",
   "Planos de trabalho",
   "Alertas",
   "Assistente IA",
@@ -74,4 +75,27 @@ export async function excessoHorizontal(page: Page): Promise<number> {
   return page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
+}
+
+const TAGS_WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** Violações axe de impacto "serious" ou "critical" na página atual (WCAG 2.2 AA). */
+export async function violacoesGraves(page: Page) {
+  const resultado = await new AxeBuilder({ page }).withTags(TAGS_WCAG).analyze();
+  return resultado.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => ({
+      regra: v.id,
+      impacto: v.impact,
+      descricao: v.help,
+      alvos: v.nodes.slice(0, 5).map((n) => n.target.join(" ")),
+    }));
+}
+
+/** Espera o conteúdo assíncrono assentar (sem esqueletos de carregamento visíveis). */
+export async function esperarConteudo(page: Page) {
+  await esperarPagina(page);
+  await expect(
+    page.locator('main [role="status"] .sr-only', { hasText: /^Carregando/ }),
+  ).toHaveCount(0);
 }

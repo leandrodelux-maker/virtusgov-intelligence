@@ -17,3 +17,12 @@ export function useSessaoAtiva(): SessaoOut {
 export function podeGerenciarBuscas(sessao: SessaoOut): boolean {
   return Boolean(sessao.organizacao_ativa) && sessao.permissoes.includes("buscas.gerenciar");
 }
+
+/**
+ * O usuário pode registrar dados nos dossiês (documentos, versões, plano, revisões, lançamentos
+ * e conciliações)? A API exige a mesma permissão de escrita de dados (`buscas.gerenciar`);
+ * o papel `leitor` só consulta. A regra final é do servidor (403).
+ */
+export function podeEditarDossies(sessao: SessaoOut): boolean {
+  return podeGerenciarBuscas(sessao);
+}

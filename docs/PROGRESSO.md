@@ -1,6 +1,12 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapas 06 e 07 concluídas (telas)
+- Subagente implementou `/dossies`, `/dossies/[id]` (abas documentos, plano, elegibilidade, execução, relatório), `/convenios`, `/convenios/[id]` e testes E2E; revisado.
+- E2E real encontrou defeito de armazenamento (E06-3): corrigido, com volume de documentos nos compose e verificação na prontidão. Resultado final: 82 aprovados, 0 falhas.
+- Banco dev atualizado até a migração 0011.
+- Ordem: a etapa 13 (pré-requisitos 02 e 03) foi iniciada antes da 12, enquanto as telas da 06 estavam em andamento; a 12 vem a seguir.
+
 ## 24/11/2026 — Etapa 05 concluída
 - Subagente implementou shell, visão geral, radar, detalhe, municípios e central de integrações + Playwright/axe; revisado.
 - E2E real (Next + API + PostgreSQL): 42/42 (+1 pulado por desenho). Defeito real corrigido: variável vazia no `.env` derrubava a API.

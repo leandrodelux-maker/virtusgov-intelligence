@@ -1,27 +1,12 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { esperarPagina, excessoHorizontal, exigirCredenciais, PAGINAS_PRINCIPAIS } from "./apoio";
-
-const TAGS_WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-/** Espera o conteúdo assíncrono assentar (sem esqueletos de carregamento visíveis). */
-async function esperarConteudo(page: Page) {
-  await esperarPagina(page);
-  await expect(page.locator('main [role="status"][aria-live="polite"] .sr-only', { hasText: /Carregando/ })).toHaveCount(0);
-}
-
-async function violacoesGraves(page: Page) {
-  const resultado = await new AxeBuilder({ page }).withTags(TAGS_WCAG).analyze();
-  return resultado.violations
-    .filter((v) => v.impact === "serious" || v.impact === "critical")
-    .map((v) => ({
-      regra: v.id,
-      impacto: v.impact,
-      descricao: v.help,
-      alvos: v.nodes.slice(0, 5).map((n) => n.target.join(" ")),
-    }));
-}
+import {
+  esperarConteudo,
+  excessoHorizontal,
+  exigirCredenciais,
+  PAGINAS_PRINCIPAIS,
+  violacoesGraves,
+} from "./apoio";
 
 test.describe("Acessibilidade e responsividade (API real)", () => {
   exigirCredenciais();

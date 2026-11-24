@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -38,8 +39,12 @@ class _OkEngine:
 
 
 @pytest.fixture
-def settings() -> Settings:
-    return Settings(database_url="postgresql+psycopg://u:p@localhost:1/x", app_env="test")
+def settings(tmp_path: Path) -> Settings:
+    return Settings(
+        database_url="postgresql+psycopg://u:p@localhost:1/x",
+        app_env="test",
+        storage_root=str(tmp_path / "documentos"),
+    )
 
 
 def test_vivo_retorna_ok(settings: Settings) -> None:
@@ -127,3 +132,19 @@ def test_mensagens_de_validacao_em_portugues(settings: Settings) -> None:
     assert msgs["nome"] == "Deve ter ao menos 3 caracteres."
     assert msgs["codigo"] == "Formato inválido."
     assert msgs["quantidade"] == "Campo obrigatório."
+
+
+def test_pronto_503_quando_armazenamento_nao_gravavel(tmp_path: Path) -> None:
+    """Volume de documentos ausente/sem permissão aparece no healthcheck, não no 1º upload."""
+    arquivo = tmp_path / "nao-e-diretorio"
+    arquivo.write_text("x")
+    settings = Settings(
+        database_url="postgresql+psycopg://u:p@localhost:1/x",
+        app_env="test",
+        storage_root=str(arquivo / "documentos"),
+    )
+    client = TestClient(create_app(settings, engine=_OkEngine()))  # type: ignore[arg-type]
+    resp = client.get("/api/v1/saude/pronto")
+    assert resp.status_code == 503
+    assert "Armazenamento" in resp.json()["detail"]
+    assert str(tmp_path) not in resp.text, "caminho interno não pode vazar"

@@ -59,7 +59,13 @@ export const NAVEGACAO: GrupoNavegacao[] = [
         termos: ["emendas", "cgu", "buscas salvas", "exportar"],
       },
       { rotulo: "Transferências", icone: ArrowLeftRight },
-      { rotulo: "Convênios", icone: Handshake },
+      {
+        rotulo: "Convênios",
+        href: "/convenios",
+        icone: Handshake,
+        descricao: "Convênios e instrumentos: vigência, valores e marcos",
+        termos: ["instrumentos", "transferências voluntárias", "vigência", "contrapartida", "repasses"],
+      },
       { rotulo: "Compras e preços", icone: ShoppingCart },
       { rotulo: "Fornecedores", icone: Store },
       { rotulo: "Inteligência fiscal", icone: Landmark },
@@ -75,7 +81,24 @@ export const NAVEGACAO: GrupoNavegacao[] = [
   {
     titulo: "Gestão",
     itens: [
-      { rotulo: "Dossiês", icone: FolderOpen },
+      {
+        rotulo: "Dossiês",
+        href: "/dossies",
+        icone: FolderOpen,
+        descricao: "Documentos, plano de trabalho, elegibilidade, execução e relatório",
+        termos: [
+          "dossiê",
+          "documentos",
+          "plano de trabalho",
+          "metas",
+          "elegibilidade",
+          "lançamentos",
+          "conciliação",
+          "ressalvas",
+        ],
+      },
+      // Sem página própria: o plano é registrado dentro de cada dossiê e a API não lista planos
+      // entre dossiês. Uma página aqui seria só um atalho duplicado para /dossies.
       { rotulo: "Planos de trabalho", icone: ClipboardList },
       { rotulo: "Alertas", icone: Bell },
       { rotulo: "Assistente IA", icone: Sparkles },
@@ -131,6 +154,8 @@ export function trilhaPara(caminho: string): PassoTrilha[] {
   const detalhe: Record<string, string> = {
     "/emendas": "Detalhe da emenda",
     "/municipios": "Município",
+    "/convenios": "Detalhe do convênio",
+    "/dossies": "Dossiê",
   };
   return [
     { rotulo: pagina.rotulo, href: pagina.href },

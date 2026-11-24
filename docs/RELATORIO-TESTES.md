@@ -1,6 +1,15 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapas 06 e 07 (telas) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| `pnpm lint` / `pnpm typecheck` / `pnpm build` | aprovados (0 avisos); rotas `/dossies`, `/dossies/[id]`, `/convenios`, `/convenios/[id]` |
+| Playwright com API simulada (subagente) | 82 aprovados, 23 pulados por desenho, 0 falhas |
+| **Playwright E2E real** (Next produção + API FastAPI + PostgreSQL 17.12 dev) | 1ª execução: **2 falhas reais** (envio de versão → 500); após correção: **82 aprovados, 23 pulados por desenho, 0 falhas** |
+| Defeito real (E06-3) | `STORAGE_ROOT=/data/documents` do `.env` (caminho de contêiner) virava `C:/Program Files/Git/...` no Git Bash → `PermissionError`; e os compose **não montavam volume de documentos**. Corrigido: volume `documents` + `STORAGE_ROOT` nos dois compose e no Dockerfile; `/saude/pronto` agora verifica o armazenamento (teste novo) |
+| Suíte Python | **236 aprovados**, 3 pulados por desenho (`externo`) |
+
 ## Etapa 11 (backend) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

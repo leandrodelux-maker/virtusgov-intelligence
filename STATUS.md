@@ -1,12 +1,13 @@
 # Estado do projeto
-**Atualizado:** 24/11/2026 · **Etapa atual:** 06 · **Branch:** `etapa-05` (concluída) → `etapa-06`
+**Atualizado:** 24/11/2026 · **Etapa atual:** 13 (em andamento; 12 aguarda esta ordem por dependência) · **Branch:** `etapa-06` (06–11) → `etapa-13`
 
 ## Resumo
-- **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03, 04 (integração CGU real pendente de chave — P2; revisão Codex pendente), 05 (revisão Gemini pendente).
+- **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03, 04 (integração CGU real pendente de chave — P2; revisão Codex pendente), 05 (revisão Gemini pendente), 06 (revisões Codex/Gemini pendentes), 07 (CGU real pendente — P2; Transferegov não verificado).
+- **Backend concluído, telas pendentes:** 08, 09, 10, 11.
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens), SICONFI (RREO). CGU: contrato documental validado, integração real pendente de chave (P2).
-- **Próxima ação exata:** concluir telas de dossiês e convênios (subagente) e validar com E2E real; em paralelo, etapa 08 (PNCP — API pública, validação real possível).
+- **Próxima ação exata:** concluir e testar o backend da etapa 13 (alertas: migração 0012, detecção, outbox, envio, opt-out); depois etapa 12 (IA, pré-requisito 06 agora concluído) e telas de 08–11.
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -20,8 +21,8 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 03 | prompts/03-dados.md | 02 | Concluída | branch `etapa-03` | — | docs/RELATORIO-TESTES.md: 121 testes + externo IBGE real + sincronização nacional real |
 | 04 | prompts/04-emendas.md | 03 | Concluída (CGU real pendente — P2; revisão Codex pendente) | branch `etapa-04` | Codex — pendente | 165 testes; critério do piloto (pagamento ≠ saldo) aprovado com fixture rotulada |
 | 05 | prompts/05-interface.md | 04 | Concluída (revisão Gemini pendente) | branch `etapa-05` | Gemini — pendente | Playwright E2E real 42/42 (+1 pulado por desenho); axe sem violações graves |
-| 06 | prompts/06-dossie.md | 05 | Em andamento — backend concluído e testado; telas em implementação | branch `etapa-06` | Codex, Gemini — pendentes | testes de API do dossiê (piloto, versionamento, acesso cruzado, upload inválido, Decimal) |
-| 07 | prompts/07-transferencias.md | 04, 06 | Em andamento — backend de convênios concluído; telas pendentes; Transferegov não verificado | branch `etapa-06` | — | `test_convenios.py`; CGU real pendente (P2) |
+| 06 | prompts/06-dossie.md | 05 | Concluída (revisões Codex/Gemini pendentes; conteúdo real do plano 71100002 pendente — P4) | branch `etapa-06` | Codex, Gemini — pendentes | testes de API do dossiê + **Playwright E2E real 82 aprovados/0 falhas** (upload real de PDF, elegibilidade com evidência, ressalvas); defeito real de armazenamento corrigido (E06-3) |
+| 07 | prompts/07-transferencias.md | 04, 06 | Concluída (CGU real pendente — P2; Transferegov não verificado) | branch `etapa-06` | — | `test_convenios.py`; telas `/convenios` validadas no E2E real (lista vazia explicada pelo status real da CGU) |
 | 08 | prompts/08-compras.md | 03, 05 | Em andamento — backend concluído; **PNCP validado com fonte real**; telas pendentes | branch `etapa-06` | Gemini — pendente | `test_pncp_precos.py`, externo PNCP, sincronização real |
 | 09 | prompts/09-compliance.md | 04 | Em andamento — backend concluído (CGU real pendente — P2); telas pendentes | branch `etapa-06` | Codex — pendente | `test_sancoes.py`, `test_cnpj.py` |
 | 10 | prompts/10-fiscal.md | 03 | Em andamento — backend concluído; **SICONFI validado com fonte real**; telas pendentes | branch `etapa-06` | — | `test_siconfi.py`, externo, sincronização real |

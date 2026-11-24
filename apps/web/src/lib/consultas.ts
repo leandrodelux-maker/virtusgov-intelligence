@@ -40,7 +40,7 @@ export const TAMANHO_PAGINA_EMENDAS = 50;
 export const LIMITE_MUNICIPIOS = 100;
 
 /** Não insiste em erros 4xx (inclusive 404/422); tenta de novo uma vez em rede/5xx. */
-function repetir(falhas: number, erro: unknown): boolean {
+export function repetir(falhas: number, erro: unknown): boolean {
   if (erro instanceof ErroApi && erro.status >= 400 && erro.status < 500) return false;
   return falhas < 1;
 }

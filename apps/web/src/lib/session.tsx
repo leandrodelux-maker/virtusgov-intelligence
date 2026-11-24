@@ -2,7 +2,14 @@
 
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 import {
   api,
@@ -41,28 +48,36 @@ type ExecutarAutenticado = <T>(
   chamada: (cliente: ClienteApi) => Promise<RespostaOpenApi<T>>,
 ) => Promise<T>;
 
+/** Tratamento comum de sessão: 401 encerra a sessão no cache; CSRF desatualizado tenta uma vez. */
+async function comTratamentoDeSessao<T>(
+  queryClient: QueryClient,
+  tentar: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await tentar();
+  } catch (erro) {
+    if (!(erro instanceof ErroApi)) throw erro;
+    if (erro.status === 401) {
+      // sessão expirada/revogada: os guardas de rota levam para /entrar
+      queryClient.setQueryData(CHAVE_SESSAO, null);
+    } else if (erro.codigo === "csrf_invalido") {
+      // token desatualizado (ex.: sessão trocada em outra aba): relê a sessão e tenta uma vez
+      const sessao = await queryClient.fetchQuery({
+        queryKey: CHAVE_SESSAO,
+        queryFn: buscarSessao,
+        staleTime: 0,
+      });
+      if (sessao) return tentar();
+    }
+    throw erro;
+  }
+}
+
 function criarExecutor(queryClient: QueryClient, cliente: ClienteApi): ExecutarAutenticado {
-  return async function executarAutenticado<T>(
+  return function executarAutenticado<T>(
     chamada: (c: ClienteApi) => Promise<RespostaOpenApi<T>>,
   ): Promise<T> {
-    try {
-      return await executar(chamada(cliente));
-    } catch (erro) {
-      if (!(erro instanceof ErroApi)) throw erro;
-      if (erro.status === 401) {
-        // sessão expirada/revogada: os guardas de rota levam para /entrar
-        queryClient.setQueryData(CHAVE_SESSAO, null);
-      } else if (erro.codigo === "csrf_invalido") {
-        // token desatualizado (ex.: sessão trocada em outra aba): relê a sessão e tenta uma vez
-        const sessao = await queryClient.fetchQuery({
-          queryKey: CHAVE_SESSAO,
-          queryFn: buscarSessao,
-          staleTime: 0,
-        });
-        if (sessao) return executar(chamada(cliente));
-      }
-      throw erro;
-    }
+    return comTratamentoDeSessao(queryClient, () => executar(chamada(cliente)));
   };
 }
 
@@ -92,6 +107,22 @@ function useContextoSessao(): ContextoSessao {
 /** Requisições autenticadas (com X-CSRF-Token e tratamento de 401/CSRF). */
 export function useExecutarAutenticado(): ExecutarAutenticado {
   return useContextoSessao().executarAutenticado;
+}
+
+/**
+ * Requisições que não passam pelo openapi-fetch (ex.: envio de arquivo por XHR, para exibir o
+ * progresso), com o mesmo tratamento de 401 e de CSRF desatualizado. `tentar` recebe o token
+ * CSRF atual (lido do cache em memória a cada tentativa) e deve lançar ErroApi em falhas.
+ */
+export function useRequisicaoAutenticada() {
+  const queryClient = useQueryClient();
+  return useCallback(
+    <T,>(tentar: (csrf: string | undefined) => Promise<T>): Promise<T> =>
+      comTratamentoDeSessao(queryClient, () =>
+        tentar(queryClient.getQueryData<SessaoOut | null>(CHAVE_SESSAO)?.csrf_token ?? undefined),
+      ),
+    [queryClient],
+  );
 }
 
 export function useSessao() {
