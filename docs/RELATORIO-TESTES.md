@@ -1,6 +1,22 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 05 (interface) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| `pnpm lint` / `pnpm typecheck` / `pnpm build` | aprovados (0 avisos; 15 rotas) |
+| Playwright com API **simulada** (subagente) | 42 aprovados, 1 pulado por desenho (não valida integração) |
+| **Playwright E2E real** (`apps/web/e2e`, Chrome; Next build de produção + API FastAPI + PostgreSQL 17.12 dev; usuário admin dev da organização piloto) | **42 aprovados, 1 pulado por desenho** (recolher sidebar não existe no mobile) — login real, shell, command palette por teclado, visão geral com dados reais, municípios (Moiporá = 5213400, IBGE real), central de integrações (IBGE ativo, CGU não verificada), radar com estado vazio honesto, tema, 360 px sem rolagem horizontal, **axe sem violações serious/critical**; senha ausente dos logs |
+| Defeito encontrado no E2E real e corrigido | API não iniciava com `UPLOAD_MAX_BYTES=` vazio no `.env` → `env_ignore_empty` + teste de regressão |
+
+## Etapa 06 — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | **190 aprovados**, 1 pulado por desenho (`externo`) + teste de contrato aguardando regeneração do OpenAPI |
+| Uploads/armazenamento (`test_uploads_storage.py`, 14) | PDF/PNG/JPEG/DOCX/XLSX/CSV detectados pelo conteúdo; executável disfarçado, extensão proibida/incoerente, HTML, CSV binário, zip comum como xlsx e **zip bomb** recusados; nomes `../` e `\` sanitizados; chave aleatória presa à raiz e à organização |
+| API de dossiês (`test_api_dossies.py`, 6) | **piloto**: plano ausente nas ressalvas, pagamento federal `227282.00`, "confirmado" sem evidência → 422, combustível **condicionado** sem autorização; versionamento v1/v2 com SHA-256 e download íntegro (`nosniff`, `attachment`); arquivo inválido → 415 e grande → 413 sem gravar; **acesso cruzado** (B não lê/baixa/escreve no dossiê de A → 404); Decimal 0,10 + 0,20 = 0,30; conciliação explícita; evidência sem arquivo não confirma; plano "aprovado" sem documento → 422; leitor não cria dossiê |
+| Visão geral e CSV (`test_api_visao_exportacao.py`, 3) | documento em 2 emendas não duplica valor; organização sem CNPJ com motivo explícito; CSV com fórmula neutralizada e vírgula decimal |
+
 ## Etapa 04 — 24/11/2026
 | Verificação | Resultado |
 |---|---|

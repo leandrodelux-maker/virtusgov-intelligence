@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Barra lateral recolhida: atributo aplicado em <html> antes da primeira pintura (sem salto visual). */
+@custom-variant recolhida (&:is([data-barra-lateral="recolhida"] *));
 
 /*
  * Tokens do design system VirtusGov (ADR 0001, D12). Paleta institucional:
@@ -22,7 +24,9 @@
   /* Borda de controles de formulário: contraste >= 3:1 sobre surface e background (WCAG 1.4.11). */
   --input: #7b8ca2;
   --muted-foreground: #4a5b70;
-  --primary: var(--brand-teal-700);
+  /* Teal da marca escurecido levemente: texto primário >= 4,5:1 também sobre o fundo #F1F5F9
+     (o #087E8B puro dá 4,39:1). A marca #087E8B segue no anel de foco e no símbolo. */
+  --primary: #077a87;
   --primary-hover: #066a75;
   --primary-foreground: #ffffff;
   --accent: var(--brand-teal-300);
@@ -33,6 +37,8 @@
   --warning: #9a5b00;
   --danger: #b42318;
   --focus-ring: #087e8b;
+  /* Véu atrás de diálogos modais. */
+  --overlay: rgb(11 20 36 / 0.55);
   --radius: 0.375rem;
 }
 
@@ -55,6 +61,7 @@
   --warning: #f0b44c;
   --danger: #ff7a6e;
   --focus-ring: #36d4bd;
+  --overlay: rgb(0 0 0 / 0.65);
 }
 
 @theme inline {
@@ -75,6 +82,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-focus-ring: var(--focus-ring);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 2px);
@@ -98,5 +106,12 @@
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+  /* Diálogos modais nativos (paleta de comandos, gavetas): sem rolagem do fundo. */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
+  dialog::backdrop {
+    background: var(--overlay);
   }
 }

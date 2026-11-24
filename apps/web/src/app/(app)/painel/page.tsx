@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { PainelInicial } from "@/components/painel/painel-inicial";
+import { VisaoGeral } from "@/components/painel/visao-geral";
 
-export const metadata: Metadata = { title: "Painel" };
+export const metadata: Metadata = { title: "Visão geral" };
 
-export default function PaginaPainel() {
-  return <PainelInicial />;
+export default function PaginaVisaoGeral() {
+  return <VisaoGeral />;
 }

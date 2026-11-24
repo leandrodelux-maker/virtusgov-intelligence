@@ -1,6 +1,12 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 05 concluída
+- Subagente implementou shell, visão geral, radar, detalhe, municípios e central de integrações + Playwright/axe; revisado.
+- E2E real (Next + API + PostgreSQL): 42/42 (+1 pulado por desenho). Defeito real corrigido: variável vazia no `.env` derrubava a API.
+- Admin dev vinculado à organização piloto (FMS Moiporá, CNPJ 11804208000180, IBGE 5213400) no banco dev.
+- Já implementados (não commitados nesta etapa): backend das etapas 06 (dossiês) e 07 (convênios).
+
 ## 24/11/2026 — Etapa 04 concluída (integração real pendente de chave)
 - Migração 0004 (emendas, documentos financeiros, vínculos N:N, documentos relacionados).
 - Conector CGU com parsers estritos e DTOs do OpenAPI oficial; handler de job (chave via ambiente).

@@ -15,7 +15,10 @@ _DEV_SESSION_SECRET = "virtusgov-dev-somente-local-nunca-em-producao-0000"  # no
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=None, extra="ignore", frozen=True)
+    # env_ignore_empty: variável vazia (ex.: copiada do .env.example) vale como não definida.
+    model_config = SettingsConfigDict(
+        env_file=None, extra="ignore", frozen=True, env_ignore_empty=True
+    )
 
     app_env: AppEnv = "development"
     app_base_url: str = "http://localhost:3000"
@@ -34,6 +37,10 @@ class Settings(BaseSettings):
 
     # Chave AES-256-GCM (base64 URL-safe, 32 bytes) para o segredo TOTP em repouso.
     mfa_encryption_key: SecretStr | None = None
+
+    # Arquivos privados (volume montado só no backend) e limite de upload.
+    storage_root: str = "./.dados/documentos"
+    upload_max_bytes: int = 20 * 1024 * 1024
 
     # E-mail transacional (convites e recuperação de senha).
     mail_backend: MailBackend = "desativado"

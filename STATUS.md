@@ -1,12 +1,12 @@
 # Estado do projeto
-**Atualizado:** 24/11/2026 · **Etapa atual:** 05 · **Branch:** `etapa-04` (concluída) → `etapa-05`
+**Atualizado:** 24/11/2026 · **Etapa atual:** 06 · **Branch:** `etapa-05` (concluída) → `etapa-06`
 
 ## Resumo
-- **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03, 04 (integração CGU real pendente de chave — P2; revisão Codex pendente).
+- **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03, 04 (integração CGU real pendente de chave — P2; revisão Codex pendente), 05 (revisão Gemini pendente).
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios). CGU: contrato documental validado, integração real pendente de chave (P2).
-- **Próxima ação exata:** executar `prompts/05-interface.md` (shell, sidebar, busca, radar, central de integrações) na branch `etapa-05`.
+- **Próxima ação exata:** fechar a etapa 06 (backend já implementado e testado: regenerar contrato OpenAPI, telas de dossiê) na branch `etapa-06`.
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -19,7 +19,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 02 | prompts/02-seguranca.md | 01 | Concluída (aguardando revisão Codex) | branch `etapa-02` | Codex — pendente | docs/RELATORIO-TESTES.md: 97 testes Python em PG real (RLS A/B, pool, CSRF, MFA, convites) + E2E real 13/13 |
 | 03 | prompts/03-dados.md | 02 | Concluída | branch `etapa-03` | — | docs/RELATORIO-TESTES.md: 121 testes + externo IBGE real + sincronização nacional real |
 | 04 | prompts/04-emendas.md | 03 | Concluída (CGU real pendente — P2; revisão Codex pendente) | branch `etapa-04` | Codex — pendente | 165 testes; critério do piloto (pagamento ≠ saldo) aprovado com fixture rotulada |
-| 05 | prompts/05-interface.md | 04 | Pendente | | Gemini | |
+| 05 | prompts/05-interface.md | 04 | Concluída (revisão Gemini pendente) | branch `etapa-05` | Gemini — pendente | Playwright E2E real 42/42 (+1 pulado por desenho); axe sem violações graves |
 | 06 | prompts/06-dossie.md | 05 | Pendente | | Codex, Gemini | |
 | 07 | prompts/07-transferencias.md | 04, 06 | Pendente | | — | |
 | 08 | prompts/08-compras.md | 03, 05 | Pendente | | Gemini | |

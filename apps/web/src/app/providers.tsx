@@ -4,8 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
 import { SessaoProvider } from "@/lib/session";
+import { useAplicarPreferencias } from "@/lib/tema";
 
 export function Providers({ children }: { children: ReactNode }) {
+  useAplicarPreferencias();
   const [client] = useState(
     () =>
       new QueryClient({

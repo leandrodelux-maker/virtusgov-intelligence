@@ -39,3 +39,14 @@ def test_settings_rejeita_ambiente_desconhecido() -> None:
 def test_settings_repr_nao_expoe_senha_do_banco() -> None:
     s = Settings(database_url="postgresql+psycopg://u:minha-senha@h/d", app_env="test")
     assert "minha-senha" not in repr(s)
+
+
+def test_variavel_de_ambiente_vazia_vale_como_nao_definida(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@h/d")
+    monkeypatch.setenv("UPLOAD_MAX_BYTES", "")
+    monkeypatch.setenv("SMTP_HOST", "")
+    s = Settings()
+    assert s.upload_max_bytes == 20 * 1024 * 1024
+    assert s.smtp_host is None

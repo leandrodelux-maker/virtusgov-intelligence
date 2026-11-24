@@ -1,0 +1,5 @@
+# Playwright: sessão do E2E (cookie real), resultados e relatórios locais
+/e2e/.auth/
+/test-results/
+/playwright-report/
+/blob-report/
