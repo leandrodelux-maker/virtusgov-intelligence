@@ -8,6 +8,21 @@
 - **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens), SICONFI (RREO). CGU: contrato documental validado, integração real pendente de chave (P2).
 - **Próxima ação exata:** aguardar os relatórios das revisões encaminhadas (`docs/revisoes/PEDIDO-CODEX.md`, `PEDIDO-GEMINI.md`) e integrá-los; com o Docker disponível, validar build das imagens, `compose up`, smoke test e restauração em contêiner (P10/P32).
 
+## Retomada (salvo em 24/11/2026, antes de reiniciar o computador)
+- **Git:** branch `etapa-15`, HEAD `d756ac0`, árvore limpa, sem remote (B2). Nada a commitar.
+- **Bancos:** PostgreSQL 17.12 portátil desligado de forma limpa (dev 54317 e teste 54318). Para religar:
+  `powershell -File scripts/postgres-portatil.ps1 -Acao iniciar -Perfil dev` (e `-Perfil teste` para rodar os testes).
+- **Servidores:** nenhum em execução (portas 3000/8000/3100/8100 livres).
+- **Scripts auxiliares** (API simulada, capturas): preservados fora do repositório em `%LOCALAPPDATA%\virtusgov-tools\scratch-preservado`.
+- **Aguardando o usuário:**
+  1. Relatórios das revisões encaminhadas (`docs/revisoes/PEDIDO-CODEX.md` e `PEDIDO-GEMINI.md`); integrar quando chegarem.
+  2. Docker: cliente 29.9.2 instalado, mas o Docker Desktop não iniciava. Exige WSL 2 ou Plataforma de Máquina Virtual habilitados, `wsl --update` e reinício.
+  3. Decidir se cria uma organização sintética de revisão para o Gemini (etapas 05/06).
+- **Primeira ação ao voltar:**
+  1. `docker version`. Se o servidor responder, validar P10/P32: build das 3 imagens, `compose.prod.yaml` com `.env` de teste, smoke test nos contêineres, backup/restauração com a imagem de backup e Trivy local, se possível.
+  2. Religar os bancos portáteis.
+  3. Rodar `uv run pytest` para confirmar o estado (esperado: 297 aprovados, 3 pulados).
+
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
 Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluída | Bloqueada | Aguardando revisão. Uma etapa só é "Concluída" com evidência real (commit, comandos e resultados). Cada prompt verifica aqui seus pré-requisitos antes de implementar.
