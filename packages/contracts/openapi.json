@@ -2584,6 +2584,41 @@
         "title": "LancamentoIn",
         "type": "object"
       },
+      "LinhaOut": {
+        "properties": {
+          "dados": {
+            "additionalProperties": true,
+            "title": "Dados",
+            "type": "object"
+          },
+          "duplicada": {
+            "title": "Duplicada",
+            "type": "boolean"
+          },
+          "erros": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Erros",
+            "type": "array"
+          },
+          "linha": {
+            "title": "Linha",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "linha",
+          "dados",
+          "erros",
+          "duplicada"
+        ],
+        "title": "LinhaOut",
+        "type": "object"
+      },
       "LoginIn": {
         "additionalProperties": false,
         "properties": {
@@ -2604,6 +2639,137 @@
           "senha"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "Lote": {
+        "properties": {
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "codificacao": {
+            "title": "Codificacao",
+            "type": "string"
+          },
+          "colunas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "duplicadas": {
+            "title": "Duplicadas",
+            "type": "integer"
+          },
+          "erros": {
+            "title": "Erros",
+            "type": "integer"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "mapeamento": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapeamento"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "nota_revisao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota Revisao"
+          },
+          "revisado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisado Em"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fonte",
+          "modelo",
+          "arquivo",
+          "sha256",
+          "codificacao",
+          "colunas",
+          "mapeamento",
+          "status",
+          "linhas",
+          "erros",
+          "duplicadas",
+          "criado_em",
+          "revisado_em",
+          "nota_revisao"
+        ],
+        "title": "Lote",
+        "type": "object"
+      },
+      "MapeamentoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "mapeamento": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "title": "Mapeamento",
+            "type": "object"
+          }
+        },
+        "required": [
+          "mapeamento"
+        ],
+        "title": "MapeamentoIn",
         "type": "object"
       },
       "Marco": {
@@ -3479,51 +3645,6 @@
         "title": "RedefinicaoIn",
         "type": "object"
       },
-      "Relatorio": {
-        "properties": {
-          "documentos": {
-            "items": {
-              "$ref": "#/components/schemas/DocumentoDossieOut"
-            },
-            "title": "Documentos",
-            "type": "array"
-          },
-          "dossie": {
-            "$ref": "#/components/schemas/DossieOut"
-          },
-          "matriz": {
-            "items": {
-              "$ref": "#/components/schemas/ItemMatriz"
-            },
-            "title": "Matriz",
-            "type": "array"
-          },
-          "plano_status": {
-            "title": "Plano Status",
-            "type": "string"
-          },
-          "ressalvas": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Ressalvas",
-            "type": "array"
-          },
-          "valores": {
-            "$ref": "#/components/schemas/Valores"
-          }
-        },
-        "required": [
-          "dossie",
-          "plano_status",
-          "documentos",
-          "matriz",
-          "valores",
-          "ressalvas"
-        ],
-        "title": "Relatorio",
-        "type": "object"
-      },
       "Resposta": {
         "properties": {
           "coletado_em": {
@@ -3574,6 +3695,36 @@
           "entregas"
         ],
         "title": "Resposta",
+        "type": "object"
+      },
+      "RevisaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decisao": {
+            "enum": [
+              "aprovar",
+              "rejeitar"
+            ],
+            "title": "Decisao",
+            "type": "string"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          }
+        },
+        "required": [
+          "decisao"
+        ],
+        "title": "RevisaoIn",
         "type": "object"
       },
       "Saldo": {
@@ -4372,6 +4523,181 @@
           "emendas_da_organizacao"
         ],
         "title": "VisaoGeral",
+        "type": "object"
+      },
+      "virtusgov__api__routes__dossies__Relatorio": {
+        "properties": {
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentoDossieOut"
+            },
+            "title": "Documentos",
+            "type": "array"
+          },
+          "dossie": {
+            "$ref": "#/components/schemas/DossieOut"
+          },
+          "matriz": {
+            "items": {
+              "$ref": "#/components/schemas/ItemMatriz"
+            },
+            "title": "Matriz",
+            "type": "array"
+          },
+          "plano_status": {
+            "title": "Plano Status",
+            "type": "string"
+          },
+          "ressalvas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ressalvas",
+            "type": "array"
+          },
+          "valores": {
+            "$ref": "#/components/schemas/Valores"
+          }
+        },
+        "required": [
+          "dossie",
+          "plano_status",
+          "documentos",
+          "matriz",
+          "valores",
+          "ressalvas"
+        ],
+        "title": "Relatorio",
+        "type": "object"
+      },
+      "virtusgov__api__routes__importacoes__Relatorio": {
+        "properties": {
+          "amostra_problemas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaOut"
+            },
+            "title": "Amostra Problemas",
+            "type": "array"
+          },
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "campos_do_modelo": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Campos Do Modelo",
+            "type": "object"
+          },
+          "codificacao": {
+            "title": "Codificacao",
+            "type": "string"
+          },
+          "colunas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "duplicadas": {
+            "title": "Duplicadas",
+            "type": "integer"
+          },
+          "erros": {
+            "title": "Erros",
+            "type": "integer"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "mapeamento": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapeamento"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "nota_revisao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota Revisao"
+          },
+          "revisado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisado Em"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fonte",
+          "modelo",
+          "arquivo",
+          "sha256",
+          "codificacao",
+          "colunas",
+          "mapeamento",
+          "status",
+          "linhas",
+          "erros",
+          "duplicadas",
+          "criado_em",
+          "revisado_em",
+          "nota_revisao",
+          "campos_do_modelo",
+          "amostra_problemas"
+        ],
+        "title": "Relatorio",
         "type": "object"
       }
     }
@@ -5432,7 +5758,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Relatorio"
+                  "$ref": "#/components/schemas/virtusgov__api__routes__dossies__Relatorio"
                 }
               }
             },
@@ -6632,6 +6958,253 @@
         "summary": "Solicitar nova consulta de sanções",
         "tags": [
           "fornecedores e sanções"
+        ]
+      }
+    },
+    "/api/v1/importacoes": {
+      "get": {
+        "operationId": "listar_api_v1_importacoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Lote"
+                  },
+                  "title": "Response Listar Api V1 Importacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lotes de importação",
+        "tags": [
+          "importações"
+        ]
+      },
+      "post": {
+        "operationId": "enviar_api_v1_importacoes_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "modelo",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-z_]{3,60}$",
+              "title": "Modelo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fonte",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "title": "Fonte",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nome",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Nome",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "text/csv": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enviar arquivo CSV oficial (corpo binário)",
+        "tags": [
+          "importações"
+        ]
+      }
+    },
+    "/api/v1/importacoes/{lote_id}": {
+      "get": {
+        "operationId": "relatorio_api_v1_importacoes__lote_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lote Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/virtusgov__api__routes__importacoes__Relatorio"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Relatório do lote",
+        "tags": [
+          "importações"
+        ]
+      }
+    },
+    "/api/v1/importacoes/{lote_id}/mapeamento": {
+      "put": {
+        "operationId": "mapear_api_v1_importacoes__lote_id__mapeamento_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lote Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapeamentoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/virtusgov__api__routes__importacoes__Relatorio"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mapear e validar",
+        "tags": [
+          "importações"
+        ]
+      }
+    },
+    "/api/v1/importacoes/{lote_id}/revisao": {
+      "post": {
+        "operationId": "revisar_api_v1_importacoes__lote_id__revisao_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lote_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lote Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevisaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Aprovar ou rejeitar (revisão)",
+        "tags": [
+          "importações"
         ]
       }
     },

@@ -9,7 +9,8 @@ documentado em `docs/integrations/<fonte>.md`. Testes com mocks/fixtures **não*
 | **PNCP** | **sim** — `integrations/pncp.md` (OpenAPI arquivado) | **sim (24/11/2026)**: teste `externo` (Goiânia, 1 dia, Dispensa, com itens) e sincronização no banco dev (571 registros); 204 = sem resultados | **VALIDADA** |
 | **SICONFI** | **sim** — `integrations/siconfi.md` | **sim (24/11/2026)**: teste `externo` (Moiporá RREO 2024 6º bim. Anexo 01) e sincronização no banco dev (1.238 linhas, 8 anexos, 0 perdidas) | **VALIDADA** |
 | Transferegov | não (API oficial não verificada) | não | catálogo `nao_verificado`, sem conector |
-| FNS / InvestSUS / Goiás / SISLOG / DOU | não | não | pendente (etapa 11) |
+| FNS / InvestSUS / Goiás / SISLOG | `integrations/goias-saude.md` (sem API verificada; CKAN padrão de Goiás retorna HTML) | não | **desativadas**; entrada por importação autorizada (staging + revisão humana) |
+| DOU | não | não | não verificado |
 
 Etapa 00 verificou apenas disponibilidade HTTP das páginas de documentação (ver
 `evidencias/2026-11-24-etapa-00.md`) — isso **não** valida contrato.

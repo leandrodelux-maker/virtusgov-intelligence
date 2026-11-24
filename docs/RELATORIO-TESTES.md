@@ -1,6 +1,12 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 11 (backend) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Importação unitária (`test_importacao.py`, 10) | UTF-8 e Windows-1252; vazio, binário, só cabeçalho, aspas abertas e colunas em excesso recusados; normalização (CNPJ, valor BR, data); erros por campo; mapeamento incompleto/coluna inexistente; duplicidade no lote |
+| API de importação (`test_api_importacoes.py`, 3; dados sintéticos) | fluxo completo com aprovação; duplicidade frente a lote aprovado; lote com erros não aprovável (409); malformado 422; arquivo repetido 409; origem não permitida 422; leitor não envia nem revisa; organização B não vê lote de A |
+
 ## Etapa 10 (backend) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

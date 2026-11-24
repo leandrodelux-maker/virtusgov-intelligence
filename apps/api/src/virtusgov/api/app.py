@@ -18,6 +18,7 @@ from virtusgov.api.routes import (
     emendas,
     fiscal,
     fornecedores,
+    importacoes,
     organizacao,
     visao_geral,
 )
@@ -71,6 +72,7 @@ def create_app(
     v1.include_router(compras.router)
     v1.include_router(fornecedores.router)
     v1.include_router(fiscal.router)
+    v1.include_router(importacoes.router)
     v1.include_router(admin.router)
     app.include_router(v1)
     return app

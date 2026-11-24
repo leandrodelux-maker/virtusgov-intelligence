@@ -671,6 +671,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/importacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lotes de importação */
+        get: operations["listar_api_v1_importacoes_get"];
+        put?: never;
+        /** Enviar arquivo CSV oficial (corpo binário) */
+        post: operations["enviar_api_v1_importacoes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/importacoes/{lote_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Relatório do lote */
+        get: operations["relatorio_api_v1_importacoes__lote_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/importacoes/{lote_id}/mapeamento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mapear e validar */
+        put: operations["mapear_api_v1_importacoes__lote_id__mapeamento_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/importacoes/{lote_id}/revisao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aprovar ou rejeitar (revisão) */
+        post: operations["revisar_api_v1_importacoes__lote_id__revisao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integracoes": {
         parameters: {
             query?: never;
@@ -1683,12 +1752,75 @@ export interface components {
             /** Valor */
             valor: number | string;
         };
+        /** LinhaOut */
+        LinhaOut: {
+            /** Dados */
+            dados: {
+                [key: string]: unknown;
+            };
+            /** Duplicada */
+            duplicada: boolean;
+            /** Erros */
+            erros: {
+                [key: string]: string;
+            }[];
+            /** Linha */
+            linha: number;
+        };
         /** LoginIn */
         LoginIn: {
             /** Email */
             email: string;
             /** Senha */
             senha: string;
+        };
+        /** Lote */
+        Lote: {
+            /** Arquivo */
+            arquivo: string;
+            /** Codificacao */
+            codificacao: string;
+            /** Colunas */
+            colunas: string[];
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Duplicadas */
+            duplicadas: number;
+            /** Erros */
+            erros: number;
+            /** Fonte */
+            fonte: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Linhas */
+            linhas: number;
+            /** Mapeamento */
+            mapeamento: {
+                [key: string]: string;
+            } | null;
+            /** Modelo */
+            modelo: string;
+            /** Nota Revisao */
+            nota_revisao: string | null;
+            /** Revisado Em */
+            revisado_em: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** Status */
+            status: string;
+        };
+        /** MapeamentoIn */
+        MapeamentoIn: {
+            /** Mapeamento */
+            mapeamento: {
+                [key: string]: string;
+            };
         };
         /** Marco */
         Marco: {
@@ -1951,19 +2083,6 @@ export interface components {
             /** Token */
             token: string;
         };
-        /** Relatorio */
-        Relatorio: {
-            /** Documentos */
-            documentos: components["schemas"]["DocumentoDossieOut"][];
-            dossie: components["schemas"]["DossieOut"];
-            /** Matriz */
-            matriz: components["schemas"]["ItemMatriz"][];
-            /** Plano Status */
-            plano_status: string;
-            /** Ressalvas */
-            ressalvas: string[];
-            valores: components["schemas"]["Valores"];
-        };
         /** Resposta */
         Resposta: {
             /** Coletado Em */
@@ -1978,6 +2097,16 @@ export interface components {
             municipio_ibge: string;
             /** Observacoes */
             observacoes: components["schemas"]["Observacao"][];
+        };
+        /** RevisaoIn */
+        RevisaoIn: {
+            /**
+             * Decisao
+             * @enum {string}
+             */
+            decisao: "aprovar" | "rejeitar";
+            /** Nota */
+            nota?: string | null;
         };
         /** Saldo */
         Saldo: {
@@ -2192,6 +2321,68 @@ export interface components {
             emendas_da_organizacao: components["schemas"]["EmendasDaOrganizacao"];
             fontes: components["schemas"]["Fontes"];
             organizacao: components["schemas"]["OrganizacaoResumoGeral"] | null;
+        };
+        /** Relatorio */
+        virtusgov__api__routes__dossies__Relatorio: {
+            /** Documentos */
+            documentos: components["schemas"]["DocumentoDossieOut"][];
+            dossie: components["schemas"]["DossieOut"];
+            /** Matriz */
+            matriz: components["schemas"]["ItemMatriz"][];
+            /** Plano Status */
+            plano_status: string;
+            /** Ressalvas */
+            ressalvas: string[];
+            valores: components["schemas"]["Valores"];
+        };
+        /** Relatorio */
+        virtusgov__api__routes__importacoes__Relatorio: {
+            /** Amostra Problemas */
+            amostra_problemas: components["schemas"]["LinhaOut"][];
+            /** Arquivo */
+            arquivo: string;
+            /** Campos Do Modelo */
+            campos_do_modelo: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Codificacao */
+            codificacao: string;
+            /** Colunas */
+            colunas: string[];
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Duplicadas */
+            duplicadas: number;
+            /** Erros */
+            erros: number;
+            /** Fonte */
+            fonte: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Linhas */
+            linhas: number;
+            /** Mapeamento */
+            mapeamento: {
+                [key: string]: string;
+            } | null;
+            /** Modelo */
+            modelo: string;
+            /** Nota Revisao */
+            nota_revisao: string | null;
+            /** Revisado Em */
+            revisado_em: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** Status */
+            status: string;
         };
     };
     responses: never;
@@ -2945,7 +3136,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Relatorio"];
+                    "application/json": components["schemas"]["virtusgov__api__routes__dossies__Relatorio"];
                 };
             };
             /** @description Validation Error */
@@ -3554,6 +3745,164 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Enfileirado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_api_v1_importacoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lote"][];
+                };
+            };
+        };
+    };
+    enviar_api_v1_importacoes_post: {
+        parameters: {
+            query: {
+                modelo: string;
+                fonte: string;
+                nome: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "text/csv": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    relatorio_api_v1_importacoes__lote_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["virtusgov__api__routes__importacoes__Relatorio"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mapear_api_v1_importacoes__lote_id__mapeamento_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MapeamentoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["virtusgov__api__routes__importacoes__Relatorio"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revisar_api_v1_importacoes__lote_id__revisao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lote"];
                 };
             };
             /** @description Validation Error */

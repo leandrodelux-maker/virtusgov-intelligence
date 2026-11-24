@@ -25,7 +25,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 08 | prompts/08-compras.md | 03, 05 | Em andamento — backend concluído; **PNCP validado com fonte real**; telas pendentes | branch `etapa-06` | Gemini — pendente | `test_pncp_precos.py`, externo PNCP, sincronização real |
 | 09 | prompts/09-compliance.md | 04 | Em andamento — backend concluído (CGU real pendente — P2); telas pendentes | branch `etapa-06` | Codex — pendente | `test_sancoes.py`, `test_cnpj.py` |
 | 10 | prompts/10-fiscal.md | 03 | Em andamento — backend concluído; **SICONFI validado com fonte real**; telas pendentes | branch `etapa-06` | — | `test_siconfi.py`, externo, sincronização real |
-| 11 | prompts/11-estadual.md | 03, 06 | Pendente | | — | |
+| 11 | prompts/11-estadual.md | 03, 06 | Em andamento — backend concluído (staging de importação; conectores não verificados desativados); telas pendentes | branch `etapa-06` | — | `test_importacao.py`, `test_api_importacoes.py` |
 | 12 | prompts/12-ia.md | 06 | Pendente | | Codex | |
 | 13 | prompts/13-alertas.md | 02, 03 | Pendente | | — | |
 | 14 | prompts/14-saas.md | 02, 05 | Pendente | | Gemini | |
