@@ -35,6 +35,7 @@ from virtusgov.api.context import (
     session_tx,
 )
 from virtusgov.api.errors import ApiError
+from virtusgov.api.middleware import LATENCIAS, p95
 from virtusgov.api.routes.dossies import _relatorio as relatorio_dossie
 from virtusgov.api.routes.dossies import _storage
 from virtusgov.api.routes.organizacao import criar_convite
@@ -1324,3 +1325,33 @@ def solicitar_acesso(body: SolicitacaoIn, request: Request) -> dict[str, str]:
         "mensagem": "Solicitação recebida. A equipe da plataforma fará contato pelo e-mail "
         "informado; nenhum acesso é liberado antes da análise."
     }
+
+
+# ================================================================== operação (monitoramento)
+
+
+class MetricasOperacao(BaseModel):
+    gerado_em: datetime
+    banco: dict[str, Any]
+    processo_api: dict[str, Any]
+    limites_sugeridos: dict[str, str] = {
+        "fila_mais_antiga_segundos": "> 1800 indica worker parado ou sobrecarregado",
+        "leases_vencidos": "> 0 por mais de 10 min indica worker que caiu no meio de um job",
+        "dead_letters_7d": "> 0 exige análise do último erro do job",
+        "fontes.falhas_24h": "> 2 por fonte: verificar contrato/limite da fonte",
+        "alertas.falhou": "> 0: verificar SMTP/WAHA",
+        "p95_ms": "> 1500 em rotas de consulta: investigar queries lentas",
+    }
+
+
+@admin_router.get(
+    "/operacao", response_model=MetricasOperacao, summary="Métricas de operação (monitoramento)"
+)
+def metricas_operacao(request: Request, info: AdminSessao) -> MetricasOperacao:
+    with session_tx(request, info, platform_admin=True) as conn:
+        banco = conn.execute(text("SELECT core.metricas_operacao()")).scalar_one()
+    return MetricasOperacao(
+        gerado_em=datetime.now(UTC),
+        banco=banco,
+        processo_api={"p95_ms": p95(), "amostras": len(LATENCIAS)},
+    )

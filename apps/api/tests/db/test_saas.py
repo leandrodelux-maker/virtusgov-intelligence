@@ -404,3 +404,15 @@ def test_exportacao_e_encerramento_com_retencao(cenario: Cenario, tmp_path: Path
             {"o": cenario.org_a},
         ).scalar()
     assert restantes == 1, "encerrar não apaga dados antes da retenção"
+
+
+def test_metricas_de_operacao_so_para_a_plataforma(cenario: Cenario, tmp_path: Path) -> None:
+    plataforma = _cliente(cenario, cenario.plataforma.email, tmp_path)
+    admin = _cliente(cenario, cenario.admin_a.email, tmp_path)
+    assert admin.get("/api/v1/admin/operacao").status_code == 403
+    m = plataforma.get("/api/v1/admin/operacao")
+    assert m.status_code == 200, m.text
+    banco = m.json()["banco"]
+    assert banco["banco_bytes"] > 0 and banco["organizacoes"]["ativa"] >= 2
+    assert {"fila", "dead_letters_7d", "fontes", "alertas", "ia_gasto_mes_usd"} <= set(banco)
+    assert "p95_ms" in m.json()["processo_api"]

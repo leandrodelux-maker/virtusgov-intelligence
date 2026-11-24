@@ -1,6 +1,15 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 15 (operação) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | **297 aprovados**, 3 pulados por desenho (`externo`); ruff, mypy strict, contrato e `pnpm typecheck` aprovados |
+| Operação (`test_operacao.py`, 5) | log de acesso sem query nem senha e com `request_id`/duração; rota anonimizada (UUID/CNPJ); p95; redação de chaves sensíveis; heartbeat do worker |
+| Métricas (`test_saas.py::test_metricas…`) | só admin da plataforma; fila, dead letters, fontes, alertas, gasto de IA e tamanho — defeito encontrado: `pg_database_size` exigia CONNECT ao dono NOLOGIN (trocado por soma das tabelas) |
+| **Ensaio real de backup e restauração** | backup criptografado do banco dev (63 tabelas) → restauração em banco novo: **63 tabelas, 15.039 linhas idênticas; 2 documentos com SHA-256 conferido; RLS/políticas/funções idênticas**; banco existente recusado; senha errada aborta. 2 defeitos do script encontrados e corrigidos (poda com `pipefail`; CRLF do psql no Windows) |
+| Compose e workflows | YAML válido (js-yaml); Actions fixadas por SHA verificadas na API do GitHub; `bash -n` nos scripts. **Não executados aqui:** `docker compose config`, build de imagens, Trivy e `shellcheck` (sem Docker/shellcheck — rodam no CI; P10/B2) |
+
 ## Etapa 14 (backend) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

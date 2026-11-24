@@ -21,6 +21,23 @@ export interface paths {
         patch: operations["atualizar_fatura_api_v1_admin_faturas__fatura_id__patch"];
         trace?: never;
     };
+    "/api/v1/admin/operacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Métricas de operação (monitoramento) */
+        get: operations["metricas_operacao_api_v1_admin_operacao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/organizacoes": {
         parameters: {
             query?: never;
@@ -2994,6 +3011,36 @@ export interface components {
             /** Meta */
             meta?: string | null;
         };
+        /** MetricasOperacao */
+        MetricasOperacao: {
+            /** Banco */
+            banco: {
+                [key: string]: unknown;
+            };
+            /**
+             * Gerado Em
+             * Format: date-time
+             */
+            gerado_em: string;
+            /**
+             * Limites Sugeridos
+             * @default {
+             *       "alertas.falhou": "> 0: verificar SMTP/WAHA",
+             *       "dead_letters_7d": "> 0 exige análise do último erro do job",
+             *       "fila_mais_antiga_segundos": "> 1800 indica worker parado ou sobrecarregado",
+             *       "fontes.falhas_24h": "> 2 por fonte: verificar contrato/limite da fonte",
+             *       "leases_vencidos": "> 0 por mais de 10 min indica worker que caiu no meio de um job",
+             *       "p95_ms": "> 1500 em rotas de consulta: investigar queries lentas"
+             *     }
+             */
+            limites_sugeridos: {
+                [key: string]: string;
+            };
+            /** Processo Api */
+            processo_api: {
+                [key: string]: unknown;
+            };
+        };
         /** MfaConfiguracaoOut */
         MfaConfiguracaoOut: {
             /** Otpauth Uri */
@@ -3959,6 +4006,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    metricas_operacao_api_v1_admin_operacao_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricasOperacao"];
                 };
             };
         };

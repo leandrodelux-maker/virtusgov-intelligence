@@ -4340,6 +4340,47 @@
         "title": "MetaIn",
         "type": "object"
       },
+      "MetricasOperacao": {
+        "properties": {
+          "banco": {
+            "additionalProperties": true,
+            "title": "Banco",
+            "type": "object"
+          },
+          "gerado_em": {
+            "format": "date-time",
+            "title": "Gerado Em",
+            "type": "string"
+          },
+          "limites_sugeridos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {
+              "alertas.falhou": "> 0: verificar SMTP/WAHA",
+              "dead_letters_7d": "> 0 exige análise do último erro do job",
+              "fila_mais_antiga_segundos": "> 1800 indica worker parado ou sobrecarregado",
+              "fontes.falhas_24h": "> 2 por fonte: verificar contrato/limite da fonte",
+              "leases_vencidos": "> 0 por mais de 10 min indica worker que caiu no meio de um job",
+              "p95_ms": "> 1500 em rotas de consulta: investigar queries lentas"
+            },
+            "title": "Limites Sugeridos",
+            "type": "object"
+          },
+          "processo_api": {
+            "additionalProperties": true,
+            "title": "Processo Api",
+            "type": "object"
+          }
+        },
+        "required": [
+          "gerado_em",
+          "banco",
+          "processo_api"
+        ],
+        "title": "MetricasOperacao",
+        "type": "object"
+      },
       "MfaConfiguracaoOut": {
         "additionalProperties": false,
         "properties": {
@@ -7331,6 +7372,27 @@
           }
         },
         "summary": "Baixar/cancelar",
+        "tags": [
+          "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/operacao": {
+      "get": {
+        "operationId": "metricas_operacao_api_v1_admin_operacao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricasOperacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Métricas de operação (monitoramento)",
         "tags": [
           "administração SaaS"
         ]

@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
+from pathlib import Path
 from types import FrameType
 
 from sqlalchemy import Connection, Engine
@@ -112,12 +113,24 @@ class Worker:
     def run_forever(self) -> None:
         log.info("worker_iniciado", worker_id=self.worker_id, handlers=sorted(HANDLERS))
         while not self._stop:
+            _sinal_de_vida()
             self._scheduler_tick()
             if not self.run_once():
                 time.sleep(self.poll_seconds)
         if self._leader_conn is not None:
             self._leader_conn.close()
         log.info("worker_encerrado", worker_id=self.worker_id)
+
+
+HEARTBEAT = os.environ.get("WORKER_HEARTBEAT_FILE", "/tmp/virtusgov-worker.alive")  # noqa: S108
+
+
+def _sinal_de_vida() -> None:
+    """Atualiza o arquivo de vida usado pelo healthcheck do contêiner (falha não derruba)."""
+    try:
+        Path(HEARTBEAT).touch()
+    except OSError:
+        log.warning("heartbeat_falhou")
 
 
 def main() -> None:

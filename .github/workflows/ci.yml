@@ -82,7 +82,27 @@ jobs:
           sed -i 's/^POSTGRES_USER=.*/POSTGRES_USER=postgres/; s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=x/' .env.ci
           for v in MIGRATOR RUNTIME INGESTION BACKUP; do sed -i "s/^VIRTUS_${v}_PASSWORD=.*/VIRTUS_${v}_PASSWORD=ci0123456789abcdef/" .env.ci; done
           docker compose --env-file .env.ci -f compose.yaml config -q
-          VIRTUS_API_IMAGE=api:ci VIRTUS_WEB_IMAGE=web:ci APP_BASE_URL=https://ci.invalid \
-            docker compose --env-file .env.ci -f compose.prod.yaml config -q
+          export VIRTUS_API_IMAGE=api:ci VIRTUS_WEB_IMAGE=web:ci VIRTUS_BACKUP_IMAGE=backup:ci \
+            APP_BASE_URL=https://ci.invalid SESSION_SECRET=ci-segredo-descartavel-0123456789abcdef \
+            MFA_ENCRYPTION_KEY=ci BACKUP_HOST_DIR=/tmp/ci BACKUP_PASSPHRASE_HOST_FILE=/tmp/ci-pass
+          docker compose --env-file .env.ci -f compose.prod.yaml config -q
+          docker compose --env-file .env.ci -f compose.prod.yaml -f compose.backup.yaml config -q
+      - name: Scripts de operação (shellcheck)
+        run: shellcheck scripts/backup.sh scripts/restore.sh scripts/smoke.sh
       - run: docker build -f infra/docker/api.Dockerfile -t virtusgov-api:ci .
-      - run: docker build -f infra/docker/web.Dockerfile -t virtusgov-web:ci .
+      - run: docker build --build-arg API_INTERNAL_URL=http://api:8000 -f infra/docker/web.Dockerfile -t virtusgov-web:ci .
+      - run: docker build -f infra/docker/backup.Dockerfile -t virtusgov-backup:ci .
+      - name: Varredura de vulnerabilidades da imagem da API (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: virtusgov-api:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Varredura de vulnerabilidades da imagem web (Trivy)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: virtusgov-web:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"

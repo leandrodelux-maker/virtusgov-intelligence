@@ -1,10 +1,17 @@
-# Base de PRODUÇÃO/STAGING (refinada na etapa 15 para o Coolify).
-# Banco sem portas publicadas e em rede interna; somente `web` fica atrás do proxy.
+# PRODUÇÃO/STAGING (Coolify ou `docker compose`). Etapa 15. Guia: docs/GUIA-DEPLOY.md.
+# - Banco sem portas publicadas e em rede interna; só `web` recebe tráfego (proxy do Coolify).
+# - Imagens SEMPRE com tag fixa (nunca latest); postgres fixado por digest (24/11/2026).
+# - Limites de memória iniciais conforme OPERACAO.md (hipótese do piloto: medir e ajustar).
 name: virtusgov
 
 x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "5" }
+
+# Endurecimento comum dos contêineres da aplicação.
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
 
 # Ambiente comum à API e ao worker. SESSION_SECRET DEVE ser o mesmo nos dois (links de
 # descadastro dos alertas são HMAC desse segredo). Valores vazios valem como não definidos.
@@ -12,6 +19,7 @@ x-app-env: &app-env
   APP_ENV: ${APP_ENV:-production}
   APP_BASE_URL: ${APP_BASE_URL:?}
   SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET (o mesmo para api e worker)}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
   MAIL_BACKEND: ${MAIL_BACKEND:-desativado}
   MAIL_FROM: ${MAIL_FROM:-}
   SMTP_HOST: ${SMTP_HOST:-}
@@ -28,11 +36,36 @@ x-api: &api-common
   image: ${VIRTUS_API_IMAGE:?informe a imagem da API (tag fixa)}
   restart: unless-stopped
   logging: *logging
+  <<: *hardening
+  # Sistema de arquivos somente leitura; escrita só em /tmp (memória) e nos volumes.
+  read_only: true
+  tmpfs: ["/tmp:size=64m"]
 
 services:
   postgres:
-    image: postgres:17.12-trixie # em produção fixar também o digest (@sha256:...)
+    image: postgres:17.12-trixie@sha256:cdbfb3de010ef603c29f10a5dfc79e023f66ad662ec6fddcda7130afe5d65e7b
     restart: unless-stopped
+    # Ajuste inicial para limite de 3 GB (OPERACAO.md); revisar após medir.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=384MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=60
+      - -c
+      - idle_in_transaction_session_timeout=60s
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - log_lock_waits=on
+      - -c
+      - log_line_prefix=%m [%p] %q%u@%d
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?}
       POSTGRES_USER: ${POSTGRES_USER:?}
@@ -50,18 +83,22 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
+    shm_size: 256m
     deploy:
       resources:
         limits: { memory: 3g }
     logging: *logging
     networks: [backend]
 
+  # Job único de migração antes de api/worker (nunca em cada réplica).
   migrate:
     <<: *api-common
     command: ["alembic", "upgrade", "head"]
     restart: "no"
     environment:
       MIGRATION_DATABASE_URL: postgresql+psycopg://virtus_migrator:${VIRTUS_MIGRATOR_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    healthcheck:
+      disable: true
     depends_on:
       postgres: { condition: service_healthy }
     networks: [backend]
@@ -80,6 +117,17 @@ services:
     volumes:
       # Documentos privados: volume próprio, incluído no backup (OPERACAO.md).
       - documents:/data/documents
+    # Prontidão = banco + armazenamento gravável (sem detalhes internos na resposta).
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/saude/pronto', timeout=4).status == 200 else 1)"
+      interval: 30s
+      timeout: 6s
+      start_period: 30s
+      retries: 3
     depends_on:
       migrate: { condition: service_completed_successfully }
     deploy:
@@ -94,8 +142,19 @@ services:
       <<: *app-env
       CGU_API_KEY: ${CGU_API_KEY:-}
       INGESTION_DATABASE_URL: postgresql+psycopg://virtus_ingestion:${VIRTUS_INGESTION_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      WORKER_HEARTBEAT_FILE: /tmp/virtusgov-worker.alive
+    # Vivo = laço principal tocou o arquivo de vida nos últimos 2 minutos.
     healthcheck:
-      disable: true
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/virtusgov-worker.alive') < 120 else 1)"
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    stop_grace_period: 60s
     depends_on:
       migrate: { condition: service_completed_successfully }
     deploy:
@@ -107,6 +166,11 @@ services:
     image: ${VIRTUS_WEB_IMAGE:?informe a imagem web (tag fixa)}
     restart: unless-stopped
     expose: ["3000"]
+    environment:
+      # Coolify: gera/atribui o domínio deste serviço e roteia para a porta 3000
+      # (docs oficiais: Docker Compose › Generate domains for services).
+      SERVICE_URL_WEB_3000: /
+    <<: *hardening
     depends_on:
       api: { condition: service_healthy }
     deploy:

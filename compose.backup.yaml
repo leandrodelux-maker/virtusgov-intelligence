@@ -1,0 +1,27 @@
+# Overlay do job de BACKUP (não sobe com o deploy normal). Uso no host, na pasta do projeto:
+#   docker compose -f compose.prod.yaml -f compose.backup.yaml run --rm backup
+# Grava .tar.gpg em BACKUP_HOST_DIR (diario/semanal/mensal). Um backup local NÃO é externo:
+# copie para fora da VPS (docs/runbooks/backup-e-restauracao.md).
+services:
+  backup:
+    image: ${VIRTUS_BACKUP_IMAGE:?informe a imagem de backup (tag fixa)}
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:?}
+      BACKUP_PGUSER: virtus_backup
+      BACKUP_PGPASSWORD: ${VIRTUS_BACKUP_PASSWORD:?}
+      DOCUMENTS_DIR: /data/documents
+      BACKUP_DIR: /backups
+      BACKUP_GPG_PASSPHRASE_FILE: /run/virtus/backup-passphrase
+    volumes:
+      - documents:/data/documents:ro
+      - ${BACKUP_HOST_DIR:?informe BACKUP_HOST_DIR}:/backups
+      - ${BACKUP_PASSPHRASE_HOST_FILE:?informe BACKUP_PASSPHRASE_HOST_FILE}:/run/virtus/backup-passphrase:ro
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    networks: [backend]

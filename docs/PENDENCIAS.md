@@ -38,3 +38,7 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P28 | Exportação assíncrona (> 200 MB) e expurgo pós-encerramento automatizado (junto com P16) | operação |
 | P29 | Prazo mínimo de 90 dias antes do expurgo após encerramento é política INICIAL — confirmar com o encarregado/jurídico (P6) | LGPD |
 | P30 | Preços dos planos comerciais (hoje nulos = contrato); cobrança permanece manual | comercial |
+| P31 | CSP com nonce (remover `'unsafe-inline'` de scripts) via proxy/middleware do Next | segurança (15) |
+| P32 | Repetir build das imagens, smoke test e ensaio de restauração NO ambiente de publicação (staging Coolify); medir RTO | operação (15; com P10) |
+| P33 | Alertador externo (uptime, disco, falha de backup) ligado às métricas de `/admin/operacao` | operação (15) |
+| P34 | Renovar periodicamente digests/SHAs fixados (postgres, Actions) — ex.: Renovate/Dependabot após haver remote | manutenção |

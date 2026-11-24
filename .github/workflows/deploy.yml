@@ -1,0 +1,88 @@
+name: Deploy (manual, com aprovação)
+
+# Nunca automático: só por workflow_dispatch, e o job usa o GitHub Environment escolhido
+# (configure "Required reviewers" em staging e producao). Publica as imagens com a tag do commit
+# (nunca latest) e, se pedido, aciona o deploy no Coolify pela API oficial
+# (POST /api/v1/deploy, token com permissão "deploy" — docs: core/automation/deploy-webhooks).
+# Antes de produção: backup recente + restauração testada (docs/runbooks/deploy-e-rollback.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Ambiente de destino
+        type: choice
+        options: [staging, producao]
+        required: true
+      acionar_coolify:
+        description: Acionar o deploy no Coolify depois de publicar as imagens
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar imagens (${{ inputs.ambiente }})
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.ambiente }}
+    env:
+      REGISTRO: ghcr.io/${{ github.repository_owner }}
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: API e worker
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/docker/api.Dockerfile
+          push: true
+          tags: ${{ env.REGISTRO }}/virtusgov-api:${{ env.TAG }}
+      - name: Web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/docker/web.Dockerfile
+          build-args: API_INTERNAL_URL=http://api:8000
+          push: true
+          tags: ${{ env.REGISTRO }}/virtusgov-web:${{ env.TAG }}
+      - name: Backup
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: infra/docker/backup.Dockerfile
+          push: true
+          tags: ${{ env.REGISTRO }}/virtusgov-backup:${{ env.TAG }}
+      - name: Resumo
+        run: |
+          {
+            echo "### Imagens publicadas (${{ inputs.ambiente }})"
+            echo "- VIRTUS_API_IMAGE=${REGISTRO}/virtusgov-api:${TAG}"
+            echo "- VIRTUS_WEB_IMAGE=${REGISTRO}/virtusgov-web:${TAG}"
+            echo "- VIRTUS_BACKUP_IMAGE=${REGISTRO}/virtusgov-backup:${TAG}"
+            echo "Atualize essas variáveis no Coolify antes de acionar o deploy."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Acionar deploy no Coolify
+        if: ${{ inputs.acionar_coolify }}
+        env:
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_RESOURCE_UUID: ${{ secrets.COOLIFY_RESOURCE_UUID }}
+        run: |
+          test -n "$COOLIFY_URL" && test -n "$COOLIFY_TOKEN" && test -n "$COOLIFY_RESOURCE_UUID"
+          curl -fsS -X POST "${COOLIFY_URL%/}/api/v1/deploy" \
+            -H "Authorization: Bearer ${COOLIFY_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data "{\"uuid\":\"${COOLIFY_RESOURCE_UUID}\",\"force\":false}"

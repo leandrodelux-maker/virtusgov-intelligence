@@ -1,6 +1,13 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 15 (operação) concluída — aguardando revisão Codex
+- Compose de produção endurecido (digest, healthchecks reais, somente leitura, cap_drop, ajuste do PostgreSQL, domínio Coolify); overlay e imagem de backup.
+- Scripts `backup.sh`/`restore.sh` (criptografia obrigatória, verificação completa) com ensaio real aprovado; `smoke.sh`.
+- CI ampliado (compose, shellcheck, 3 imagens, Trivy); workflow de deploy manual com aprovação e acionamento do Coolify pela API oficial.
+- Runbooks (deploy/rollback, backup/restauração, monitoramento, incidentes/segredos), checklist de segurança, guia de deploy, proxy.
+- API: log de acesso com duração, métricas `/admin/operacao`, heartbeat do worker; web: CSP e HSTS.
+
 ## 24/11/2026 — Etapa 14 (backend) concluída
 - Migração 0014: planos e limites (triggers), plano por organização com histórico, faturas manuais, marca, solicitações de acesso, publicações com aprovação e portal público, encerramento com retenção.
 - API: `/admin/{planos,organizacoes/*/plano|status|faturas|assinatura|encerramento,solicitacoes,faturas}`, `/organizacao/{assinatura,faturas,marca,marca/logo,implantacao,exportacao,encerramento}`, `/publicacoes`, `/publico/{slug}`, `/onboarding/solicitacoes`.

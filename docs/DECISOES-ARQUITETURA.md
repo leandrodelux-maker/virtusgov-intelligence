@@ -80,3 +80,8 @@
 | E14-3 | 24/11/2026 | Encerramento em duas etapas sem exclusão; expurgo depois da retenção | "Exportação e encerramento conforme retenção"; operação destrutiva fora do escopo automático. |
 | E14-4 | 24/11/2026 | Política de auditoria aceita eventos do admin da plataforma sobre qualquer organização | Transparência para a organização auditada (mudança de plano, faturas, suspensão). |
 | E14-5 | 24/11/2026 | Plano "piloto" semeado com limites iniciais de configuração e preço nulo | Não inventar valores comerciais; limites editáveis pelo admin da plataforma. |
+| E15-1 | 24/11/2026 | Backup como job sob demanda (overlay `compose.backup.yaml`) com imagem própria (postgres digest + gnupg), criptografia obrigatória e cópia externa pelo host | `docker compose` interpola o arquivo inteiro (variáveis do backup não podem ser exigidas no deploy normal); Coolify não garante `profiles`. |
+| E15-2 | 24/11/2026 | Restauração só cria banco/diretório novos e verifica contagens e SHA-256 de cada documento | "Restauração comprovada" sem risco de sobrescrever dados. |
+| E15-3 | 24/11/2026 | Domínio via `SERVICE_URL_WEB_3000` (convenção oficial do Coolify); `exclude_from_hc` só no editor do Coolify | Compose continua válido para `docker compose` puro. |
+| E15-4 | 24/11/2026 | Métricas por função SECURITY DEFINER (só contagens) e p95 por janela em memória + log de acesso | Monitoramento sem expor dados de tenant e sem dependência nova (Prometheus fica para quando houver coletor). |
+| E15-5 | 24/11/2026 | CSP sem nonce (`'unsafe-inline'` em scripts) como primeiro passo | Bootstrap do Next exige nonce para remover; nonce exige renderização dinâmica (P31). |

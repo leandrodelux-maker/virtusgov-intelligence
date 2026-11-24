@@ -30,7 +30,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 12 | prompts/12-ia.md | 06 | Em andamento — backend concluído (verificações determinísticas, citações validadas, injeção/SSRF/custo); provedor real não validado (P25); telas pendentes (P26) | branch `etapa-12` | Codex — **pendente (obrigatória)** | `test_ia.py` (8), `test_ia_unidades.py` (24); evidência `docs/evidencias/2026-11-24-etapa-12-ia.md` |
 | 13 | prompts/13-alertas.md | 02, 03 | Em andamento — backend concluído (eventos verificáveis, outbox, opt-out, fuso, relatório); WAHA só documentado (P19); telas pendentes (P22) | branch `etapa-13` | — | `test_alertas.py` (10), `test_alertas_canais.py` (7); ciclo real no banco dev (38 eventos PNCP, idempotente) |
 | 14 | prompts/14-saas.md | 02, 05 | Em andamento — backend concluído (limites no banco, mudança de plano, cobrança manual, marca, onboarding, portal com quatro olhos, exportação, encerramento com retenção); telas pendentes (P27) | branch `etapa-14` | Gemini — **pendente (obrigatória)** | `test_saas.py` (6) |
-| 15 | prompts/15-deploy.md | 00–06 (MVP) | Pendente | | Codex | |
+| 15 | prompts/15-deploy.md | 00–06 (MVP) | Concluída no escopo local (artefatos + restauração comprovada em ambiente descartável); build/compose/smoke no ambiente de publicação pendentes (P10, P32); **nenhum deploy feito** | branch `etapa-15` | Codex — **pendente (obrigatória)** | `docs/evidencias/2026-11-24-etapa-15-operacao.md`; `test_operacao.py`; checklist `docs/CHECKLIST-SEGURANCA.md` |
 
 ## Etapa 00 — registro (24/11/2026)
 **Arquivos criados:** `docs/adr/0001-arquitetura.md`, `docs/roadmap.md`, `docs/contratos/0001-convencoes-api.md`, `docs/evidencias/2026-11-24-etapa-00.md`. **Alterado:** `STATUS.md`.

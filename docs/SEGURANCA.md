@@ -96,6 +96,19 @@ Limites conhecidos: heurísticas de injeção não pegam toda variação (por is
 | Encerramento: confirmação pelo slug, execução pela plataforma, acesso bloqueado, **nada apagado**; expurgo só após a maior retenção dos documentos (P16) | `core.admin_encerrar_organizacao` |
 | Exportação dos próprios dados (ZIP com manifesto SHA-256), só `admin_org`, auditada | `routes/saas.py` |
 
+## Implementado (etapa 15 — operação)
+| Controle | Onde |
+|---|---|
+| CSP (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`…), HSTS, nosniff, DENY, sem X-Powered-By | `apps/web/next.config.ts`; conferido por `scripts/smoke.sh` |
+| Contêineres sem root, `cap_drop: ALL`, `no-new-privileges`; API/worker/migrate com raiz somente leitura e `/tmp` em memória | `compose.prod.yaml` |
+| PostgreSQL por digest, sem porta, rede interna; ajuste inicial e log de queries lentas/locks | `compose.prod.yaml` |
+| Backup criptografado obrigatório (gpg AES-256) com manifesto SHA-256; restauração só em banco/diretório novos e verificada (contagens + hash de cada documento) | `scripts/backup.sh`, `scripts/restore.sh` |
+| Log de acesso com duração, rota anonimizada, sem query/corpo | `api/middleware.py` |
+| Métricas de operação só para admin da plataforma (contagens, sem conteúdo de tenant) | `core.metricas_operacao()`, `/admin/operacao` |
+| Deploy só manual com aprovação (GitHub Environments); Actions fixadas por SHA; Trivy + pip-audit + pnpm audit | `.github/workflows/` |
+
+Checklist de produção: `docs/CHECKLIST-SEGURANCA.md`.
+
 ## Planejado
 - Etapa 05: CSP com nonce. Etapa 06: upload seguro (MIME, tamanho, nomes aleatórios, path traversal).
 - Etapa 12: defesa contra prompt injection e SSRF. Etapa 15: checklist de segurança de produção.

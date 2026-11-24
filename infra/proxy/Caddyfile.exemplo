@@ -1,0 +1,22 @@
+# Exemplo para ambiente SEM Coolify (o Coolify já faz este papel). Ajuste o domínio.
+# A web é o único serviço exposto; /api/v1 é repassado por ela à API na rede interna.
+virtusgov.exemplo.gov.br {
+	encode zstd gzip
+
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+		-X-Powered-By
+	}
+
+	reverse_proxy web:3000 {
+		transport http {
+			read_timeout 120s
+			write_timeout 120s
+		}
+	}
+}

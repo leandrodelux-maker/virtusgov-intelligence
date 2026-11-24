@@ -1,12 +1,34 @@
-"""Middlewares: correlation ID (X-Request-Id) e bloqueio de origem cruzada."""
+"""Middlewares: correlation ID (X-Request-Id), log de acesso com duração e bloqueio de origem
+cruzada."""
 
 import json
+import re
+import time
 import uuid
+from collections import deque
 
 import structlog
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 HEADER = b"x-request-id"
+log = structlog.get_logger("virtusgov.acesso")
+# Janela das últimas durações (ms) deste processo, para p95 em /admin/operacao.
+LATENCIAS: deque[float] = deque(maxlen=2000)
+# Identificadores no caminho (UUID, CNPJ, códigos numéricos) viram marcadores: o log mede rotas,
+# não registra quais objetos foram consultados.
+_UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+_NUM = re.compile(r"/[0-9][0-9./-]{3,}(?=/|$)")
+
+
+def rota_anonima(path: str) -> str:
+    return _NUM.sub("/{n}", _UUID.sub("{id}", path))
+
+
+def p95() -> float | None:
+    if not LATENCIAS:
+        return None
+    ordenadas = sorted(LATENCIAS)
+    return round(ordenadas[min(len(ordenadas) - 1, int(len(ordenadas) * 0.95))], 1)
 
 
 def _valid(value: str) -> bool:
@@ -77,8 +99,13 @@ class RequestIdMiddleware:
         scope.setdefault("state", {})["request_id"] = request_id
         structlog.contextvars.bind_contextvars(request_id=request_id)
 
+        inicio = time.perf_counter()
+        status_http = 500
+
         async def send_with_id(message: Message) -> None:
+            nonlocal status_http
             if message["type"] == "http.response.start":
+                status_http = int(message["status"])
                 headers = [(k, v) for k, v in message.get("headers", []) if k.lower() != HEADER]
                 headers.append((HEADER, request_id.encode()))
                 message["headers"] = headers
@@ -87,4 +114,14 @@ class RequestIdMiddleware:
         try:
             await self.app(scope, receive, send_with_id)
         finally:
+            duracao = (time.perf_counter() - inicio) * 1000
+            LATENCIAS.append(duracao)
+            # Sem query string (pode conter termos de busca) e sem identificadores no caminho.
+            log.info(
+                "requisicao",
+                metodo=scope.get("method"),
+                rota=rota_anonima(str(scope.get("path", ""))),
+                status=status_http,
+                duracao_ms=round(duracao, 1),
+            )
             structlog.contextvars.unbind_contextvars("request_id")
