@@ -1,6 +1,10 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Kit concluído (00–15) — relatório final
+- Telas de 08–11, 13 (`fe1cda4`) e 12, 14 (`fac9a39`) feitas por subagentes, revisadas e validadas: E2E real final 409 testes, 347 aprovados, 62 pulados por desenho, 0 falhas (produção + CSP).
+- Relatório final com as 16 seções: `docs/RELATORIO-FINAL.md`. Projeto NÃO operacional em produção até os bloqueantes do checklist.
+
 ## 24/11/2026 — Etapa 15 (operação) concluída — aguardando revisão Codex
 - Compose de produção endurecido (digest, healthchecks reais, somente leitura, cap_drop, ajuste do PostgreSQL, domínio Coolify); overlay e imagem de backup.
 - Scripts `backup.sh`/`restore.sh` (criptografia obrigatória, verificação completa) com ensaio real aprovado; `smoke.sh`.
