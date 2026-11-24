@@ -1,6 +1,13 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 09 (backend) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| CNPJ (`test_cnpj.py`, 8) | normalização com máscara; dígito verificador inválido, repetidos, curto e alfabético recusados |
+| Sanções (`test_sancoes.py`, 3; dados **sintéticos** + transporte simulado + PG real) | homônimo com outro CNPJ não atribuído; vigente/encerrada; multa Decimal; API indisponível → comprovante "não concluída"; sem consulta → "nada a declarar"; CNPJ inválido 422; fonte inativa 409; CSV com ressalvas |
+| Integração real CGU (sanções) | **não executada** — sem chave (P2) |
+
 ## Etapa 08 (backend) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

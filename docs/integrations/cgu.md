@@ -49,3 +49,14 @@ Descrição oficial do endpoint: *"Filtros mínimos: Página (padrão = 1); Per�
 - A identidade é `(fonte, id externo)`: registros de fontes diferentes nunca são fundidos.
 
 **Transferegov:** a API oficial ainda não foi verificada. A fonte continua `nao_verificado` no catálogo, sem conector.
+
+## Sanções (etapa 09)
+| Método e caminho | Parâmetros | Resposta |
+|---|---|---|
+| `GET /api-de-dados/ceis` | `codigoSancionado`, `nomeSancionado`, `orgaoSancionador`, datas, `pagina` (**obrigatório**) | array `CeisDTO` |
+| `GET /api-de-dados/cnep` | os mesmos do CEIS | array `CnepDTO` (inclui `valorMulta`) |
+| `GET /api-de-dados/cepim` | `cnpjSancionado`, `nomeSancionado`, `ufSancionado`, `orgaoEntidade`, `pagina` (**obrigatório**) | array `CepimDTO` |
+
+O conector consulta **somente por CNPJ normalizado, com dígito verificador validado**. Registros cujo documento difere do CNPJ consultado são descartados (proteção contra homônimos e filtros imprecisos). Cada consulta vira uma execução (`sync_runs`, dataset `sancoes`, escopo = CNPJ), que é a base do comprovante.
+
+O comprovante (`/api/v1/fornecedores/{cnpj}/sancoes`) traz ressalvas explícitas, entre elas a de que **ausência de registro não é certidão negativa**. Integração real pendente da chave nova (P2).

@@ -176,6 +176,76 @@
         "title": "CodigoIn",
         "type": "object"
       },
+      "Comprovante": {
+        "properties": {
+          "cadastros_consultados": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cadastros Consultados",
+            "type": "array"
+          },
+          "cnpj": {
+            "title": "Cnpj",
+            "type": "string"
+          },
+          "consulta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Consulta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "nome_registrado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Registrado"
+          },
+          "ressalvas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ressalvas",
+            "type": "array"
+          },
+          "resultado": {
+            "title": "Resultado",
+            "type": "string"
+          },
+          "sancoes": {
+            "items": {
+              "$ref": "#/components/schemas/SancaoOut"
+            },
+            "title": "Sancoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cnpj",
+          "nome_registrado",
+          "consulta",
+          "cadastros_consultados",
+          "sancoes",
+          "resultado",
+          "ressalvas",
+          "fonte"
+        ],
+        "title": "Comprovante",
+        "type": "object"
+      },
       "ConciliacaoIn": {
         "additionalProperties": false,
         "properties": {
@@ -222,6 +292,50 @@
           "status"
         ],
         "title": "ConciliacaoIn",
+        "type": "object"
+      },
+      "Consulta": {
+        "properties": {
+          "concluida_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concluida Em"
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erro"
+          },
+          "iniciada_em": {
+            "format": "date-time",
+            "title": "Iniciada Em",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "iniciada_em",
+          "concluida_em",
+          "erro"
+        ],
+        "title": "Consulta",
         "type": "object"
       },
       "ContratacaoOut": {
@@ -1743,6 +1857,24 @@
           "pago"
         ],
         "title": "EmendasDaOrganizacao",
+        "type": "object"
+      },
+      "Enfileirado": {
+        "properties": {
+          "enfileirado": {
+            "title": "Enfileirado",
+            "type": "boolean"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enfileirado",
+          "mensagem"
+        ],
+        "title": "Enfileirado",
         "type": "object"
       },
       "Estatisticas": {
@@ -3277,6 +3409,146 @@
           }
         },
         "title": "Saldo",
+        "type": "object"
+      },
+      "SancaoOut": {
+        "properties": {
+          "cadastro": {
+            "title": "Cadastro",
+            "type": "string"
+          },
+          "fim": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fim"
+          },
+          "fundamentacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fundamentacao"
+          },
+          "inicio": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inicio"
+          },
+          "link_publicacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Publicacao"
+          },
+          "motivo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo"
+          },
+          "orgao_sancionador": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orgao Sancionador"
+          },
+          "processo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processo"
+          },
+          "situacao": {
+            "title": "Situacao",
+            "type": "string"
+          },
+          "tipo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo"
+          },
+          "uf_orgao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf Orgao"
+          },
+          "valor_multa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Multa"
+          }
+        },
+        "required": [
+          "cadastro",
+          "tipo",
+          "situacao",
+          "inicio",
+          "fim",
+          "orgao_sancionador",
+          "uf_orgao",
+          "fundamentacao",
+          "processo",
+          "valor_multa",
+          "motivo",
+          "link_publicacao"
+        ],
+        "title": "SancaoOut",
         "type": "object"
       },
       "SessaoOut": {
@@ -5822,6 +6094,125 @@
         "summary": "Detalhe da emenda",
         "tags": [
           "emendas"
+        ]
+      }
+    },
+    "/api/v1/fornecedores/{cnpj}/sancoes": {
+      "get": {
+        "operationId": "comprovante_api_v1_fornecedores__cnpj__sancoes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cnpj",
+            "required": true,
+            "schema": {
+              "title": "Cnpj",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comprovante"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Comprovante de consulta",
+        "tags": [
+          "fornecedores e sanções"
+        ]
+      }
+    },
+    "/api/v1/fornecedores/{cnpj}/sancoes.csv": {
+      "get": {
+        "operationId": "comprovante_csv_api_v1_fornecedores__cnpj__sancoes_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cnpj",
+            "required": true,
+            "schema": {
+              "title": "Cnpj",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Comprovante (CSV)",
+        "tags": [
+          "fornecedores e sanções"
+        ]
+      }
+    },
+    "/api/v1/fornecedores/{cnpj}/sancoes/consultar": {
+      "post": {
+        "operationId": "consultar_api_v1_fornecedores__cnpj__sancoes_consultar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cnpj",
+            "required": true,
+            "schema": {
+              "title": "Cnpj",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enfileirado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Solicitar nova consulta de sanções",
+        "tags": [
+          "fornecedores e sanções"
         ]
       }
     },

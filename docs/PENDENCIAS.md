@@ -19,6 +19,7 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P14 | Central de integrações e busca de municípios na interface (API pronta na etapa 03) | etapa 05 |
 | P16 | Retenção: exclusão lógica e expurgo de arquivos após `retention_until` (job agendado) | etapa 15 |
 | P17 | Antivírus/sandbox para uploads (ex.: ClamAV) — avaliar custo de memória na VPS | antes de produção |
+| P18 | Verificar em fonte oficial a adoção do **CNPJ alfanumérico** pela Receita Federal (norma de 2024 com vigência prevista para 2026); hoje todas as restrições aceitam só 14 dígitos | integrações e cadastros |
 | P15 | Formato textual dos valores e datas da CGU e critério de fim da paginação (OpenAPI só diz `string`) — confirmar com a 1ª resposta real | etapa 04 (depende de P2) |
 | P6 | Encarregado (DPO), política de privacidade, termos, RIPD | produção |
 | P7 | Tipografia final | 05 |

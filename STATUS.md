@@ -23,7 +23,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 06 | prompts/06-dossie.md | 05 | Em andamento — backend concluído e testado; telas em implementação | branch `etapa-06` | Codex, Gemini — pendentes | testes de API do dossiê (piloto, versionamento, acesso cruzado, upload inválido, Decimal) |
 | 07 | prompts/07-transferencias.md | 04, 06 | Em andamento — backend de convênios concluído; telas pendentes; Transferegov não verificado | branch `etapa-06` | — | `test_convenios.py`; CGU real pendente (P2) |
 | 08 | prompts/08-compras.md | 03, 05 | Em andamento — backend concluído; **PNCP validado com fonte real**; telas pendentes | branch `etapa-06` | Gemini — pendente | `test_pncp_precos.py`, externo PNCP, sincronização real |
-| 09 | prompts/09-compliance.md | 04 | Pendente | | Codex | |
+| 09 | prompts/09-compliance.md | 04 | Em andamento — backend concluído (CGU real pendente — P2); telas pendentes | branch `etapa-06` | Codex — pendente | `test_sancoes.py`, `test_cnpj.py` |
 | 10 | prompts/10-fiscal.md | 03 | Pendente | | — | |
 | 11 | prompts/11-estadual.md | 03, 06 | Pendente | | — | |
 | 12 | prompts/12-ia.md | 06 | Pendente | | Codex | |

@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from sqlalchemy import Connection
 
-from virtusgov.ingestion import cgu, cgu_convenios, core, ibge, pncp
+from virtusgov.ingestion import cgu, cgu_convenios, cgu_sancoes, core, ibge, pncp
 from virtusgov.queue import jobs
 from virtusgov.queue.scheduler import Schedule
 from virtusgov.worker.__main__ import SCHEDULES, JobContext, register
@@ -87,6 +87,25 @@ def _pncp_contratacoes(ctx: JobContext) -> None:
             data_inicial=date.fromisoformat(p["data_inicial"]),
             data_final=date.fromisoformat(p["data_final"]),
             modalidades=[int(m) for m in p["modalidades"]] if p.get("modalidades") else None,
+            job_id=ctx.job.id,
+            triggered_by=uuid.UUID(solicitante) if solicitante else None,
+            heartbeat=ctx.heartbeat,
+        )
+    finally:
+        client.close()
+
+
+@register(cgu_sancoes.JOB_TYPE)
+def _cgu_sancoes(ctx: JobContext) -> None:
+    with ctx.engine.connect() as conn:
+        fonte = core.get_fonte(conn, cgu.SOURCE_CODE)
+    client = cgu.build_client(fonte, os.environ.get("CGU_API_KEY"))
+    try:
+        solicitante = ctx.job.payload.get("solicitado_por")
+        cgu_sancoes.consultar(
+            ctx.engine,
+            client,
+            cnpj=str(ctx.job.payload["cnpj"]),
             job_id=ctx.job.id,
             triggered_by=uuid.UUID(solicitante) if solicitante else None,
             heartbeat=ctx.heartbeat,

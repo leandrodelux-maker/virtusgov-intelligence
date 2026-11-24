@@ -586,6 +586,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fornecedores/{cnpj}/sancoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Comprovante de consulta */
+        get: operations["comprovante_api_v1_fornecedores__cnpj__sancoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fornecedores/{cnpj}/sancoes.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Comprovante (CSV) */
+        get: operations["comprovante_csv_api_v1_fornecedores__cnpj__sancoes_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fornecedores/{cnpj}/sancoes/consultar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solicitar nova consulta de sanções */
+        post: operations["consultar_api_v1_fornecedores__cnpj__sancoes_consultar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integracoes": {
         parameters: {
             query?: never;
@@ -950,6 +1001,24 @@ export interface components {
             /** Codigo */
             codigo: string;
         };
+        /** Comprovante */
+        Comprovante: {
+            /** Cadastros Consultados */
+            cadastros_consultados: string[];
+            /** Cnpj */
+            cnpj: string;
+            consulta: components["schemas"]["Consulta"] | null;
+            /** Fonte */
+            fonte: string;
+            /** Nome Registrado */
+            nome_registrado: string | null;
+            /** Ressalvas */
+            ressalvas: string[];
+            /** Resultado */
+            resultado: string;
+            /** Sancoes */
+            sancoes: components["schemas"]["SancaoOut"][];
+        };
         /** ConciliacaoIn */
         ConciliacaoIn: {
             /** Documento Financeiro */
@@ -966,6 +1035,20 @@ export interface components {
              * @enum {string}
              */
             status: "conciliado" | "divergente";
+        };
+        /** Consulta */
+        Consulta: {
+            /** Concluida Em */
+            concluida_em: string | null;
+            /** Erro */
+            erro: string | null;
+            /**
+             * Iniciada Em
+             * Format: date-time
+             */
+            iniciada_em: string;
+            /** Status */
+            status: string;
         };
         /** ContratacaoOut */
         ContratacaoOut: {
@@ -1345,6 +1428,13 @@ export interface components {
             motivo: string | null;
             /** Pago */
             pago: string | null;
+        };
+        /** Enfileirado */
+        Enfileirado: {
+            /** Enfileirado */
+            enfileirado: boolean;
+            /** Mensagem */
+            mensagem: string;
         };
         /** Estatisticas */
         Estatisticas: {
@@ -1813,6 +1903,33 @@ export interface components {
             observacao: string;
             /** Saldo Municipal */
             saldo_municipal?: string | null;
+        };
+        /** SancaoOut */
+        SancaoOut: {
+            /** Cadastro */
+            cadastro: string;
+            /** Fim */
+            fim: string | null;
+            /** Fundamentacao */
+            fundamentacao: string | null;
+            /** Inicio */
+            inicio: string | null;
+            /** Link Publicacao */
+            link_publicacao: string | null;
+            /** Motivo */
+            motivo: string | null;
+            /** Orgao Sancionador */
+            orgao_sancionador: string | null;
+            /** Processo */
+            processo: string | null;
+            /** Situacao */
+            situacao: string;
+            /** Tipo */
+            tipo: string | null;
+            /** Uf Orgao */
+            uf_orgao: string | null;
+            /** Valor Multa */
+            valor_multa: string | null;
         };
         /** SessaoOut */
         SessaoOut: {
@@ -3184,6 +3301,97 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmendaDetalhe"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    comprovante_api_v1_fornecedores__cnpj__sancoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cnpj: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comprovante"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    comprovante_csv_api_v1_fornecedores__cnpj__sancoes_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cnpj: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    consultar_api_v1_fornecedores__cnpj__sancoes_consultar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cnpj: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enfileirado"];
                 };
             };
             /** @description Validation Error */

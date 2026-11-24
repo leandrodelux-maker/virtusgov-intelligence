@@ -57,3 +57,5 @@
 | E08-1 | 24/11/2026 | Modalidades do PNCP sincronizadas da tabela de domínio oficial (`/pncp/v1/modalidades`) | Códigos não são fixados: a tabela mudou em 2026 (20 modalidades, inclusive internacionais). |
 | E08-2 | 24/11/2026 | HTTP 204 tratado como "sem conteúdo" no cliente comum | Comportamento real do PNCP para recorte sem resultados. |
 | E08-3 | 24/11/2026 | Banco de preços: grupos por unidade normalizada (nunca misturadas), IQR 1,5 com justificativa (≥ 4 valores), amostra < 3 insuficiente, CSV reproduzível (sem carimbo de "agora"; usa `dados_ate`) | Critérios de aceite da etapa 08 e transparência metodológica. |
+| E09-1 | 24/11/2026 | Sanções vinculadas somente por CNPJ validado (DV); registros com documento diferente descartados | "Nenhuma sanção inferida por nome"; teste com homônimo. |
+| E09-2 | 24/11/2026 | Comprovante baseado na última execução por CNPJ (`sync_runs.scope`); sem consulta → "nada a declarar", nunca "nada consta" | Ausência de registros ≠ certidão negativa. |

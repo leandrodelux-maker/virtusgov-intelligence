@@ -134,17 +134,26 @@ def start_run(
     *,
     job_id: uuid.UUID | None,
     triggered_by: uuid.UUID | None,
+    scope: str | None = None,
 ) -> uuid.UUID:
     run_id = new_id()
     with engine.begin() as conn:
         conn.execute(
             text(
                 """
-                INSERT INTO ingestion.sync_runs (id, source_id, dataset, job_id, triggered_by)
-                VALUES (:id, :s, :d, :j, :t)
+                INSERT INTO ingestion.sync_runs
+                    (id, source_id, dataset, job_id, triggered_by, scope)
+                VALUES (:id, :s, :d, :j, :t, :sc)
                 """
             ),
-            {"id": run_id, "s": fonte.id, "d": dataset, "j": job_id, "t": triggered_by},
+            {
+                "id": run_id,
+                "s": fonte.id,
+                "d": dataset,
+                "j": job_id,
+                "t": triggered_by,
+                "sc": scope,
+            },
         )
     return run_id
 
