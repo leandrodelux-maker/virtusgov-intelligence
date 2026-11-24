@@ -37,6 +37,8 @@ x-app-env: &app-env
   STORAGE_ROOT: /data/documents
   MANUTENCAO_CARENCIA_DIAS: ${MANUTENCAO_CARENCIA_DIAS:-30}
   MANUTENCAO_REMOVER_ORFAOS: ${MANUTENCAO_REMOVER_ORFAOS:-false}
+  # Cargas semanais de dados abertos sem chave (CGU download e Transferegov), por UF.
+  DADOS_ABERTOS_UFS: ${DADOS_ABERTOS_UFS:-}
 
 x-api: &api-common
   image: ${VIRTUS_API_IMAGE:?informe a imagem da API (tag fixa)}

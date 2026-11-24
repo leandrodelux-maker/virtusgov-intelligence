@@ -2451,6 +2451,14 @@
             ],
             "title": "Numero"
           },
+          "planos_acao_transferegov": {
+            "description": "Planos de ação de transferência especial com o mesmo código de emenda",
+            "items": {
+              "$ref": "#/components/schemas/PlanoAcaoResumo"
+            },
+            "title": "Planos Acao Transferegov",
+            "type": "array"
+          },
           "proveniencia": {
             "$ref": "#/components/schemas/ProvenienciaFinanceira"
           },
@@ -2519,6 +2527,7 @@
           "proveniencia",
           "documentos",
           "valores_por_fase",
+          "planos_acao_transferegov",
           "repasses_por_favorecido",
           "saldo"
         ],
@@ -3331,6 +3340,82 @@
           "erro"
         ],
         "title": "ExecucaoOut",
+        "type": "object"
+      },
+      "ExecutorPlano": {
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "custeio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custeio"
+          },
+          "investimento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investimento"
+          },
+          "metas": {
+            "items": {
+              "$ref": "#/components/schemas/MetaPlano"
+            },
+            "title": "Metas",
+            "type": "array"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto"
+          }
+        },
+        "required": [
+          "cnpj",
+          "nome",
+          "objeto",
+          "custeio",
+          "investimento",
+          "metas"
+        ],
+        "title": "ExecutorPlano",
         "type": "object"
       },
       "Exportacao": {
@@ -4563,6 +4648,110 @@
         "title": "MetaIn",
         "type": "object"
       },
+      "MetaPlano": {
+        "properties": {
+          "custeio_emenda": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custeio Emenda"
+          },
+          "descricao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
+          },
+          "investimento_emenda": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investimento Emenda"
+          },
+          "meses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meses"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "quantidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantidade"
+          },
+          "sequencial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sequencial"
+          },
+          "unidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade"
+          }
+        },
+        "required": [
+          "sequencial",
+          "nome",
+          "descricao",
+          "unidade",
+          "quantidade",
+          "meses",
+          "custeio_emenda",
+          "investimento_emenda"
+        ],
+        "title": "MetaPlano",
+        "type": "object"
+      },
       "MetricasOperacao": {
         "properties": {
           "banco": {
@@ -5114,6 +5303,35 @@
         "title": "PaginaEventos",
         "type": "object"
       },
+      "PaginaPlanosAcao": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanoAcaoResumo"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Passe em `apos` para a próxima página",
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PaginaPlanosAcao",
+        "type": "object"
+      },
       "PerguntaIn": {
         "additionalProperties": false,
         "properties": {
@@ -5188,6 +5406,338 @@
           "grupos"
         ],
         "title": "Pesquisa",
+        "type": "object"
+      },
+      "PlanoAcaoDetalhe": {
+        "properties": {
+          "ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano"
+          },
+          "beneficiario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficiario"
+          },
+          "beneficiario_cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficiario Cnpj"
+          },
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "codigo_emenda": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Emenda"
+          },
+          "custeio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custeio"
+          },
+          "executores": {
+            "items": {
+              "$ref": "#/components/schemas/ExecutorPlano"
+            },
+            "title": "Executores",
+            "type": "array"
+          },
+          "investimento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investimento"
+          },
+          "modalidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidade"
+          },
+          "motivo_impedimento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Impedimento"
+          },
+          "parlamentar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parlamentar"
+          },
+          "plano_id": {
+            "title": "Plano Id",
+            "type": "integer"
+          },
+          "plano_trabalho": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plano Trabalho"
+          },
+          "programacao_orcamentaria": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Programacao Orcamentaria"
+          },
+          "proveniencia": {
+            "$ref": "#/components/schemas/ProvenienciaFinanceira"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "required": [
+          "plano_id",
+          "codigo",
+          "ano",
+          "codigo_emenda",
+          "parlamentar",
+          "beneficiario_cnpj",
+          "beneficiario",
+          "uf",
+          "situacao",
+          "custeio",
+          "investimento",
+          "proveniencia",
+          "modalidade",
+          "programacao_orcamentaria",
+          "motivo_impedimento",
+          "plano_trabalho",
+          "executores"
+        ],
+        "title": "PlanoAcaoDetalhe",
+        "type": "object"
+      },
+      "PlanoAcaoResumo": {
+        "description": "Plano de ação de transferência especial (\"emenda PIX\") — Transferegov, dados abertos.",
+        "properties": {
+          "ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano"
+          },
+          "beneficiario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficiario"
+          },
+          "beneficiario_cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beneficiario Cnpj"
+          },
+          "codigo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo"
+          },
+          "codigo_emenda": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codigo Emenda"
+          },
+          "custeio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custeio"
+          },
+          "investimento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investimento"
+          },
+          "parlamentar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parlamentar"
+          },
+          "plano_id": {
+            "title": "Plano Id",
+            "type": "integer"
+          },
+          "proveniencia": {
+            "$ref": "#/components/schemas/ProvenienciaFinanceira"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          }
+        },
+        "required": [
+          "plano_id",
+          "codigo",
+          "ano",
+          "codigo_emenda",
+          "parlamentar",
+          "beneficiario_cnpj",
+          "beneficiario",
+          "uf",
+          "situacao",
+          "custeio",
+          "investimento",
+          "proveniencia"
+        ],
+        "title": "PlanoAcaoResumo",
         "type": "object"
       },
       "PlanoComercial": {
@@ -13401,6 +13951,179 @@
         "summary": "Trocar organização ativa",
         "tags": [
           "autenticação"
+        ]
+      }
+    },
+    "/api/v1/transferencias-especiais": {
+      "get": {
+        "operationId": "listar_planos_acao_api_v1_transferencias_especiais_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cnpj",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9A-Z]{12}[0-9]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cnpj"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ano",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1990,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ano"
+            }
+          },
+          {
+            "in": "query",
+            "name": "codigo_emenda",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{8,20}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Codigo Emenda"
+            }
+          },
+          {
+            "in": "query",
+            "name": "apos",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Apos"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaPlanosAcao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Planos de ação de transferências especiais (Transferegov)",
+        "tags": [
+          "emendas"
+        ]
+      }
+    },
+    "/api/v1/transferencias-especiais/{plano_id}": {
+      "get": {
+        "operationId": "detalhar_plano_acao_api_v1_transferencias_especiais__plano_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plano_id",
+            "required": true,
+            "schema": {
+              "title": "Plano Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanoAcaoDetalhe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plano de ação: plano de trabalho, executores (objeto) e metas",
+        "tags": [
+          "emendas"
         ]
       }
     },

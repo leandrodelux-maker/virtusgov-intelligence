@@ -19,6 +19,7 @@ from virtusgov.ingestion import (
     ibge,
     pncp,
     siconfi,
+    transferegov,
 )
 from virtusgov.logging import get_logger
 from virtusgov.mail import build_mailer
@@ -233,7 +234,7 @@ def _cgu_download(ctx: JobContext) -> None:
     """Download oficial de emendas (dados abertos, sem chave), recortado por UF."""
     settings = AppSettings()
     ufs = ctx.job.payload.get("ufs") or [
-        u.strip() for u in settings.cgu_download_ufs.split(",") if u.strip()
+        u.strip() for u in settings.dados_abertos_ufs.split(",") if u.strip()
     ]
     with ctx.engine.connect() as conn:
         fonte = core.get_fonte(conn, cgu_download.SOURCE_CODE)
@@ -254,7 +255,7 @@ def _cgu_download(ctx: JobContext) -> None:
 
 
 def _enfileirar_cgu_download(conn: Connection) -> None:
-    if AppSettings().cgu_download_ufs.strip():
+    if AppSettings().dados_abertos_ufs.strip():
         jobs.enqueue(conn, cgu_download.JOB_TYPE, {}, dedupe_key=cgu_download.JOB_TYPE)
 
 
@@ -263,5 +264,42 @@ SCHEDULES.append(
         name="cgu.download.emendas.semanal",
         every=timedelta(days=7),
         enqueue=_enfileirar_cgu_download,
+    )
+)
+
+
+@register(transferegov.JOB_TYPE)
+def _transferegov(ctx: JobContext) -> None:
+    """Planos de ação das transferências especiais (API pública, sem chave), por UF."""
+    ufs = ctx.job.payload.get("ufs") or [
+        u.strip() for u in AppSettings().dados_abertos_ufs.split(",") if u.strip()
+    ]
+    with ctx.engine.connect() as conn:
+        fonte = core.get_fonte(conn, transferegov.SOURCE_CODE)
+    client = transferegov.build_client(fonte)
+    try:
+        solicitante = ctx.job.payload.get("solicitado_por")
+        transferegov.sincronizar(
+            ctx.engine,
+            client,
+            ufs=[str(u) for u in ufs],
+            job_id=ctx.job.id,
+            triggered_by=uuid.UUID(solicitante) if solicitante else None,
+            heartbeat=ctx.heartbeat,
+        )
+    finally:
+        client.close()
+
+
+def _enfileirar_transferegov(conn: Connection) -> None:
+    if AppSettings().dados_abertos_ufs.strip():
+        jobs.enqueue(conn, transferegov.JOB_TYPE, {}, dedupe_key=transferegov.JOB_TYPE)
+
+
+SCHEDULES.append(
+    Schedule(
+        name="transferegov.especiais.semanal",
+        every=timedelta(days=7),
+        enqueue=_enfileirar_transferegov,
     )
 )

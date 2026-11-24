@@ -1814,6 +1814,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transferencias-especiais": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Planos de ação de transferências especiais (Transferegov) */
+        get: operations["listar_planos_acao_api_v1_transferencias_especiais_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transferencias-especiais/{plano_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plano de ação: plano de trabalho, executores (objeto) e metas */
+        get: operations["detalhar_plano_acao_api_v1_transferencias_especiais__plano_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/visao-geral": {
         parameters: {
             query?: never;
@@ -2546,6 +2580,11 @@ export interface components {
             localidade_do_gasto: string | null;
             /** Numero */
             numero: string | null;
+            /**
+             * Planos Acao Transferegov
+             * @description Planos de ação de transferência especial com o mesmo código de emenda
+             */
+            planos_acao_transferegov: components["schemas"]["PlanoAcaoResumo"][];
             proveniencia: components["schemas"]["ProvenienciaFinanceira"];
             /**
              * Repasses Por Favorecido
@@ -2830,6 +2869,21 @@ export interface components {
             status: string;
             /** Vistos */
             vistos: number;
+        };
+        /** ExecutorPlano */
+        ExecutorPlano: {
+            /** Cnpj */
+            cnpj: string | null;
+            /** Custeio */
+            custeio: string | null;
+            /** Investimento */
+            investimento: string | null;
+            /** Metas */
+            metas: components["schemas"]["MetaPlano"][];
+            /** Nome */
+            nome: string | null;
+            /** Objeto */
+            objeto: string | null;
         };
         /** Exportacao */
         Exportacao: {
@@ -3216,6 +3270,25 @@ export interface components {
             /** Meta */
             meta?: string | null;
         };
+        /** MetaPlano */
+        MetaPlano: {
+            /** Custeio Emenda */
+            custeio_emenda: string | null;
+            /** Descricao */
+            descricao: string | null;
+            /** Investimento Emenda */
+            investimento_emenda: string | null;
+            /** Meses */
+            meses: number | null;
+            /** Nome */
+            nome: string | null;
+            /** Quantidade */
+            quantidade: string | null;
+            /** Sequencial */
+            sequencial: number | null;
+            /** Unidade */
+            unidade: string | null;
+        };
         /** MetricasOperacao */
         MetricasOperacao: {
             /** Banco */
@@ -3403,6 +3476,16 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** PaginaPlanosAcao */
+        PaginaPlanosAcao: {
+            /** Items */
+            items: components["schemas"]["PlanoAcaoResumo"][];
+            /**
+             * Next Cursor
+             * @description Passe em `apos` para a próxima página
+             */
+            next_cursor: number | null;
+        };
         /** PerguntaIn */
         PerguntaIn: {
             /** Dossie Id */
@@ -3424,6 +3507,73 @@ export interface components {
             };
             /** Ressalvas */
             ressalvas: string[];
+        };
+        /** PlanoAcaoDetalhe */
+        PlanoAcaoDetalhe: {
+            /** Ano */
+            ano: number | null;
+            /** Beneficiario */
+            beneficiario: string | null;
+            /** Beneficiario Cnpj */
+            beneficiario_cnpj: string | null;
+            /** Codigo */
+            codigo: string | null;
+            /** Codigo Emenda */
+            codigo_emenda: string | null;
+            /** Custeio */
+            custeio: string | null;
+            /** Executores */
+            executores: components["schemas"]["ExecutorPlano"][];
+            /** Investimento */
+            investimento: string | null;
+            /** Modalidade */
+            modalidade: string | null;
+            /** Motivo Impedimento */
+            motivo_impedimento: string | null;
+            /** Parlamentar */
+            parlamentar: string | null;
+            /** Plano Id */
+            plano_id: number;
+            /** Plano Trabalho */
+            plano_trabalho: {
+                [key: string]: unknown;
+            } | null;
+            /** Programacao Orcamentaria */
+            programacao_orcamentaria: string | null;
+            proveniencia: components["schemas"]["ProvenienciaFinanceira"];
+            /** Situacao */
+            situacao: string | null;
+            /** Uf */
+            uf: string | null;
+        };
+        /**
+         * PlanoAcaoResumo
+         * @description Plano de ação de transferência especial ("emenda PIX") — Transferegov, dados abertos.
+         */
+        PlanoAcaoResumo: {
+            /** Ano */
+            ano: number | null;
+            /** Beneficiario */
+            beneficiario: string | null;
+            /** Beneficiario Cnpj */
+            beneficiario_cnpj: string | null;
+            /** Codigo */
+            codigo: string | null;
+            /** Codigo Emenda */
+            codigo_emenda: string | null;
+            /** Custeio */
+            custeio: string | null;
+            /** Investimento */
+            investimento: string | null;
+            /** Parlamentar */
+            parlamentar: string | null;
+            /** Plano Id */
+            plano_id: number;
+            proveniencia: components["schemas"]["ProvenienciaFinanceira"];
+            /** Situacao */
+            situacao: string | null;
+            /** Uf */
+            uf: string | null;
         };
         /** PlanoComercial */
         PlanoComercial: {
@@ -7863,6 +8013,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_planos_acao_api_v1_transferencias_especiais_get: {
+        parameters: {
+            query?: {
+                cnpj?: string | null;
+                uf?: string | null;
+                ano?: number | null;
+                codigo_emenda?: string | null;
+                apos?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaPlanosAcao"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detalhar_plano_acao_api_v1_transferencias_especiais__plano_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plano_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanoAcaoDetalhe"];
                 };
             };
             /** @description Validation Error */

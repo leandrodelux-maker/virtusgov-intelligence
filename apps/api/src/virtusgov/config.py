@@ -52,9 +52,10 @@ class AppSettings(BaseSettings):
     # remoção de arquivos órfãos (desligada por padrão: só relata; ver runbook de incidentes).
     manutencao_carencia_dias: int = 30
     manutencao_remover_orfaos: bool = False
-    # Recorte do download oficial de emendas da CGU (siglas ou códigos IBGE separados por
-    # vírgula, ex.: "GO"). Vazio: o agendamento semanal não roda.
-    cgu_download_ufs: str = ""
+    # UFs monitoradas nas cargas semanais de dados abertos sem chave (download de emendas da
+    # CGU e transferências especiais do Transferegov): siglas ou códigos IBGE separados por
+    # vírgula, ex.: "GO". Vazio: os agendamentos semanais não rodam.
+    dados_abertos_ufs: str = ""
 
     @model_validator(mode="after")
     def _exigir_segredos_fora_de_dev(self) -> Self:
@@ -105,10 +106,14 @@ class Settings(AppSettings):
     clamav_port: int = 3310
 
     # Assistente IA (etapa 12). Sem provedor: modo extrativo, sem envio a terceiros e sem custo.
-    ia_provedor: Literal["nenhum", "anthropic"] = "nenhum"
+    ia_provedor: Literal["nenhum", "anthropic", "openai", "gemini"] = "nenhum"
     ia_modelo: str = "claude-opus-5-5"
     ia_esforco: Literal["low", "medium", "high", "xhigh", "max"] = "high"
     anthropic_api_key: SecretStr | None = None
+    # Adaptadores P23 (contratos oficiais verificados em 24/11/2026; sem validação real até haver
+    # chave e autorização de custo).
+    openai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
     ia_max_tokens: int = 16_000
     ia_timeout_segundos: float = 120.0
 
@@ -116,8 +121,15 @@ class Settings(AppSettings):
     def _exigir_mfa_fora_de_dev(self) -> Self:
         if self.app_env in {"staging", "production"} and self.mfa_encryption_key is None:
             raise ValueError("MFA_ENCRYPTION_KEY é obrigatório em staging/produção")
-        if self.ia_provedor == "anthropic" and self.anthropic_api_key is None:
-            raise ValueError("IA_PROVEDOR=anthropic exige ANTHROPIC_API_KEY")
+        chaves = {
+            "anthropic": self.anthropic_api_key,
+            "openai": self.openai_api_key,
+            "gemini": self.gemini_api_key,
+        }
+        if self.ia_provedor in chaves and chaves[self.ia_provedor] is None:
+            raise ValueError(
+                f"IA_PROVEDOR={self.ia_provedor} exige {self.ia_provedor.upper()}_API_KEY"
+            )
         return self
 
     @property

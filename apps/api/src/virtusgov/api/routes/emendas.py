@@ -113,9 +113,62 @@ class RepasseFavorecido(BaseModel):
     proveniencia: ProvenienciaFinanceira
 
 
+class MetaPlano(BaseModel):
+    sequencial: int | None
+    nome: str | None
+    descricao: str | None
+    unidade: str | None
+    quantidade: Decimal | None
+    meses: int | None
+    custeio_emenda: Decimal | None
+    investimento_emenda: Decimal | None
+
+
+class ExecutorPlano(BaseModel):
+    cnpj: str | None
+    nome: str | None
+    objeto: str | None
+    custeio: Decimal | None
+    investimento: Decimal | None
+    metas: list[MetaPlano]
+
+
+class PlanoAcaoResumo(BaseModel):
+    """Plano de ação de transferência especial ("emenda PIX") — Transferegov, dados abertos."""
+
+    plano_id: int
+    codigo: str | None
+    ano: int | None
+    codigo_emenda: str | None
+    parlamentar: str | None
+    beneficiario_cnpj: str | None
+    beneficiario: str | None
+    uf: str | None
+    situacao: str | None
+    custeio: Decimal | None
+    investimento: Decimal | None
+    proveniencia: ProvenienciaFinanceira
+
+
+class PlanoAcaoDetalhe(PlanoAcaoResumo):
+    modalidade: str | None
+    programacao_orcamentaria: str | None
+    motivo_impedimento: str | None
+    plano_trabalho: dict[str, Any] | None
+    executores: list[ExecutorPlano]
+
+
+class PaginaPlanosAcao(BaseModel):
+    items: list[PlanoAcaoResumo]
+    next_cursor: int | None = Field(description="Passe em `apos` para a próxima página")
+
+
 class EmendaDetalhe(EmendaResumo):
     documentos: list[DocumentoFinanceiroOut]
     valores_por_fase: ValoresPorFase
+    planos_acao_transferegov: list[PlanoAcaoResumo] = Field(
+        description="Planos de ação de transferência especial com o mesmo código de emenda"
+    )
     repasses_por_favorecido: list[RepasseFavorecido] = Field(
         description="Até 500, mais recentes primeiro; valor recebido NÃO é saldo"
     )
@@ -391,11 +444,16 @@ def detalhar_emenda(emenda_id: uuid.UUID, request: Request, info: Sessao) -> Eme
             ),
             {"a": emenda_id},
         ).all()
+        planos = conn.execute(
+            text(_PLANO_SQL + " WHERE p.amendment_code = :c ORDER BY p.plan_id DESC LIMIT 200"),
+            {"c": r.code},
+        ).all()
     resumo = _resumo(r, None)
     return EmendaDetalhe(
         **resumo.model_dump(),
         documentos=[_documento(d) for d in docs if (d.phase or d.link_phase)],
         valores_por_fase=fases,
+        planos_acao_transferegov=[_plano_resumo(p) for p in planos],
         repasses_por_favorecido=[
             RepasseFavorecido(
                 ano_mes=x.year_month,
@@ -438,3 +496,122 @@ def obter_documento(
     if r is None:
         raise ApiError(404, "Documento não encontrado na base consolidada.")
     return _documento(r)
+
+
+# ================================================================== transferências especiais
+
+_PLANO_SQL = """
+    SELECT p.*, src.name AS fonte, sr.fetched_at, sr.version
+      FROM public_data.special_transfer_plans p
+      LEFT JOIN public_data.source_records sr ON sr.id = p.source_record_id
+      LEFT JOIN public_data.sources src ON src.id = sr.source_id
+"""
+
+
+def _plano_resumo(p: Row[Any]) -> PlanoAcaoResumo:
+    return PlanoAcaoResumo(
+        plano_id=p.plan_id,
+        codigo=p.plan_code,
+        ano=p.year,
+        codigo_emenda=p.amendment_code,
+        parlamentar=p.parliamentarian,
+        beneficiario_cnpj=p.beneficiary_cnpj,
+        beneficiario=p.beneficiary_name,
+        uf=p.uf,
+        situacao=p.situation,
+        custeio=p.costing_amount,
+        investimento=p.investment_amount,
+        proveniencia=_prov(p),
+    )
+
+
+def _dec(v: Any) -> Decimal | None:
+    return None if v in (None, "") else Decimal(str(v))
+
+
+@router.get(
+    "/transferencias-especiais",
+    response_model=PaginaPlanosAcao,
+    summary="Planos de ação de transferências especiais (Transferegov)",
+)
+def listar_planos_acao(
+    request: Request,
+    info: Sessao,
+    cnpj: Annotated[str | None, Query(pattern=PADRAO_CNPJ)] = None,
+    uf: Annotated[str | None, Query(pattern=r"^[A-Za-z]{2}$")] = None,
+    ano: Annotated[int | None, Query(ge=1990, le=2100)] = None,
+    codigo_emenda: Annotated[str | None, Query(pattern=r"^[0-9]{8,20}$")] = None,
+    apos: Annotated[int | None, Query(ge=1)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> PaginaPlanosAcao:
+    with session_tx(request, info) as conn:
+        rows = conn.execute(
+            text(
+                _PLANO_SQL
+                + """
+             WHERE (CAST(:cnpj AS text) IS NULL OR p.beneficiary_cnpj = :cnpj)
+               AND (CAST(:uf AS text) IS NULL OR p.uf = upper(:uf))
+               AND (CAST(:ano AS int) IS NULL OR p.year = :ano)
+               AND (CAST(:em AS text) IS NULL OR p.amendment_code = :em
+                    OR (length(:em) = 8 AND right(p.amendment_code, 8) = :em))
+               AND (CAST(:apos AS bigint) IS NULL OR p.plan_id < :apos)
+             ORDER BY p.plan_id DESC
+             LIMIT :lim
+            """
+            ),
+            {
+                "cnpj": cnpj,
+                "uf": uf,
+                "ano": ano,
+                "em": codigo_emenda,
+                "apos": apos,
+                "lim": limit + 1,
+            },
+        ).all()
+    items = [_plano_resumo(p) for p in rows[:limit]]
+    return PaginaPlanosAcao(
+        items=items, next_cursor=rows[limit - 1].plan_id if len(rows) > limit else None
+    )
+
+
+@router.get(
+    "/transferencias-especiais/{plano_id}",
+    response_model=PlanoAcaoDetalhe,
+    summary="Plano de ação: plano de trabalho, executores (objeto) e metas",
+)
+def detalhar_plano_acao(plano_id: int, request: Request, info: Sessao) -> PlanoAcaoDetalhe:
+    with session_tx(request, info) as conn:
+        p = conn.execute(text(_PLANO_SQL + " WHERE p.plan_id = :i"), {"i": plano_id}).first()
+    if p is None:
+        raise ApiError(404, "Plano de ação não encontrado na base consolidada.")
+    executores = [
+        ExecutorPlano(
+            cnpj=e.get("cnpj_executor"),
+            nome=e.get("nome_executor"),
+            objeto=e.get("objeto_executor"),
+            custeio=_dec(e.get("vl_custeio_executor")),
+            investimento=_dec(e.get("vl_investimento_executor")),
+            metas=[
+                MetaPlano(
+                    sequencial=m.get("sequencial_meta"),
+                    nome=m.get("nome_meta"),
+                    descricao=m.get("desc_meta"),
+                    unidade=m.get("un_medida_meta"),
+                    quantidade=_dec(m.get("qt_uniade_meta")),
+                    meses=m.get("qt_meses_meta"),
+                    custeio_emenda=_dec(m.get("vl_custeio_emenda_especial_meta")),
+                    investimento_emenda=_dec(m.get("vl_investimento_emenda_especial_meta")),
+                )
+                for m in e.get("metas") or []
+            ],
+        )
+        for e in p.executors or []
+    ]
+    return PlanoAcaoDetalhe(
+        **_plano_resumo(p).model_dump(),
+        modalidade=p.modality,
+        programacao_orcamentaria=p.budget_program,
+        motivo_impedimento=p.impediment_reason,
+        plano_trabalho=p.work_plan,
+        executores=executores,
+    )

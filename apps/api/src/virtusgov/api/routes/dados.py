@@ -17,7 +17,7 @@ from virtusgov import audit
 from virtusgov.api.context import SessionInfo, auth, session_tx
 from virtusgov.api.errors import ApiError
 from virtusgov.api.schemas import Entrada
-from virtusgov.ingestion import cgu, cgu_download, ibge, pncp, siconfi
+from virtusgov.ingestion import cgu, cgu_download, ibge, pncp, siconfi, transferegov
 from virtusgov.ingestion.ibge import normalize_name
 from virtusgov.queue import jobs
 
@@ -32,6 +32,7 @@ JOB_POR_FONTE = {
     pncp.SOURCE_CODE: pncp.JOB_TYPE,
     siconfi.SOURCE_CODE: siconfi.JOB_TYPE,
     cgu_download.SOURCE_CODE: cgu_download.JOB_TYPE,
+    transferegov.SOURCE_CODE: transferegov.JOB_TYPE,
 }
 
 
@@ -297,7 +298,7 @@ def sincronizar(
                 periodo=body.periodo,
                 anexo=body.anexo,
             )
-        if codigo == cgu_download.SOURCE_CODE and not body.ufs:
+        if codigo in (cgu_download.SOURCE_CODE, transferegov.SOURCE_CODE) and not body.ufs:
             raise ApiError(422, "Informe as UFs do recorte para o download de emendas da CGU.")
         if codigo == cgu.SOURCE_CODE:
             if body.ano is None:

@@ -156,6 +156,7 @@ def limpar_dados_publicos(admin_engine: Engine) -> None:
             "DELETE FROM public_data.agreements",
             "DELETE FROM public_data.document_links",
             "DELETE FROM public_data.amendment_documents",
+            "DELETE FROM public_data.special_transfer_plans",
             "DELETE FROM public_data.amendments",
             "DELETE FROM public_data.financial_documents",
             "DELETE FROM public_data.beneficiary_aliases",

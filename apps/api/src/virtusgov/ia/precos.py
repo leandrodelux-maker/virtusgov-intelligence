@@ -1,9 +1,14 @@
 """Tabela de preços (USD por milhão de tokens) para estimar e registrar custo.
 
-Fonte: tabela de preços de primeira parte da Anthropic conforme referência consultada em
-24/11/2026 (registrada em docs/evidencias/2026-11-24-etapa-12-ia.md). Confirmar na página
-oficial de preços antes de produção. Modelo fora da tabela não é chamado (custo desconhecido
-= sem limite verificável).
+Fontes consultadas em 24/11/2026 (evidências em docs/evidencias):
+- Anthropic: tabela de preços de primeira parte (etapa 12);
+- OpenAI: https://developers.openai.com/api/docs/pricing ("Short context" = até 272 mil tokens
+  de entrada; o contexto enviado pelo assistente é muito menor);
+- Gemini: https://ai.google.dev/gemini-api/docs/pricing — gemini-3.8-flash custa US$ 0,75 /
+  US$ 3,75 até 31/12/2026 e US$ 1,50 / US$ 7,50 a partir de 01/01/2027; usamos o valor MAIOR
+  (conservador para o limite de gasto). Saída inclui tokens de raciocínio ("thinking").
+Confirmar na página oficial antes de produção. Modelo fora da tabela não é chamado (custo
+desconhecido = sem limite verificável).
 """
 
 from decimal import Decimal
@@ -17,8 +22,15 @@ PRECOS_USD_POR_MTOK: dict[str, tuple[Decimal, Decimal]] = {
     "claude-sonnet-5": (Decimal("2.00"), Decimal("10.00")),
     # Haiku 5.5: preço para prompts de até 100 mil tokens (o contexto enviado é bem menor).
     "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50")),
+    "gpt-6.2-astra": (Decimal("8.00"), Decimal("40.00")),
+    "gpt-6.2-sol": (Decimal("2.00"), Decimal("10.00")),
+    "gemini-3.8-flash": (Decimal("1.50"), Decimal("7.50")),
 }
-_MAIS_CARO = max(PRECOS_USD_POR_MTOK.values(), key=lambda p: p[1])
+# Reserva para modelo servido fora da tabela: só acontece no fallback de recusa do servidor da
+# Anthropic (OpenAI e Gemini são chamados apenas com modelo da tabela).
+_MAIS_CARO = max(
+    (v for k, v in PRECOS_USD_POR_MTOK.items() if k.startswith("claude-")), key=lambda p: p[1]
+)
 
 
 def conhecido(modelo: str) -> bool:
