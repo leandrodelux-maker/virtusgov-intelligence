@@ -10,7 +10,7 @@ import { problemaDe } from "@/lib/api";
 import { useMunicipios } from "@/lib/consultas";
 import { comAno } from "@/lib/exercicio";
 import { normalizarTexto } from "@/lib/formatacao";
-import { PAGINAS_BUSCA } from "@/lib/navegacao";
+import { paginasBuscaVisiveis } from "@/lib/navegacao";
 import { useAdiado } from "@/lib/use-adiado";
 import { useTema } from "@/lib/tema";
 
@@ -29,10 +29,13 @@ export function PaletaComandos({
   aberta,
   aoFechar,
   ano,
+  adminPlataforma,
 }: {
   aberta: boolean;
   aoFechar: () => void;
   ano: number | null;
+  /** Páginas exclusivas da plataforma só aparecem para o administrador global. */
+  adminPlataforma: boolean;
 }) {
   return (
     <Dialogo
@@ -43,12 +46,20 @@ export function PaletaComandos({
       semCabecalho
       className="max-w-xl"
     >
-      <ConteudoPaleta aoFechar={aoFechar} ano={ano} />
+      <ConteudoPaleta aoFechar={aoFechar} ano={ano} adminPlataforma={adminPlataforma} />
     </Dialogo>
   );
 }
 
-function ConteudoPaleta({ aoFechar, ano }: { aoFechar: () => void; ano: number | null }) {
+function ConteudoPaleta({
+  aoFechar,
+  ano,
+  adminPlataforma,
+}: {
+  aoFechar: () => void;
+  ano: number | null;
+  adminPlataforma: boolean;
+}) {
   const router = useRouter();
   const { escuro, definir } = useTema();
   const [termo, setTermo] = useState("");
@@ -57,7 +68,7 @@ function ConteudoPaleta({ aoFechar, ano }: { aoFechar: () => void; ano: number |
   const municipios = useMunicipios(termoAdiado, "", { limite: 8, habilitada: buscaMunicipios });
 
   const normalizado = normalizarTexto(termo);
-  const paginas = PAGINAS_BUSCA.filter((pagina) =>
+  const paginas = paginasBuscaVisiveis(adminPlataforma).filter((pagina) =>
     [pagina.rotulo, pagina.descricao ?? "", ...(pagina.termos ?? [])].some((texto) =>
       normalizarTexto(texto).includes(normalizado),
     ),

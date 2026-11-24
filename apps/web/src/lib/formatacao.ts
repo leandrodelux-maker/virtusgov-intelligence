@@ -62,6 +62,30 @@ export function formatarPercentual(valor: string | null | undefined): string {
   return `${decimalBr.format(valor.trim() as Intl.StringNumericLiteral)}%`;
 }
 
+const dolar = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 6,
+});
+
+/**
+ * Valor em dólares americanos (orçamento e custo do assistente IA): "50.00" → "US$ 50,00";
+ * custos por pergunta mantêm até 6 casas ("0.012345" → "US$ 0,012345"). A moeda fica explícita
+ * no símbolo "US$"; a string decimal vai direto ao Intl (sem float).
+ */
+export function formatarUsd(valor: string | null | undefined): string {
+  if (!temValor(valor)) return NAO_INFORMADO;
+  return dolar.format(valor.trim() as Intl.StringNumericLiteral);
+}
+
+/** Mês de referência ISO ("2026-11-01") → "11/2026". */
+export function formatarMesAno(valor: string | null | undefined): string {
+  if (!valor) return NAO_INFORMADO;
+  const partes = /^(\d{4})-(\d{2})/.exec(valor);
+  return partes ? `${partes[2]}/${partes[1]}` : valor;
+}
+
 /** Data de hoje no horário de Brasília, no formato ISO da API ("2026-11-24"). */
 export function hojeEmBrasilia(agora: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(agora);

@@ -1,13 +1,12 @@
 # Estado do projeto
-**Atualizado:** 24/11/2026 · **Etapa atual:** 13 (em andamento; 12 aguarda esta ordem por dependência) · **Branch:** `etapa-06` (06–11) → `etapa-13`
+**Atualizado:** 24/11/2026 · **Etapa atual:** kit concluído (00–15) — aguardando revisões e itens de produção · **Branch:** histórico linear `etapa-00` → … → `etapa-12` → `etapa-13` → `etapa-14` → `etapa-15` (atual; `main` = etapa 00; sem remote — B2)
 
 ## Resumo
-- **Concluídas:** 00, 01 (P10), 02, 03, 04 (CGU real — P2), 05, 06, 07, 08, 09 (CGU real — P2), 10, 11, 13 (WAHA/SMTP pendentes), 15 (escopo local; publicação pendente — P10/P32). Revisões independentes pendentes conforme a tabela.
-- **Backend concluído, telas pendentes:** 12 (IA — P26) e 14 (SaaS/portal — P27).
+- **Concluídas:** 00–14 (com as ressalvas da tabela: CGU real — P2; provedor de IA real — P25; WAHA — P19) e 15 no escopo local (publicação pendente — P10/P32). **Nenhum deploy feito.** Revisões independentes Codex/Gemini pendentes conforme a tabela.
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens), SICONFI (RREO). CGU: contrato documental validado, integração real pendente de chave (P2).
-- **Próxima ação exata:** telas da IA (P26) e da administração SaaS/portal público (P27); depois revisões independentes (Codex/Gemini) e itens bloqueantes do `docs/CHECKLIST-SEGURANCA.md`.
+- **Próxima ação exata:** revisões independentes (Codex: 02, 04, 06, 09, 12, 15; Gemini: 05, 06, 08, 14) e itens bloqueantes de `docs/CHECKLIST-SEGURANCA.md` (P2 chave CGU, P10/P32 staging Coolify, P6 LGPD, B2 remote/CI). Relatório final: `docs/RELATORIO-FINAL.md`.
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -27,9 +26,9 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 09 | prompts/09-compliance.md | 04 | Concluída (CGU real pendente — P2; revisão Codex pendente) | branch `etapa-06` (backend), `etapa-15` (telas) | Codex — pendente | `test_sancoes.py`, `test_cnpj.py`; tela `/fornecedores` com E2E real (409 real da CGU inativa) |
 | 10 | prompts/10-fiscal.md | 03 | Concluída | branch `etapa-06` (backend), `etapa-15` (telas) | — | `test_siconfi.py`, externo, sincronização real; tela `/fiscal` com E2E real comparando a tela ao JSON da API |
 | 11 | prompts/11-estadual.md | 03, 06 | Concluída (fontes estaduais sem API verificada ficam em importação autorizada) | branch `etapa-06` (backend), `etapa-15` (telas) | — | `test_importacao.py`, `test_api_importacoes.py`; telas `/integracoes/importacoes` com E2E real |
-| 12 | prompts/12-ia.md | 06 | Em andamento — backend concluído (verificações determinísticas, citações validadas, injeção/SSRF/custo); provedor real não validado (P25); telas pendentes (P26) | branch `etapa-12` | Codex — **pendente (obrigatória)** | `test_ia.py` (8), `test_ia_unidades.py` (24); evidência `docs/evidencias/2026-11-24-etapa-12-ia.md` |
+| 12 | prompts/12-ia.md | 06 | Concluída (provedor real não validado — sem chave/autorização de custo, P25; modo extrativo validado) | branch `etapa-12` (backend), `etapa-15` (telas) | Codex — **pendente (obrigatória)** | `test_ia.py` (8), `test_ia_unidades.py` (24); tela `/assistente` com E2E real (pergunta real em modo extrativo, revisão, restauração da configuração) |
 | 13 | prompts/13-alertas.md | 02, 03 | Concluída (WAHA só documentado — P19; SMTP real — P20) | branch `etapa-13` (backend), `etapa-15` (telas) | — | `test_alertas.py` (10), `test_alertas_canais.py` (7); ciclo real no banco dev; telas `/alertas`, `/relatorios`, `/alertas/descadastrar` com E2E real |
-| 14 | prompts/14-saas.md | 02, 05 | Em andamento — backend concluído (limites no banco, mudança de plano, cobrança manual, marca, onboarding, portal com quatro olhos, exportação, encerramento com retenção); telas pendentes (P27) | branch `etapa-14` | Gemini — **pendente (obrigatória)** | `test_saas.py` (6) |
+| 14 | prompts/14-saas.md | 02, 05 | Concluída (ações de impacto validadas só em PG real via testes de API e em E2E simulado) | branch `etapa-14` (backend), `etapa-15` (telas) | Gemini — **pendente (obrigatória)** | `test_saas.py` (7); telas `/configuracoes`, `/configuracoes/publicacoes`, `/administracao`, `/portal/[slug]`, `/solicitar-acesso` com E2E real somente leitura |
 | 15 | prompts/15-deploy.md | 00–06 (MVP) | Concluída no escopo local (artefatos + restauração comprovada em ambiente descartável); build/compose/smoke no ambiente de publicação pendentes (P10, P32); **nenhum deploy feito** | branch `etapa-15` | Codex — **pendente (obrigatória)** | `docs/evidencias/2026-11-24-etapa-15-operacao.md`; `test_operacao.py`; checklist `docs/CHECKLIST-SEGURANCA.md` |
 
 ## Etapa 00 — registro (24/11/2026)

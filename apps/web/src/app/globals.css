@@ -36,6 +36,8 @@
   --success: #1f7a4d;
   --warning: #9a5b00;
   --danger: #b42318;
+  /* Texto sobre --danger (botões de ação destrutiva): >= 4,5:1 nos dois temas. */
+  --danger-foreground: #ffffff;
   --focus-ring: #087e8b;
   /* Véu atrás de diálogos modais. */
   --overlay: rgb(11 20 36 / 0.55);
@@ -60,6 +62,7 @@
   --success: #4ccb8a;
   --warning: #f0b44c;
   --danger: #ff7a6e;
+  --danger-foreground: #0b1424;
   --focus-ring: #36d4bd;
   --overlay: rgb(0 0 0 / 0.65);
 }
@@ -82,6 +85,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-focus-ring: var(--focus-ring);
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);

@@ -126,7 +126,12 @@ function Shell({ sessao, children }: { sessao: SessaoOut; children: ReactNode })
         </div>
 
         <GavetaNavegacao aberta={gavetaAberta} aoFechar={fecharGaveta} sessao={sessao} ano={ano} />
-        <PaletaComandos aberta={paletaAberta} aoFechar={fecharPaleta} ano={ano} />
+        <PaletaComandos
+          aberta={paletaAberta}
+          aoFechar={fecharPaleta}
+          ano={ano}
+          adminPlataforma={sessao.usuario.admin_plataforma}
+        />
       </div>
     </ContextoSessaoAtiva.Provider>
   );

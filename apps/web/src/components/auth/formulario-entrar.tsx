@@ -117,6 +117,12 @@ export function FormularioEntrar() {
         <p className="leading-6 text-muted-foreground">
           O acesso é concedido por convite do administrador da sua organização.
         </p>
+        <p className="leading-6 text-muted-foreground">
+          Sua instituição ainda não usa o VirtusGov?{" "}
+          <Link href="/solicitar-acesso" className="font-medium text-primary underline-offset-4 hover:underline">
+            Solicitar acesso institucional
+          </Link>
+        </p>
       </div>
     </div>
   );

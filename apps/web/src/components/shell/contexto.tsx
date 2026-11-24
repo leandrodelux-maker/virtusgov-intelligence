@@ -53,3 +53,47 @@ export function podeAssinarAlertas(sessao: SessaoOut): boolean {
 export function veEntregasDaOrganizacao(sessao: SessaoOut): boolean {
   return temPermissao(sessao, "auditoria.ler");
 }
+
+// ------------------------------------------------------------------ assistente IA (etapa 12)
+
+/** Fazer perguntas ao assistente: `ia.usar` (o papel leitor não tem). */
+export function podeUsarIA(sessao: SessaoOut): boolean {
+  return temPermissao(sessao, "ia.usar");
+}
+
+/** Habilitar a IA, aceitar a política e definir o orçamento: `ia.configurar` (admin da organização). */
+export function podeConfigurarIA(sessao: SessaoOut): boolean {
+  return temPermissao(sessao, "ia.configurar");
+}
+
+/** Registrar a revisão humana de respostas: `ia.revisar`. */
+export function podeRevisarIA(sessao: SessaoOut): boolean {
+  return temPermissao(sessao, "ia.revisar");
+}
+
+/** Indexar documentos pendentes para o assistente: a API exige `buscas.gerenciar`. */
+export function podeIndexarDocumentos(sessao: SessaoOut): boolean {
+  return temPermissao(sessao, "buscas.gerenciar");
+}
+
+// ------------------------------------------------------------------ conta e portal (etapa 14)
+
+/** Marca, faturas, exportação e encerramento: `organizacao.administrar` (admin da organização). */
+export function podeAdministrarOrganizacao(sessao: SessaoOut): boolean {
+  return temPermissao(sessao, "organizacao.administrar");
+}
+
+/** Preparar rascunhos e enviá-los à revisão: `portal.publicar`. */
+export function podePrepararPublicacao(sessao: SessaoOut): boolean {
+  return temPermissao(sessao, "portal.publicar");
+}
+
+/** Aprovar, rejeitar e retirar publicações: `portal.aprovar` (e não ter preparado a publicação). */
+export function podeAprovarPublicacao(sessao: SessaoOut): boolean {
+  return temPermissao(sessao, "portal.aprovar");
+}
+
+/** Administração da plataforma (global): só o administrador da plataforma. */
+export function ehAdminPlataforma(sessao: SessaoOut): boolean {
+  return sessao.usuario.admin_plataforma;
+}

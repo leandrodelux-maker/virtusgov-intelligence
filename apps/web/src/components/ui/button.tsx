@@ -19,6 +19,8 @@ export const buttonVariants = cva(
         secondary: "border border-input bg-surface text-foreground hover:bg-surface-muted",
         ghost: "text-foreground hover:bg-surface-muted",
         link: "text-primary underline-offset-4 hover:underline",
+        /** Ação destrutiva ou de impacto (sempre precedida de confirmação). */
+        perigo: "bg-danger text-danger-foreground hover:bg-danger/90",
       },
       size: {
         sm: "h-9 px-3",

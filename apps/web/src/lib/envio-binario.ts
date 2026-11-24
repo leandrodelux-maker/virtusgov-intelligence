@@ -14,6 +14,8 @@ export interface OpcoesEnvio {
   sinal?: AbortSignal;
   /** Content-Type do corpo (padrão application/octet-stream). */
   tipoConteudo?: string;
+  /** Método HTTP do contrato (padrão POST; a logo da organização usa PUT). */
+  metodo?: "POST" | "PUT";
 }
 
 function lerJson(texto: string): unknown {
@@ -28,7 +30,7 @@ function lerJson(texto: string): unknown {
 export function enviarBinario<T>(url: string, corpo: Blob, opcoes: OpcoesEnvio): Promise<T> {
   return new Promise<T>((resolver, rejeitar) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", url);
+    xhr.open(opcoes.metodo ?? "POST", url);
     xhr.withCredentials = true;
     xhr.setRequestHeader("Content-Type", opcoes.tipoConteudo ?? "application/octet-stream");
     xhr.setRequestHeader("Accept", "application/json");

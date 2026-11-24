@@ -22,6 +22,10 @@ Estado: autenticação (etapa 02) e shell + dashboards (etapa 05) implementados;
 | `/fornecedores` | CNPJ com DV, sanções por CNPJ, comprovante "nada a declarar ≠ certidão", status da fonte |
 | `/fiscal` | RREO por exercício/bimestre/anexo, unidade, per capita com população do exercício, série (ECharts + tabela), entregas |
 | `/integracoes/importacoes`, `/integracoes/importacoes/[id]` | Envio CSV, mapeamento, relatório de validação, revisão humana com nota |
+| `/assistente` | Pergunta (dossiê opcional), resposta com verificações, citações, lacunas, alertas e custo; histórico e revisão; política e orçamento |
+| `/configuracoes`, `/configuracoes/publicacoes` | Assinatura e uso, faturas, marca, implantação, exportação, encerramento; publicações com projeção e quatro olhos |
+| `/administracao` | Planos, organizações (plano, status, faturas, encerramento), solicitações, operação |
+| `/portal/[slug]`, `/portal/[slug]/[publicacao]`, `/solicitar-acesso` (públicas) | Portal com marca da organização; solicitação institucional |
 | `/alertas` (abas eventos/assinaturas/entregas), `/relatorios`, `/alertas/descadastrar` (pública) | Opt-in, WhatsApp desligado com motivo, registro de entregas, relatório por período com fontes e hash |
 | `/convenios`, `/convenios/[id]` | Filtros na URL, selo de dias até o fim da vigência, alerta de datas incoerentes, valores separados, linha do tempo |
 
@@ -41,7 +45,7 @@ Componentes base em `apps/web/src/components/ui/` (button, input, label, field-e
 - Token `--primary` claro ajustado para `#077A87` (contraste AA sobre o fundo); `#087E8B` mantido na marca e no foco.
 - Falta `favicon.ico`.
 - Trilha de três níveis truncada no detalhe do lote de importação em 1440 px.
-- Telas ainda inexistentes: assistente IA (P26) e administração SaaS/portal público (P27).
+- Etapas 12 e 14: `docs/capturas/etapa-12-14/` (assistente IA, configurações, publicações, portal público, solicitação de acesso, administração SaaS). Pontos a revisar: densidade da resposta da IA, barras de uso, zona de perigo do encerramento, portal com cor da organização (contraste automático branco/preto).
 - Capturas de página inteira mostram faixa vazia acima do cabeçalho fixo (artefato da captura; conferir no navegador).
 - Dossiê: a API não devolve o conteúdo do plano/metas/lançamentos; as abas mostram só o registrado na sessão e avisam isso (limitação de contrato, não visual).
 - `/seguranca/mfa` usa o layout de autenticação mesmo quando aberta do painel (até existir o shell da etapa 05).

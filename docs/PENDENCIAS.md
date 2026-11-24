@@ -33,8 +33,8 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P23 | Adaptadores OpenAI e Gemini para o assistente (interface pronta; validar contrato oficial antes) | IA (12) |
 | P24 | Busca textual insensível a acento (extensão `unaccent` + configuração de busca própria); hoje "combustivel" não encontra "combustível" | IA (12) |
 | P25 | Validação real do provedor Anthropic com chave da organização e autorização para custo (1 pergunta de teste com evidência datada) | IA (12) |
-| P26 | Telas do assistente IA (configuração/política, pergunta com verificações e citações, histórico e revisão) | interface (12) |
-| P27 | Telas de administração SaaS (planos, organizações, faturas, solicitações), conta da organização (assinatura/uso, marca, implantação, exportação, encerramento), publicações e portal público | interface (14) |
+| ~~P26~~ | ~~Telas do assistente IA~~ — resolvido: `/assistente` com E2E real | — |
+| ~~P27~~ | ~~Telas SaaS/conta/publicações/portal~~ — resolvido (E2E real somente leitura; ações de impacto em E2E simulado) | — |
 | P28 | Exportação assíncrona (> 200 MB) e expurgo pós-encerramento automatizado (junto com P16) | operação |
 | P29 | Prazo mínimo de 90 dias antes do expurgo após encerramento é política INICIAL — confirmar com o encarregado/jurídico (P6) | LGPD |
 | P30 | Preços dos planos comerciais (hoje nulos = contrato); cobrança permanece manual | comercial |
@@ -42,3 +42,5 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P32 | Repetir build das imagens, smoke test e ensaio de restauração NO ambiente de publicação (staging Coolify); medir RTO | operação (15; com P10) |
 | P33 | Alertador externo (uptime, disco, falha de backup) ligado às métricas de `/admin/operacao` | operação (15) |
 | P34 | Renovar periodicamente digests/SHAs fixados (postgres, Actions) — ex.: Renovate/Dependabot após haver remote | manutenção |
+| P35 | Contrato: slug da própria organização, leitura autenticada da logo, listagem de faturas por organização (admin), quem preparou a publicação, listagem de usuários para a plataforma | interface (14) |
+| P36 | Decidir se o portal público deve ser indexado por buscadores (hoje `noindex`) | produto |

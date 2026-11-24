@@ -1,6 +1,15 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Telas das etapas 12 e 14 — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| `pnpm lint` / `pnpm typecheck` / `pnpm build` | aprovados (0 avisos); lockfile inalterado |
+| Playwright com API simulada (subagente) | 409: 227 aprovados, 182 pulados (API real sem credenciais + mobile sem navegador), 0 falhas; defeito real corrigido: `onClose` do diálogo fechava a gaveta-mãe |
+| Smoke test local | **aprovado** (11 verificações, CSP ativo) |
+| **Playwright E2E real** (produção + CSP + API + PostgreSQL 17.12 dev) | 1ª execução: 345 aprovados, **2 falhas** (seletor ambíguo "Modo extrativo" no teste da IA — erro do teste, resposta real correta); corrigido → spec da IA 27/27 real; **execução completa final: 409 testes, 347 aprovados, 62 pulados por desenho, 0 falhas** |
+| Estado do banco dev após o E2E | configuração de IA restaurada (desabilitada, orçamento 0, custo 0); nenhuma ação de impacto executada |
+
 ## Telas das etapas 08–11 e 13 + CSP — 24/11/2026
 | Verificação | Resultado |
 |---|---|

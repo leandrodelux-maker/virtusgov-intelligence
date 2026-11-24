@@ -6,6 +6,7 @@ import {
   ClipboardList,
   FileChartColumn,
   FolderOpen,
+  Globe,
   Handshake,
   Landmark,
   LayoutDashboard,
@@ -126,7 +127,13 @@ export const NAVEGACAO: GrupoNavegacao[] = [
         descricao: "Eventos verificáveis, assinaturas (opt-in) e registro de entregas",
         termos: ["notificações", "assinaturas", "e-mail", "whatsapp", "eventos", "entregas"],
       },
-      { rotulo: "Assistente IA", icone: Sparkles },
+      {
+        rotulo: "Assistente IA",
+        href: "/assistente",
+        icone: Sparkles,
+        descricao: "Perguntas com citações verificadas, histórico e revisão humana",
+        termos: ["ia", "inteligência artificial", "perguntas", "citações", "política", "revisão"],
+      },
       {
         rotulo: "Relatórios",
         href: "/relatorios",
@@ -139,7 +146,13 @@ export const NAVEGACAO: GrupoNavegacao[] = [
   {
     titulo: "Plataforma",
     itens: [
-      { rotulo: "Configurações", icone: Settings },
+      {
+        rotulo: "Configurações",
+        href: "/configuracoes",
+        icone: Settings,
+        descricao: "Assinatura e uso, faturas, marca, implantação, exportação e encerramento",
+        termos: ["plano", "assinatura", "faturas", "marca", "logo", "exportação", "encerramento", "conta"],
+      },
       {
         rotulo: "Central de integrações",
         href: "/integracoes",
@@ -147,7 +160,14 @@ export const NAVEGACAO: GrupoNavegacao[] = [
         descricao: "Fontes oficiais, status e execuções",
         termos: ["fontes", "sincronização", "ibge", "cgu", "importações"],
       },
-      { rotulo: "Administração SaaS", icone: ShieldCheck, somenteAdminPlataforma: true },
+      {
+        rotulo: "Administração SaaS",
+        href: "/administracao",
+        icone: ShieldCheck,
+        descricao: "Planos, organizações, solicitações de acesso e operação",
+        termos: ["plataforma", "planos", "organizações", "faturas", "solicitações", "onboarding", "métricas"],
+        somenteAdminPlataforma: true,
+      },
     ],
   },
 ];
@@ -182,6 +202,7 @@ export interface Subpagina {
   termos?: string[];
   /** Rótulo do passo de detalhe (sub-rotas dinâmicas, ex.: /integracoes/importacoes/{id}). */
   detalhe?: string;
+  somenteAdminPlataforma?: boolean;
 }
 
 export const SUBPAGINAS: Subpagina[] = [
@@ -202,13 +223,34 @@ export const SUBPAGINAS: Subpagina[] = [
     termos: ["importar", "csv", "sislog", "fns", "investsus", "emendas estaduais", "revisão"],
     detalhe: "Lote de importação",
   },
+  {
+    // Sem item próprio na navegação (ESPECIFICACAO.md não o lista): o portal público faz parte
+    // da configuração da organização (marca + publicações revisadas).
+    rotulo: "Publicações do portal",
+    href: "/configuracoes/publicacoes",
+    pai: "/configuracoes",
+    icone: Globe,
+    descricao: "Resumos de dossiês para o portal público, com revisão por outra pessoa",
+    termos: ["portal público", "publicar", "transparência", "quatro olhos", "aprovação"],
+  },
 ];
 
+export interface PaginaBusca {
+  rotulo: string;
+  href: string;
+  icone: LucideIcon;
+  descricao?: string;
+  termos?: string[];
+  somenteAdminPlataforma?: boolean;
+}
+
 /** Páginas para a busca global: itens da navegação e subpáginas. */
-export const PAGINAS_BUSCA: { rotulo: string; href: string; icone: LucideIcon; descricao?: string; termos?: string[] }[] = [
-  ...PAGINAS,
-  ...SUBPAGINAS,
-];
+export const PAGINAS_BUSCA: PaginaBusca[] = [...PAGINAS, ...SUBPAGINAS];
+
+/** Páginas da busca global visíveis para o usuário (sem as exclusivas da plataforma). */
+export function paginasBuscaVisiveis(adminPlataforma: boolean): PaginaBusca[] {
+  return PAGINAS_BUSCA.filter((pagina) => !pagina.somenteAdminPlataforma || adminPlataforma);
+}
 
 /** O item está ativo para o caminho atual? (inclui sub-rotas, ex.: /emendas/{id}) */
 export function itemAtivo(href: string, caminho: string): boolean {

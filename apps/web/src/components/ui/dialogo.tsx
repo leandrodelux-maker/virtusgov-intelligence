@@ -65,7 +65,11 @@ export function Dialogo({
       ref={ref}
       aria-labelledby={idTitulo}
       aria-describedby={descricao ? idDescricao : undefined}
-      onClose={aoFechar}
+      // o React propaga onClose pela árvore: um diálogo aninhado (ex.: confirmação dentro de uma
+      // gaveta) não pode fechar o diálogo que o contém
+      onClose={(evento) => {
+        if (evento.target === evento.currentTarget) aoFechar();
+      }}
       // clique no véu (fora do conteúdo) fecha
       onClick={(evento) => {
         if (evento.target === evento.currentTarget) aoFechar();

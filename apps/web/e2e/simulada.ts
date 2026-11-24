@@ -2,6 +2,8 @@ import type { Page, Route } from "@playwright/test";
 
 import { validarCnpj } from "../src/lib/cnpj";
 
+import { criarSimulacaoSaas, type OpcoesSaas } from "./simulada-saas";
+
 /**
  * API SIMULADA no navegador (page.route) para os testes "(API simulada)": só exercita a
  * interface. TODOS os dados abaixo são FIXTURES rotuladas ("FIXTURE"/"SINTÉTICO") — nunca
@@ -17,6 +19,7 @@ export const CNPJ_SINTETICO = "99999999000191";
 /** CNPJ da organização fixture (caso piloto de FONTES.md: FMS Moiporá). */
 export const CNPJ_ORGANIZACAO = "11804208000180";
 
+/** Permissões por papel como em core.role_permissions (migrações 0002, 0012, 0013 e 0014). */
 const PERMISSOES = {
   admin_org: [
     "alertas.receber",
@@ -24,16 +27,22 @@ const PERMISSOES = {
     "buscas.gerenciar",
     "convites.gerenciar",
     "dados.ler",
+    "ia.configurar",
+    "ia.revisar",
+    "ia.usar",
     "membros.gerenciar",
     "membros.ler",
+    "organizacao.administrar",
     "organizacao.ler",
+    "portal.aprovar",
+    "portal.publicar",
   ],
-  analista: ["alertas.receber", "buscas.gerenciar", "dados.ler", "organizacao.ler"],
+  analista: ["alertas.receber", "buscas.gerenciar", "dados.ler", "ia.usar", "organizacao.ler", "portal.publicar"],
   leitor: ["alertas.receber", "dados.ler", "organizacao.ler"],
 } as const;
 export type PapelFixture = keyof typeof PERMISSOES;
 
-export function sessaoFixture(papel: PapelFixture = "admin_org") {
+export function sessaoFixture(papel: PapelFixture = "admin_org", adminPlataforma = false) {
   return {
     csrf_token: CSRF_FIXTURE,
     expira_em: null,
@@ -44,7 +53,7 @@ export function sessaoFixture(papel: PapelFixture = "admin_org") {
     papel,
     permissoes: [...PERMISSOES[papel]],
     usuario: {
-      admin_plataforma: false,
+      admin_plataforma: adminPlataforma,
       email: "fixture@example.invalid",
       id: "00000000-0000-7000-8000-00000000f1f1",
       mfa_ativo: true,
@@ -373,6 +382,10 @@ type Tratador = (route: Route, req: RequisicaoRegistrada) => Promise<void> | voi
 
 export interface OpcoesSimulacao {
   papel?: PapelFixture;
+  /** Usuário administrador da plataforma (área /administracao). */
+  adminPlataforma?: boolean;
+  /** Estado inicial do assistente IA na organização fixture. */
+  ia?: OpcoesSaas["ia"];
   /** Tratadores extras, avaliados antes dos padrões: chave "MÉTODO /caminho" (exata). */
   rotas?: Record<string, Tratador>;
 }
@@ -413,7 +426,12 @@ interface LoteSimulado {
  * cabeçalhos) para conferir parâmetros, corpo e CSRF.
  */
 export async function simularApi(page: Page, opcoes: OpcoesSimulacao = {}) {
-  const sessao = sessaoFixture(opcoes.papel);
+  const sessao = sessaoFixture(opcoes.papel, opcoes.adminPlataforma);
+  const tratarSaas = criarSimulacaoSaas(
+    { papel: sessao.papel, permissoes: sessao.permissoes, adminPlataforma: Boolean(opcoes.adminPlataforma), ia: opcoes.ia },
+    json,
+    problema,
+  );
   const requisicoes: RequisicaoRegistrada[] = [];
   const lotes: LoteSimulado[] = [];
   const assinaturas: Record<string, unknown>[] = [];
@@ -433,7 +451,9 @@ export async function simularApi(page: Page, opcoes: OpcoesSimulacao = {}) {
     if (extra) return extra(route, registro);
 
     const escrita = ["POST", "PUT", "PATCH", "DELETE"].includes(registro.metodo);
-    if (escrita && url.pathname !== "/api/v1/alertas/descadastrar" && registro.cabecalhos["x-csrf-token"] !== CSRF_FIXTURE) {
+    // rotas públicas (sem sessão) não usam o token CSRF da sessão
+    const publica = ["/api/v1/alertas/descadastrar", "/api/v1/onboarding/solicitacoes"].includes(url.pathname);
+    if (escrita && !publica && registro.cabecalhos["x-csrf-token"] !== CSRF_FIXTURE) {
       return problema(route, 403, "Token CSRF inválido.", "csrf_invalido");
     }
 
@@ -722,6 +742,8 @@ export async function simularApi(page: Page, opcoes: OpcoesSimulacao = {}) {
         body: "Detectado em (Brasília);Tipo\n",
       });
     }
+
+    if (await tratarSaas(route, registro)) return;
 
     return problema(route, 404, `Rota não simulada: ${p}`);
   });

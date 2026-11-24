@@ -43,3 +43,40 @@ export function converterValorBrasileiro(
   }
   return { ok: true, valor: `${inteiros}.${centavos}` };
 }
+
+// ------------------------------------------------------------------ comparação exata
+
+const DECIMAL_NAO_NEGATIVO = /^(\d+)(?:\.(\d+))?$/;
+
+/** Dois decimais não negativos ("12.5", "100", 7) na mesma escala, como BigInt (sem float). */
+function emEscala(a: string | number, b: string | number): [bigint, bigint] | null {
+  const pa = DECIMAL_NAO_NEGATIVO.exec(String(a).trim());
+  const pb = DECIMAL_NAO_NEGATIVO.exec(String(b).trim());
+  if (!pa || !pb) return null;
+  const casas = Math.max(pa[2]?.length ?? 0, pb[2]?.length ?? 0);
+  const escalar = (inteiro: string, fracao = "") => BigInt(`${inteiro}${fracao.padEnd(casas, "0")}`);
+  return [escalar(pa[1] ?? "0", pa[2]), escalar(pb[1] ?? "0", pb[2])];
+}
+
+/**
+ * Compara decimais não negativos recebidos da API como texto (ex.: gasto e orçamento em USD):
+ * -1, 0 ou 1; null se algum não for decimal. Exato (BigInt), nunca por Number/parseFloat.
+ */
+export function compararDecimais(a: string | number, b: string | number): -1 | 0 | 1 | null {
+  const par = emEscala(a, b);
+  if (!par) return null;
+  const [x, y] = par;
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+/**
+ * Percentual inteiro (arredondado para baixo) de `uso` sobre `limite`, para barras de uso.
+ * Calculado em BigInt; null quando o limite é zero ou algum valor não é decimal.
+ */
+export function percentualDecimal(uso: string | number, limite: string | number): number | null {
+  const par = emEscala(uso, limite);
+  if (!par) return null;
+  const [x, y] = par;
+  if (y === BigInt(0)) return null;
+  return Number((x * BigInt(100)) / y);
+}

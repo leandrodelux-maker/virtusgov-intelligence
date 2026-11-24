@@ -33,7 +33,9 @@ export const PAGINAS_PRINCIPAIS = [
   { rotulo: "Municípios", caminho: "/municipios", titulo: "Municípios brasileiros" },
   { rotulo: "Dossiês", caminho: "/dossies", titulo: "Dossiês de recursos" },
   { rotulo: "Alertas", caminho: "/alertas", titulo: "Alertas" },
+  { rotulo: "Assistente IA", caminho: "/assistente", titulo: "Assistente IA documental" },
   { rotulo: "Relatórios", caminho: "/relatorios", titulo: "Relatório de alertas por período" },
+  { rotulo: "Configurações", caminho: "/configuracoes", titulo: "Configurações da organização" },
   {
     rotulo: "Central de integrações",
     caminho: "/integracoes",
@@ -42,12 +44,7 @@ export const PAGINAS_PRINCIPAIS = [
 ] as const;
 
 /** Módulos futuros: aparecem desabilitados, com "Em breve". */
-export const MODULOS_FUTUROS = [
-  "Transferências",
-  "Planos de trabalho",
-  "Assistente IA",
-  "Configurações",
-] as const;
+export const MODULOS_FUTUROS = ["Transferências", "Planos de trabalho"] as const;
 
 /**
  * Devolve a navegação principal visível: a barra lateral no desktop ou a gaveta (aberta aqui)
