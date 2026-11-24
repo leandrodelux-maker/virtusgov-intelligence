@@ -3,7 +3,29 @@
 ## Pré-requisitos
 - Python 3.14 via uv (`uv python install 3.14`), uv 0.13.x.
 - Node ≥ 24 (contêineres usam Node 26 LTS) e pnpm 12.23.0 (`npm i -g pnpm@12.23.0`).
-- Docker Desktop com WSL2 ativo para compose e para os testes `db`.
+- PostgreSQL 17: **sem Docker**, use o PostgreSQL portátil abaixo; com Docker, use o compose.
+
+## PostgreSQL 17 portátil (sem Docker, Windows)
+Binários oficiais EDB 17.12 extraídos em `%LOCALAPPDATA%\virtusgov-tools\pg17` (sem instalação, sem admin).
+Dois clusters, porque papéis valem para o cluster inteiro e os testes redefinem as senhas dos papéis:
+| Perfil | Porta | Uso | Configuração |
+|---|---|---|---|
+| `dev` | 127.0.0.1:54317 | executar API/worker localmente | `.env` (raiz, não versionado) |
+| `teste` | 127.0.0.1:54318 | testes `db` (bancos descartáveis) | `.env.test.local` (gerado, não versionado) |
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\postgres-portatil.ps1 -Acao inicializar -Perfil dev
+powershell -ExecutionPolicy Bypass -File scripts\postgres-portatil.ps1 -Acao iniciar -Perfil dev
+powershell -ExecutionPolicy Bypass -File scripts\postgres-portatil.ps1 -Acao inicializar -Perfil teste   # gera .env.test.local
+powershell -ExecutionPolicy Bypass -File scripts\postgres-portatil.ps1 -Acao iniciar -Perfil teste
+powershell -ExecutionPolicy Bypass -File scripts\postgres-portatil.ps1 -Acao parar -Perfil dev           # status | parar
+```
+Banco de desenvolvimento (uma vez): crie o banco, aplique `infra/postgres/roles.sql` com `psql -v` (mesmas
+variáveis do `infra/postgres/init/10-roles.sh`) e rode `uv run alembic upgrade head` com as variáveis do `.env`.
+
+**Banco remoto:** para apontar a aplicação a um PostgreSQL 17 remoto, edite no `.env` as URLs
+`MIGRATION_DATABASE_URL`, `DATABASE_URL`, `INGESTION_DATABASE_URL` e `BACKUP_DATABASE_URL`
+(host, porta, senhas). Os testes `db` **nunca** usam banco remoto: o fixture recusa hosts não locais.
 
 ## Backend (apps/api)
 ```bash

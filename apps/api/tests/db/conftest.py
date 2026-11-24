@@ -23,8 +23,21 @@ from sqlalchemy.engine import URL
 from virtusgov.db.engine import make_engine
 
 API_DIR = Path(__file__).resolve().parents[2]
-ROLES_SQL = API_DIR.parents[1] / "infra" / "postgres" / "roles.sql"
+REPO_DIR = API_DIR.parents[1]
+ROLES_SQL = REPO_DIR / "infra" / "postgres" / "roles.sql"
+ENV_TEST_LOCAL = REPO_DIR / ".env.test.local"  # gerado por scripts/postgres-portatil.ps1
 ROLE_NAMES = ("migrator", "runtime", "ingestion", "backup")
+
+
+def _test_database_url() -> str | None:
+    if value := os.environ.get("TEST_DATABASE_URL"):
+        return value
+    if ENV_TEST_LOCAL.exists():
+        for line in ENV_TEST_LOCAL.read_text(encoding="utf-8").splitlines():
+            key, _, value = line.partition("=")
+            if key.strip() == "TEST_DATABASE_URL" and value.strip():
+                return value.strip()
+    return None
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -35,7 +48,7 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 @pytest.fixture(scope="session")
 def admin_url() -> URL:
-    raw = os.environ.get("TEST_DATABASE_URL")
+    raw = _test_database_url()
     if not raw:
         pytest.skip("TEST_DATABASE_URL ausente: testes de banco NÃO executados")
     url = make_url(raw)

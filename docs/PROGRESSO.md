@@ -1,6 +1,13 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 01 concluída
+- Usuário autorizou PostgreSQL portátil e decidiu seguir sem Docker neste computador (publicação em outro ambiente).
+- `scripts/postgres-portatil.ps1`: clusters `dev` (54317) e `teste` (54318), só loopback, scram-sha-256.
+- `.env` local gerado (senhas aleatórias, não versionado); `.env.test.local` para os testes.
+- 12 testes `db` aprovados em PG 17.12 real; bootstrap real com `psql` + `alembic` CLI; fumaça API/worker.
+- Defeito corrigido (TDD): worker sem handlers reivindicava qualquer job.
+
 ## 24/11/2026 — Etapa 01 (branch `etapa-01`)
 - Ambiente: Python 3.14.10 instalado via uv; pnpm 12.23.0 (npm global do usuário); Node 24.21 local.
 - **Bloqueio B1**: Docker Desktop não inicia (`LxssManager` desativado, sem admin). Download dos binários

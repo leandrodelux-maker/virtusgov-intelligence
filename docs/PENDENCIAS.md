@@ -4,7 +4,7 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 ## Bloqueios (exigem intervenção humana)
 | ID | Bloqueio | Impacto | Como resolver |
 |---|---|---|---|
-| B1 | **Docker Desktop não inicia**: o serviço Windows `LxssManager` (WSL) está *Disabled*; a sessão não tem privilégio de administrador | Sem PostgreSQL 17: testes `db` (migrações, papéis, fila, RLS), `docker compose up` e build de imagens não podem ser executados | Em PowerShell **como administrador**: `Set-Service LxssManager -StartupType Manual; Start-Service LxssManager` e reabrir o Docker Desktop. Alternativa: autorizar o uso dos binários portáteis oficiais do PostgreSQL 17.12 (EDB) já baixados em `%LOCALAPPDATA%\virtusgov-tools\dl\pg.zip` (a execução foi bloqueada pela política de permissões desta sessão) |
+| ~~B1~~ | **Resolvido para dev/testes em 24/11/2026**: PostgreSQL 17.12 portátil autorizado pelo usuário (`scripts/postgres-portatil.ps1`). Docker segue indisponível neste computador **por decisão do usuário** — imagens e compose serão validados no ambiente de publicação (P10). Registro original: **Docker Desktop não inicia**: o serviço Windows `LxssManager` (WSL) está *Disabled*; a sessão não tem privilégio de administrador | Sem PostgreSQL 17: testes `db` (migrações, papéis, fila, RLS), `docker compose up` e build de imagens não podem ser executados | Em PowerShell **como administrador**: `Set-Service LxssManager -StartupType Manual; Start-Service LxssManager` e reabrir o Docker Desktop. Alternativa: autorizar o uso dos binários portáteis oficiais do PostgreSQL 17.12 (EDB) já baixados em `%LOCALAPPDATA%\virtusgov-tools\dl\pg.zip` (a execução foi bloqueada pela política de permissões desta sessão) |
 | B2 | Sem remote GitHub / autorização de push | CI não executa | Criar repositório privado e autorizar push |
 
 ## Pendências
@@ -16,4 +16,5 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P6 | Encarregado (DPO), política de privacidade, termos, RIPD | produção |
 | P7 | Tipografia final | 05 |
 | P8 | Domínio, SMTP, projeto Coolify de staging | e-mail (02), deploy (15) |
-| P9 | Executar os 12 testes `db` da etapa 01 assim que B1 for resolvido | conclusão plena da 01 |
+| ~~P9~~ | ~~Executar os 12 testes `db`~~ — executados: 12/12 aprovados | — |
+| P10 | Build das imagens e `docker compose up` no ambiente de publicação (Docker indisponível aqui) | etapa 15 |

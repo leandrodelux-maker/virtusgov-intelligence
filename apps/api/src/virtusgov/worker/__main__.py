@@ -45,8 +45,14 @@ class Worker:
         self._stop = True
 
     def run_once(self) -> bool:
-        """Processa no máximo um job. Retorna True se processou algum."""
-        types = list(HANDLERS) or None
+        """Processa no máximo um job. Retorna True se processou algum.
+
+        Só reivindica tipos com handler registrado: sem handlers, não consome a fila
+        (evita gastar tentativas de jobs que outro worker saberia processar).
+        """
+        if not HANDLERS:
+            return False
+        types = list(HANDLERS)
         with self.engine.begin() as conn:
             jobs.reap_expired(conn)
             job = jobs.claim(conn, self.worker_id, types=types)

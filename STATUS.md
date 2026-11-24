@@ -1,12 +1,12 @@
 # Estado do projeto
-**Atualizado:** 24/11/2026 · **Etapa atual:** 01 (parcialmente concluída) · **Branch:** `etapa-01`
+**Atualizado:** 24/11/2026 · **Etapa atual:** 02 (a iniciar) · **Branch:** `etapa-01` (concluída)
 
 ## Resumo
-- **Concluídas:** 00.
-- **Parcialmente concluídas:** 01 — código, migração, fila, contratos, web, Docker/compose/CI implementados e verificados *sem banco*; **12 testes de banco, `docker compose up` e build de imagens NÃO executados** (bloqueio B1).
-- **Bloqueios:** B1 — Docker Desktop não inicia (serviço `LxssManager`/WSL desativado; sessão sem admin) e execução de PostgreSQL portátil negada pela política de permissões. B2 — sem remote/push (CI não roda).
+- **Concluídas:** 00, 01 (01 com ressalva: build de imagens e `docker compose up` ficam para o ambiente de publicação — P10, decisão do usuário).
+- **Parcialmente concluídas:** nenhuma.
+- **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** nenhuma (ver `docs/INTEGRACOES-VALIDADAS.md`).
-- **Próxima ação exata:** resolver B1 (ver `docs/PENDENCIAS.md`) → `cd apps/api && TEST_DATABASE_URL=... uv run pytest -q` (12 testes `db` devem passar, 0 pulados) → `docker compose up --build` → marcar 01 como Concluída → iniciar `prompts/02-seguranca.md` em `etapa-02`.
+- **Próxima ação exata:** iniciar `prompts/02-seguranca.md` na branch `etapa-02` (a partir de `etapa-01`). Antes, garantir os clusters portáteis no ar: `scripts/postgres-portatil.ps1 -Acao iniciar -Perfil dev|teste`.
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -15,7 +15,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | Etapa | Prompt | Depende de | Status | Branch/commit | Revisão (REVISOES.md) | Evidência |
 |---|---|---|---|---|---|---|
 | 00 | prompts/00-inicio.md | — | Concluída | branch `etapa-00` (commit inicial do repositório) | — | docs/adr/0001-arquitetura.md, docs/roadmap.md, docs/contratos/0001-convencoes-api.md, docs/evidencias/2026-11-24-etapa-00.md |
-| 01 | prompts/01-fundacao.md | 00 | Parcialmente concluída (testes `db` pendentes — B1) | branch `etapa-01` | — | docs/RELATORIO-TESTES.md (22 unitários aprovados; 12 `db` não executados) |
+| 01 | prompts/01-fundacao.md | 00 | Concluída (imagens/compose no ambiente de publicação — P10) | branch `etapa-01` | — | docs/RELATORIO-TESTES.md: 35 testes (23 unitários + 12 `db` em PG 17.12 real), bootstrap real, fumaça API/worker |
 | 02 | prompts/02-seguranca.md | 01 | Pendente | | Codex | |
 | 03 | prompts/03-dados.md | 02 | Pendente | | — | |
 | 04 | prompts/04-emendas.md | 03 | Pendente | | Codex | |
@@ -43,7 +43,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 ## Etapa 01 — registro (24/11/2026)
 **Funcionalidades implementadas:** API FastAPI (`/api/v1/saude/vivo`, `/api/v1/saude/pronto`), erros RFC 9457 em PT-BR, `X-Request-Id`, logs JSON redigidos, configuração por ambiente (`SecretStr`), engine psycopg com pool 5; Alembic como `virtus_migrator` → `SET ROLE virtus_owner`; migração 0001 (schemas core/public_data/workspace/ingestion/audit, `ingestion.jobs`, `dead_letters`, `schedules`, `audit.events` append-only com trigger, grants mínimos); `infra/postgres/roles.sql` (5 papéis) + init do container; fila PostgreSQL (SKIP LOCKED, lease, fencing, dedupe, backoff com jitter, dead letter, reaper); scheduler com advisory lock; worker com SIGTERM; export OpenAPI determinístico → `packages/contracts` (tipos + cliente openapi-fetch); web Next.js 16.4 (tokens de design, PT-BR, status real da API, cabeçalhos de segurança, standalone); Dockerfiles não-root; `compose.yaml` (dev) e `compose.prod.yaml` (sem portas do banco, rede interna, limites de memória, logs rotacionados); CI com Actions fixadas por SHA.
 
-**Testes executados:** ruff, ruff format, mypy strict, 22 testes unitários (inclui validação de SQL com parser PostgreSQL 17 via pglast), `pnpm lint`/`typecheck`/`build`, verificação do contrato TS, `docker compose config` (dev e prod), pip-audit (66 pacotes) e pnpm audit: **todos aprovados**. **Não executados:** 12 testes `db`, build de imagens, `compose up`, CI remota.
+**Testes executados:** ruff, ruff format, mypy strict, 35 testes (23 unitários + **12 de banco em PostgreSQL 17.12 real**, 0 pulados), bootstrap real (`psql` + `alembic` CLI), fumaça da API (runtime) e do worker (ingestion), `pnpm lint`/`typecheck`/`build`, contrato TS, `docker compose config`, pip-audit e pnpm audit: **todos aprovados**. Defeito encontrado e corrigido no teste de fumaça: worker sem handlers consumia a fila (E01-12). **Não executados:** build de imagens e `compose up` (sem Docker neste computador — P10), CI remota (B2).
 
 **Ambiente:** Python 3.14.10 instalado via uv (isolado); pnpm 12.23.0 instalado no escopo do usuário; Node 24.21 local mantido (E01-1). Emendas ao ADR em `docs/DECISOES-ARQUITETURA.md` (E01-1 a E01-10).
 
@@ -75,7 +75,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | P1 | ~~`git init` e commit da etapa 00 na branch `etapa-00`~~ resolvido em 24/11/2026. Falta criar o repositório privado no GitHub e configurar o remote (push só com autorização) | usuário | push/CI remota |
 | P2 | Revogar a chave CGU antiga e emitir uma nova, guardada fora do Git | usuário | 04 (integração real) |
 | P3 | ~~Python 3.14~~ instalado via uv; Node 24 local mantido, Node 26 nos contêineres (E01-1) — resolvido | — | — |
-| B1 | Docker/WSL indisponível (ver docs/PENDENCIAS.md) | usuário (admin) | conclusão da 01 e testes de banco de todas as etapas |
+| B1 | ~~Docker/WSL indisponível~~ — contornado com PostgreSQL portátil autorizado; imagens/compose → P10 | — | — |
 | P4 | Plano de trabalho da emenda 71100002 (caso piloto) não fornecido | gestor | 06 (conteúdo real) |
 | P5 | Escolher a biblioteca de TOTP e avaliar sua manutenção | etapa 02 | 02 |
 | P6 | Encarregado (DPO), política de privacidade e termos, RIPD do piloto | usuário/jurídico | produção |

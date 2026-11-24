@@ -13,4 +13,6 @@
 | E01-7 | 24/11/2026 | Alembic conecta como `virtus_migrator` e executa `SET ROLE virtus_owner`; tabela de versão em `app_meta` | Objetos sempre pertencem a `virtus_owner`; migrator não é dono direto. |
 | E01-8 | 24/11/2026 | `virtus_backup` com `BYPASSRLS` + `pg_read_all_data`, somente leitura | `pg_dump` falha em tabelas com FORCE RLS sem BYPASSRLS. Credencial de custódia restrita (OPERACAO.md). |
 | E01-9 | 24/11/2026 | Payload de job com chave sensível é **rejeitado** (não redigido) | Redigir silenciosamente corromperia dados; DADOS.md proíbe segredos no payload. |
+| E01-11 | 24/11/2026 | **PostgreSQL 17.12 portátil (EDB) para dev e testes neste computador, em dois clusters** (dev 54317, teste 54318), só em 127.0.0.1 | Docker indisponível (WSL desativado) e usuário optou por não usar Docker aqui; papéis valem para o cluster inteiro e os testes redefinem senhas, então testes não podem compartilhar o cluster de dev. Produção continua em contêiner `postgres:17.12-trixie`. |
+| E01-12 | 24/11/2026 | Worker só reivindica tipos de job com handler registrado | Defeito encontrado no teste de fumaça: sem handlers, consumia qualquer job e gastava tentativas. |
 | E01-10 | 24/11/2026 | GitHub Actions fixadas por **SHA de commit** | Reduz risco de supply chain (tags mutáveis). |
