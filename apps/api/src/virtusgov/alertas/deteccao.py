@@ -9,7 +9,7 @@ Regras (ESPECIFICACAO.md, prompt 13 — "nenhum alerta de dado não confirmado")
 Roda com o papel `virtus_ingestion` (leitura de public_data, escrita só em change_events).
 """
 
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy import Connection, text
 
@@ -21,6 +21,14 @@ FONTE_CONFIRMADA = """
     JOIN public_data.sources src ON src.id = r.source_id
      AND src.status = 'ativo' AND src.contract_verified_at IS NOT NULL
 """
+# P21: só registros buscados depois da marca do tipo (1 h de sobreposição; inserção idempotente)
+# ou de fonte cujo contrato foi verificado depois da marca (passa a valer por inteiro).
+INCREMENTAL = """
+       AND (CAST(:desde AS timestamptz) IS NULL
+            OR r.fetched_at > CAST(:desde AS timestamptz) - interval '1 hour'
+            OR src.contract_verified_at > CAST(:desde AS timestamptz) - interval '1 hour')
+"""
+SEM_MARCA = {"convenio.vigencia"}  # prazo depende do dia, não de registro novo
 
 CONSULTAS: dict[str, str] = {
     "emenda.documento": f"""
@@ -43,7 +51,7 @@ CONSULTAS: dict[str, str] = {
                ad.issue_date
           FROM public_data.amendment_documents ad
           JOIN public_data.amendments a ON a.id = ad.amendment_id
-          {FONTE_CONFIRMADA.format(alias="ad")}
+          {FONTE_CONFIRMADA.format(alias="ad")}{INCREMENTAL}
           LEFT JOIN public_data.financial_documents d ON d.document_code = ad.document_code
           LEFT JOIN public_data.beneficiaries b ON b.cnpj = d.favored_code
         ON CONFLICT (event_key) DO NOTHING
@@ -64,7 +72,7 @@ CONSULTAS: dict[str, str] = {
                CASE WHEN s.publication_link ~ '^https://' THEN s.publication_link END,
                coalesce(s.publication_date, s.start_date)
           FROM public_data.sanctions s
-          {FONTE_CONFIRMADA.format(alias="s")}
+          {FONTE_CONFIRMADA.format(alias="s")}{INCREMENTAL}
           LEFT JOIN public_data.beneficiaries b ON b.cnpj = s.subject_document
         ON CONFLICT (event_key) DO NOTHING
     """,
@@ -88,7 +96,7 @@ CONSULTAS: dict[str, str] = {
                NULL,
                coalesce(g.last_release_date, g.publication_date, g.reference_date)
           FROM public_data.agreements g
-          {FONTE_CONFIRMADA.format(alias="g")}
+          {FONTE_CONFIRMADA.format(alias="g")}{INCREMENTAL}
         ON CONFLICT (event_key) DO NOTHING
     """,
     # Prazo: um evento por limiar (60 e 30 dias) para a MESMA data de fim publicada.
@@ -131,7 +139,7 @@ CONSULTAS: dict[str, str] = {
                    'valor_estimado', n.estimated_total::text, 'publicado_em', n.published_at)),
                NULL, (n.published_at AT TIME ZONE 'America/Sao_Paulo')::date
           FROM public_data.procurement_notices n
-          {FONTE_CONFIRMADA.format(alias="n")}
+          {FONTE_CONFIRMADA.format(alias="n")}{INCREMENTAL}
           LEFT JOIN public_data.procurement_modalities m ON m.id = n.modality_id
         ON CONFLICT (event_key) DO NOTHING
     """,
@@ -141,8 +149,27 @@ CONSULTAS: dict[str, str] = {
 def detectar(conn: Connection, *, hoje: date) -> dict[str, int]:
     """Insere os eventos novos (idempotente). `hoje` é a data local (America/Sao_Paulo)."""
     conn.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": LOCK_ALERTAS})
+    agora = conn.execute(text("SELECT now()")).scalar_one()
+    marcas: dict[str, datetime] = {
+        r.event_type: r.processed_until
+        for r in conn.execute(
+            text("SELECT event_type, processed_until FROM public_data.change_watermarks")
+        )
+    }
     contagem: dict[str, int] = {}
     for tipo, sql in CONSULTAS.items():
-        res = conn.execute(text(sql), {"link_pagamento": LINK_PAGAMENTO, "hoje": hoje})
+        desde = None if tipo in SEM_MARCA else marcas.get(tipo)
+        res = conn.execute(
+            text(sql), {"link_pagamento": LINK_PAGAMENTO, "hoje": hoje, "desde": desde}
+        )
         contagem[tipo] = res.rowcount
+        if tipo not in SEM_MARCA:
+            conn.execute(
+                text(
+                    "INSERT INTO public_data.change_watermarks (event_type, processed_until) "
+                    "VALUES (:t, :a) ON CONFLICT (event_type) DO UPDATE "
+                    "SET processed_until = EXCLUDED.processed_until, updated_at = now()"
+                ),
+                {"t": tipo, "a": agora},
+            )
     return contagem

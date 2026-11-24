@@ -749,6 +749,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dossies/{dossie_id}/documentos/{documento_id}/excluir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Excluir documento (lógico; expurgo só após carência e retenção) */
+        post: operations["excluir_documento_api_v1_dossies__dossie_id__documentos__documento_id__excluir_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dossies/{dossie_id}/documentos/{documento_id}/versoes": {
         parameters: {
             query?: never;
@@ -1375,8 +1392,43 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Exportar os dados da organização (ZIP com JSON e arquivos) */
+        /** Exportar os dados da organização (ZIP com JSON e arquivos; até 200 MB) */
         get: operations["exportar_api_v1_organizacao_exportacao_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/exportacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exportações recentes */
+        get: operations["listar_exportacoes_api_v1_organizacao_exportacoes_get"];
+        put?: never;
+        /** Exportação completa em segundo plano (sem limite de 200 MB; válida por 7 dias) */
+        post: operations["solicitar_exportacao_api_v1_organizacao_exportacoes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizacao/exportacoes/{exportacao_id}/arquivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixar a exportação pronta */
+        get: operations["baixar_exportacao_api_v1_organizacao_exportacoes__exportacao_id__arquivo_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2726,6 +2778,25 @@ export interface components {
             /** Usuario Id */
             usuario_id: string | null;
         };
+        /** ExclusaoDocumentoIn */
+        ExclusaoDocumentoIn: {
+            /** Motivo */
+            motivo: string;
+        };
+        /** ExclusaoDocumentoOut */
+        ExclusaoDocumentoOut: {
+            /**
+             * Excluido Em
+             * Format: date-time
+             */
+            excluido_em: string;
+            /**
+             * Expurgo A Partir De
+             * Format: date
+             * @description Arquivos só são apagados depois da carência E do fim da retenção
+             */
+            expurgo_a_partir_de: string;
+        };
         /** ExecucaoOut */
         ExecucaoOut: {
             /** Alterados */
@@ -2754,6 +2825,34 @@ export interface components {
             status: string;
             /** Vistos */
             vistos: number;
+        };
+        /** Exportacao */
+        Exportacao: {
+            /** Concluida Em */
+            concluida_em: string | null;
+            /** Erro */
+            erro: string | null;
+            /** Expira Em */
+            expira_em: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Sha256 */
+            sha256: string | null;
+            /**
+             * Solicitada Em
+             * Format: date-time
+             */
+            solicitada_em: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pendente" | "processando" | "pronta" | "falha" | "expirada";
+            /** Tamanho Bytes */
+            tamanho_bytes: number | null;
         };
         /** Fatura */
         Fatura: {
@@ -5676,6 +5775,42 @@ export interface operations {
             };
         };
     };
+    excluir_documento_api_v1_dossies__dossie_id__documentos__documento_id__excluir_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExclusaoDocumentoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExclusaoDocumentoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     enviar_versao_api_v1_dossies__dossie_id__documentos__documento_id__versoes_post: {
         parameters: {
             query: {
@@ -6934,6 +7069,77 @@ export interface operations {
                 };
                 content: {
                     "application/zip": unknown;
+                };
+            };
+        };
+    };
+    listar_exportacoes_api_v1_organizacao_exportacoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exportacao"][];
+                };
+            };
+        };
+    };
+    solicitar_exportacao_api_v1_organizacao_exportacoes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Exportacao"];
+                };
+            };
+        };
+    };
+    baixar_exportacao_api_v1_organizacao_exportacoes__exportacao_id__arquivo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

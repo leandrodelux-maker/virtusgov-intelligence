@@ -145,6 +145,7 @@ def limpar_dados_publicos(admin_engine: Engine) -> None:
             # assinaturas referenciam municípios; eventos referenciam registros brutos
             "DELETE FROM workspace.alert_subscriptions",
             "DELETE FROM public_data.change_events",
+            "DELETE FROM public_data.change_watermarks",
             "DELETE FROM public_data.fiscal_observations",
             "DELETE FROM public_data.fiscal_deliveries",
             "DELETE FROM public_data.sanctions",

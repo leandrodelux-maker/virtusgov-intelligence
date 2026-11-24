@@ -5,18 +5,19 @@ from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal
 
 import psycopg
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from virtusgov import audit
+from virtusgov import audit, email_fila
 from virtusgov.api.context import (
     SessionInfo,
     anonymous_tx,
     auth,
     client_ip,
     enforce_rate_limit,
+    engine_of,
     require_permission,
     resolve_session,
     session_tx,
@@ -166,13 +167,15 @@ def _mailer(request: Request) -> Mailer:
 def criar_convite(
     conn: Connection,
     request: Request,
+    tarefas: BackgroundTasks,
     *,
     org_id: uuid.UUID,
     inviter: uuid.UUID,
     email: str,
     papel: str,
 ) -> ConviteOut:
-    """Cria convite (o chamador já validou permissão via contexto/RLS) e envia o link."""
+    """Cria convite (o chamador já validou permissão via contexto/RLS) e enfileira o link na
+    mesma transação; o envio é tentado logo após a resposta e reenviado pelo worker (P13)."""
     settings = settings_of(request)
     conn.execute(
         text(
@@ -218,7 +221,9 @@ def criar_convite(
         text("SELECT name FROM core.organizations WHERE id = :o"), {"o": org_id}
     ).scalar_one()
     link = f"{settings.app_base_url.rstrip('/')}/convite#token={token}"
-    _mailer(request).send(
+    mensagem = email_fila.enfileirar(
+        conn,
+        settings,
         Message(
             to=email,
             subject=f"VirtusGov — convite para {org_name}",
@@ -227,7 +232,11 @@ def criar_convite(
                 f"Para aceitar, use o link abaixo em até 7 dias:\n\n{link}\n\n"
                 "Se você não esperava este convite, ignore esta mensagem."
             ),
-        )
+        ),
+        "convite",
+    )
+    tarefas.add_task(
+        email_fila.enviar, engine_of(request), settings, _mailer(request), ids=[mensagem]
     )
     return ConviteOut(
         id=row.id,
@@ -244,7 +253,9 @@ def criar_convite(
     status_code=status.HTTP_201_CREATED,
     summary="Convidar pessoa",
 )
-def convidar(body: ConviteIn, request: Request, info: OrgSession) -> ConviteOut:
+def convidar(
+    body: ConviteIn, request: Request, info: OrgSession, tarefas: BackgroundTasks
+) -> ConviteOut:
     with session_tx(request, info) as conn:
         require_permission(conn, "convites.gerenciar")
         if info.organization_id is None:  # garantido por auth(require_org=True)
@@ -252,6 +263,7 @@ def convidar(body: ConviteIn, request: Request, info: OrgSession) -> ConviteOut:
         out = criar_convite(
             conn,
             request,
+            tarefas,
             org_id=info.organization_id,
             inviter=info.user_id,
             email=body.email,

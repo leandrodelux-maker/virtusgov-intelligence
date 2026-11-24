@@ -6,11 +6,11 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
 from pydantic import Field
 from sqlalchemy import Connection, text
 
-from virtusgov import audit
+from virtusgov import audit, email_fila
 from virtusgov.api.context import (
     COOKIE_NAME,
     SessionInfo,
@@ -360,7 +360,9 @@ def trocar_organizacao(
     response_model=Mensagem,
     summary="Solicitar redefinição de senha",
 )
-def solicitar_recuperacao(body: RecuperacaoIn, request: Request) -> Mensagem:
+def solicitar_recuperacao(
+    body: RecuperacaoIn, request: Request, tarefas: BackgroundTasks
+) -> Mensagem:
     settings = settings_of(request)
     enforce_rate_limit(request, "recuperacao.ip", client_ip(request), limit=10, window_seconds=3600)
     resposta = Mensagem(
@@ -380,17 +382,20 @@ def solicitar_recuperacao(body: RecuperacaoIn, request: Request) -> Mensagem:
                 "ttl": RESET_TTL_SECONDS,
             },
         ).first()
-        if row is not None:
-            audit.record(
-                conn,
-                "auth.recuperacao_solicitada",
-                object_type="usuario",
-                object_id=row.user_id,
-                request_id=_request_id(request),
-            )
-    if row is not None:
+        if row is None:
+            return resposta
+        audit.record(
+            conn,
+            "auth.recuperacao_solicitada",
+            object_type="usuario",
+            object_id=row.user_id,
+            request_id=_request_id(request),
+        )
         link = f"{settings.app_base_url.rstrip('/')}/redefinir-senha#token={token}"
-        _mailer(request).send(
+        # Fila na mesma transação (P13): a resposta não depende do SMTP; envio logo em seguida.
+        mensagem = email_fila.enfileirar(
+            conn,
+            settings,
             Message(
                 to=row.email,
                 subject="VirtusGov — redefinição de senha",
@@ -400,8 +405,12 @@ def solicitar_recuperacao(body: RecuperacaoIn, request: Request) -> Mensagem:
                     f"Use o link abaixo em até 30 minutos:\n\n{link}\n\n"
                     "Se você não fez este pedido, ignore esta mensagem."
                 ),
-            )
+            ),
+            "redefinicao_senha",
         )
+    tarefas.add_task(
+        email_fila.enviar, engine_of(request), settings, _mailer(request), ids=[mensagem]
+    )
     return resposta
 
 

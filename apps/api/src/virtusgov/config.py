@@ -46,6 +46,13 @@ class AppSettings(BaseSettings):
     waha_api_key: SecretStr | None = None
     waha_session: str = "default"
 
+    # Arquivos privados (volume montado só na API e no worker; o worker faz o expurgo).
+    storage_root: str = "./.dados/documentos"
+    # Manutenção (P12/P16/P28): carência entre a exclusão lógica e o expurgo dos arquivos, e
+    # remoção de arquivos órfãos (desligada por padrão: só relata; ver runbook de incidentes).
+    manutencao_carencia_dias: int = 30
+    manutencao_remover_orfaos: bool = False
+
     @model_validator(mode="after")
     def _exigir_segredos_fora_de_dev(self) -> Self:
         if self.app_env in {"staging", "production"}:
@@ -88,8 +95,7 @@ class Settings(AppSettings):
     # Chave AES-256-GCM (base64 URL-safe, 32 bytes) para o segredo TOTP em repouso.
     mfa_encryption_key: SecretStr | None = None
 
-    # Arquivos privados (volume montado só no backend) e limite de upload.
-    storage_root: str = "./.dados/documentos"
+    # Limite de upload (a raiz dos arquivos privados está em AppSettings).
     upload_max_bytes: int = 20 * 1024 * 1024
 
     # Assistente IA (etapa 12). Sem provedor: modo extrativo, sem envio a terceiros e sem custo.

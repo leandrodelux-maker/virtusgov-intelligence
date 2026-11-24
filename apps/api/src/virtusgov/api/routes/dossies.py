@@ -8,7 +8,7 @@ conciliado e lançamentos locais são grandezas distintas — saldo nunca é inf
 
 import hashlib
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
@@ -328,6 +328,83 @@ def criar_documento(
     return DocumentoDossieOut(
         id=r.id, tipo=r.kind, titulo=r.title, versao_atual=0, retencao_ate=r.retention_until
     )
+
+
+class ExclusaoDocumentoIn(Entrada):
+    motivo: Annotated[str, Field(min_length=5, max_length=500)]
+
+
+class ExclusaoDocumentoOut(BaseModel):
+    excluido_em: datetime
+    expurgo_a_partir_de: date = Field(
+        description="Arquivos só são apagados depois da carência E do fim da retenção"
+    )
+
+
+@router.post(
+    "/{dossie_id}/documentos/{documento_id}/excluir",
+    response_model=ExclusaoDocumentoOut,
+    summary="Excluir documento (lógico; expurgo só após carência e retenção)",
+)
+def excluir_documento(
+    dossie_id: uuid.UUID,
+    documento_id: uuid.UUID,
+    body: ExclusaoDocumentoIn,
+    request: Request,
+    info: OrgSessao,
+) -> ExclusaoDocumentoOut:
+    carencia = settings_of(request).manutencao_carencia_dias
+    with session_tx(request, info) as conn:
+        _escrever(conn)
+        doc = conn.execute(
+            text(
+                "SELECT * FROM workspace.documents WHERE id = :d AND dossier_id = :s "
+                "AND deleted_at IS NULL FOR UPDATE"
+            ),
+            {"d": documento_id, "s": dossie_id},
+        ).first()
+        if doc is None:
+            raise ApiError(404, "Documento não encontrado.")
+        em_uso = conn.execute(
+            text(
+                """
+                SELECT 1 FROM workspace.plans WHERE evidence_document_id = :d
+                UNION ALL SELECT 1 FROM workspace.eligibility_reviews
+                 WHERE evidence_document_id = :d
+                UNION ALL SELECT 1 FROM workspace.execution_entries WHERE document_id = :d
+                LIMIT 1
+                """
+            ),
+            {"d": documento_id},
+        ).first()
+        if em_uso is not None:
+            raise ApiError(
+                409,
+                "O documento é evidência do plano, da elegibilidade ou da execução; "
+                "substitua a evidência antes de excluí-lo.",
+                code="documento_em_uso",
+            )
+        excluido_em = conn.execute(
+            text(
+                "UPDATE workspace.documents SET deleted_at = now() WHERE id = :d "
+                "RETURNING deleted_at"
+            ),
+            {"d": documento_id},
+        ).scalar_one()
+        audit.record(
+            conn,
+            "dossie.documento_excluido",
+            actor=info.user_id,
+            organization=info.organization_id,
+            object_type="documento",
+            object_id=documento_id,
+            request_id=getattr(request.state, "request_id", None),
+            metadata={"motivo": body.motivo.strip(), "retencao_ate": str(doc.retention_until)},
+        )
+    expurgo = excluido_em.date() + timedelta(days=carencia + 1)
+    if doc.retention_until is not None:
+        expurgo = max(expurgo, doc.retention_until + timedelta(days=1))
+    return ExclusaoDocumentoOut(excluido_em=excluido_em, expurgo_a_partir_de=expurgo)
 
 
 async def _ler_corpo(request: Request, limite: int) -> bytes:

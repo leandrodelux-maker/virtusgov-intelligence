@@ -156,6 +156,34 @@ def test_evento_verificavel_deduplicado_e_republicacao(
     assert [(m.change, m.record_version) for m in mudancas] == [("novo", 1), ("alterado", 2)]
 
 
+def test_deteccao_incremental_por_marca(
+    base: Cenario, ingestion_engine: Engine, admin_engine: Engine
+) -> None:
+    """P21: depois da 1ª varredura, só registros buscados após a marca (com 1 h de folga)."""
+    _detectar(ingestion_engine)  # cria as marcas
+    antigo = _contratacao(ingestion_engine, 2)
+    with admin_engine.begin() as c:
+        c.execute(
+            text(
+                "UPDATE public_data.source_records SET fetched_at = now() - interval '3 hours' "
+                "WHERE id = :r"
+            ),
+            {"r": antigo},
+        )
+    _contratacao(ingestion_engine, 3)
+    assert _detectar(ingestion_engine)["pncp.contratacao"] == 1, "só o registro novo"
+    with admin_engine.begin() as c:
+        marca = c.execute(
+            text(
+                "SELECT processed_until FROM public_data.change_watermarks "
+                "WHERE event_type = 'pncp.contratacao'"
+            )
+        ).scalar_one()
+        assert marca is not None
+        c.execute(text("DELETE FROM public_data.change_watermarks"))
+    assert _detectar(ingestion_engine)["pncp.contratacao"] == 1, "sem marca: varredura completa"
+
+
 def test_dado_nao_confirmado_nao_gera_alerta(
     base: Cenario, ingestion_engine: Engine, admin_engine: Engine
 ) -> None:

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -143,7 +143,11 @@ def criar(body: NovaOrganizacaoIn, request: Request, info: AdminSession) -> Orga
     summary="Convidar administrador inicial",
 )
 def convidar(
-    organizacao_id: uuid.UUID, body: ConviteIn, request: Request, info: AdminSession
+    organizacao_id: uuid.UUID,
+    body: ConviteIn,
+    request: Request,
+    info: AdminSession,
+    tarefas: BackgroundTasks,
 ) -> ConviteOut:
     with session_tx(request, info, platform_admin=True) as conn:
         exists = conn.execute(
@@ -155,6 +159,7 @@ def convidar(
         out = criar_convite(
             conn,
             request,
+            tarefas,
             org_id=organizacao_id,
             inviter=info.user_id,
             email=body.email,

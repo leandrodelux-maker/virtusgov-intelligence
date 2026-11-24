@@ -3212,6 +3212,43 @@
         "title": "EventoOut",
         "type": "object"
       },
+      "ExclusaoDocumentoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "motivo": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Motivo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "motivo"
+        ],
+        "title": "ExclusaoDocumentoIn",
+        "type": "object"
+      },
+      "ExclusaoDocumentoOut": {
+        "properties": {
+          "excluido_em": {
+            "format": "date-time",
+            "title": "Excluido Em",
+            "type": "string"
+          },
+          "expurgo_a_partir_de": {
+            "description": "Arquivos só são apagados depois da carência E do fim da retenção",
+            "format": "date",
+            "title": "Expurgo A Partir De",
+            "type": "string"
+          }
+        },
+        "required": [
+          "excluido_em",
+          "expurgo_a_partir_de"
+        ],
+        "title": "ExclusaoDocumentoOut",
+        "type": "object"
+      },
       "ExecucaoOut": {
         "properties": {
           "alterados": {
@@ -3285,6 +3322,100 @@
           "erro"
         ],
         "title": "ExecucaoOut",
+        "type": "object"
+      },
+      "Exportacao": {
+        "properties": {
+          "concluida_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concluida Em"
+          },
+          "erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erro"
+          },
+          "expira_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expira Em"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "solicitada_em": {
+            "format": "date-time",
+            "title": "Solicitada Em",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pendente",
+              "processando",
+              "pronta",
+              "falha",
+              "expirada"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tamanho_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tamanho Bytes"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "solicitada_em",
+          "concluida_em",
+          "expira_em",
+          "tamanho_bytes",
+          "sha256",
+          "erro"
+        ],
+        "title": "Exportacao",
         "type": "object"
       },
       "Fatura": {
@@ -9788,6 +9919,69 @@
         ]
       }
     },
+    "/api/v1/dossies/{dossie_id}/documentos/{documento_id}/excluir": {
+      "post": {
+        "operationId": "excluir_documento_api_v1_dossies__dossie_id__documentos__documento_id__excluir_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "documento_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Documento Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExclusaoDocumentoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExclusaoDocumentoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Excluir documento (lógico; expurgo só após carência e retenção)",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
     "/api/v1/dossies/{dossie_id}/documentos/{documento_id}/versoes": {
       "post": {
         "operationId": "enviar_versao_api_v1_dossies__dossie_id__documentos__documento_id__versoes_post",
@@ -11894,7 +12088,90 @@
             "description": "Successful Response"
           }
         },
-        "summary": "Exportar os dados da organização (ZIP com JSON e arquivos)",
+        "summary": "Exportar os dados da organização (ZIP com JSON e arquivos; até 200 MB)",
+        "tags": [
+          "organização (conta)"
+        ]
+      }
+    },
+    "/api/v1/organizacao/exportacoes": {
+      "get": {
+        "operationId": "listar_exportacoes_api_v1_organizacao_exportacoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Exportacao"
+                  },
+                  "title": "Response Listar Exportacoes Api V1 Organizacao Exportacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Exportações recentes",
+        "tags": [
+          "organização (conta)"
+        ]
+      },
+      "post": {
+        "operationId": "solicitar_exportacao_api_v1_organizacao_exportacoes_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exportacao"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Exportação completa em segundo plano (sem limite de 200 MB; válida por 7 dias)",
+        "tags": [
+          "organização (conta)"
+        ]
+      }
+    },
+    "/api/v1/organizacao/exportacoes/{exportacao_id}/arquivo": {
+      "get": {
+        "operationId": "baixar_exportacao_api_v1_organizacao_exportacoes__exportacao_id__arquivo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exportacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exportacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Baixar a exportação pronta",
         "tags": [
           "organização (conta)"
         ]

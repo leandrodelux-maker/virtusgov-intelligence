@@ -409,7 +409,7 @@ def _recuperar(
     conn: Connection, ctx: _Contexto, res: Resultado, pergunta: str, dossie: Any
 ) -> None:
     # Só letras (com acento) e dígitos: nada de sintaxe de tsquery vinda do usuário.
-    # Busca sensível a acento (configuração `portuguese` sem unaccent) — pendência P24.
+    # Configuração sem acento (migração 0020, P24): "combustivel" encontra "combustível".
     chaves = [re.sub(r"[^0-9a-zà-öø-ÿ]", "", t.lower()) for t in termos(pergunta)]
     chaves = [c for c in chaves if c]
     if not chaves:
@@ -421,7 +421,7 @@ def _recuperar(
           FROM workspace.document_passages p
           JOIN workspace.documents d
             ON d.id = p.document_id AND d.deleted_at IS NULL AND p.version = d.current_version,
-               to_tsquery('portuguese', :expr) q
+               to_tsquery('public_data.portugues_sem_acento', :expr) q
          WHERE p.tsv @@ q
            AND (CAST(:dossie AS uuid) IS NULL OR d.dossier_id = :dossie OR d.kind = 'norma')
          ORDER BY rank DESC, p.document_id, p.ordinal LIMIT :lim

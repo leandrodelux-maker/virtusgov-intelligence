@@ -6,12 +6,15 @@ from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import Connection
 
+from virtusgov import email_fila, manutencao
 from virtusgov.alertas import processamento
 from virtusgov.config import AppSettings
 from virtusgov.ingestion import cgu, cgu_convenios, cgu_sancoes, core, ibge, pncp, siconfi
 from virtusgov.logging import get_logger
+from virtusgov.mail import build_mailer
 from virtusgov.queue import jobs
 from virtusgov.queue.scheduler import Schedule
+from virtusgov.storage import LocalStorage
 from virtusgov.worker.__main__ import SCHEDULES, JobContext, register
 
 log = get_logger(__name__)
@@ -172,4 +175,44 @@ def _enfileirar_alertas(conn: Connection) -> None:
 
 SCHEDULES.append(
     Schedule(name="alertas.processar", every=timedelta(minutes=10), enqueue=_enfileirar_alertas)
+)
+
+
+@register(manutencao.JOB_TYPE)
+def _manutencao(ctx: JobContext) -> None:
+    """Limpeza, expurgo por retenção/encerramento e exportações vencidas (P12, P16, P28)."""
+    settings = AppSettings()
+    manutencao.executar(
+        ctx.engine,
+        LocalStorage(settings.storage_root),
+        carencia_dias=settings.manutencao_carencia_dias,
+        remover_orfaos=settings.manutencao_remover_orfaos,
+        heartbeat=ctx.heartbeat,
+    )
+
+
+def _enfileirar_manutencao(conn: Connection) -> None:
+    jobs.enqueue(conn, manutencao.JOB_TYPE, {}, dedupe_key=manutencao.JOB_TYPE)
+
+
+SCHEDULES.append(
+    Schedule(name="manutencao.diaria", every=timedelta(days=1), enqueue=_enfileirar_manutencao)
+)
+
+
+@register(email_fila.JOB_TYPE)
+def _email(ctx: JobContext) -> None:
+    """Reenvio da fila de e-mail transacional (P13); a API já tentou logo após responder."""
+    settings = AppSettings()
+    res = email_fila.enviar(ctx.engine, settings, build_mailer(settings), limite=100)
+    if res.enviados or res.falhas:
+        log.info("email_fila_ciclo", enviados=res.enviados, falhas=res.falhas)
+
+
+def _enfileirar_email(conn: Connection) -> None:
+    jobs.enqueue(conn, email_fila.JOB_TYPE, {}, dedupe_key=email_fila.JOB_TYPE)
+
+
+SCHEDULES.append(
+    Schedule(name="email.enviar", every=timedelta(minutes=1), enqueue=_enfileirar_email)
 )

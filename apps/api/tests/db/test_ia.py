@@ -369,6 +369,19 @@ def test_pdf_indexado_por_pagina_e_lacunas_de_leitura(piloto: tuple[TestClient, 
         a["citacoes"][0] for a in resp["afirmacoes"] if a["citacoes"][0]["documento_id"] == doc
     )
     assert cit["pagina"] == 2 and cit["versao"] == 1 and "transporte sanit" in cit["trecho"]
+    # P24: sem acento na pergunta encontra o texto acentuado (e vice-versa).
+    sem_acento = c.post(
+        "/api/v1/ia/perguntas", json={"pergunta": "combustivel transporte sanitario"}
+    ).json()
+    assert any(
+        a["citacoes"][0]["documento_id"] == doc and a["citacoes"][0]["pagina"] == 2
+        for a in sem_acento["afirmacoes"]
+    ), sem_acento["lacunas"]
+    acentuada = c.post("/api/v1/ia/perguntas", json={"pergunta": "aquisição medicamentos básicos"})
+    assert any(
+        a["citacoes"][0]["documento_id"] == doc and a["citacoes"][0]["pagina"] == 1
+        for a in acentuada.json()["afirmacoes"]
+    )
     resp2 = c.post("/api/v1/ia/perguntas", json={"pergunta": PERGUNTA}).json()
     assert any(
         "Plano digitalizado" in lac and "não pôde ser lido" in lac for lac in resp2["lacunas"]

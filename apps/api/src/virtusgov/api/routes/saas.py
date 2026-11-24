@@ -16,12 +16,13 @@ import uuid
 import zipfile
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, BinaryIO, Literal
 
 import psycopg
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import Connection, text
+from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import DBAPIError
 
 from virtusgov import audit
@@ -31,8 +32,10 @@ from virtusgov.api.context import (
     auth,
     client_ip,
     enforce_rate_limit,
+    engine_of,
     require_permission,
     session_tx,
+    set_context,
 )
 from virtusgov.api.errors import ApiError
 from virtusgov.api.middleware import LATENCIAS, p95
@@ -42,8 +45,11 @@ from virtusgov.api.routes.organizacao import criar_convite
 from virtusgov.api.schemas import Email, Entrada, TipoOrganizacao
 from virtusgov.documentos import normalizar_cnpj
 from virtusgov.ids import new_id
+from virtusgov.logging import get_logger
 from virtusgov.security import uploads
+from virtusgov.storage import StorageProvider
 
+log = get_logger(__name__)
 admin_router = APIRouter(prefix="/admin", tags=["administração SaaS"])
 org_router = APIRouter(prefix="/organizacao", tags=["organização (conta)"])
 pub_router = APIRouter(prefix="/publicacoes", tags=["portal público (gestão)"])
@@ -729,7 +735,11 @@ def listar_solicitacoes(request: Request, info: AdminSessao) -> list[Solicitacao
     summary="Aprovar (cria organização + convite do admin) ou rejeitar",
 )
 def decidir_solicitacao(
-    solicitacao_id: uuid.UUID, body: DecisaoSolicitacaoIn, request: Request, info: AdminSessao
+    solicitacao_id: uuid.UUID,
+    body: DecisaoSolicitacaoIn,
+    request: Request,
+    info: AdminSessao,
+    tarefas: BackgroundTasks,
 ) -> SolicitacaoOut:
     with session_tx(request, info, platform_admin=True) as conn:
         s = conn.execute(
@@ -777,6 +787,7 @@ def decidir_solicitacao(
             criar_convite(
                 conn,
                 request,
+                tarefas,
                 org_id=org_id,
                 inviter=info.user_id,
                 email=s.contact_email,
@@ -1120,54 +1131,73 @@ def _json(valor: Any) -> Any:
     return valor
 
 
+class _ExportacaoGrande(Exception):
+    pass
+
+
+def _gravar_exportacao(
+    conn: Connection,
+    storage: StorageProvider,
+    organizacao_id: uuid.UUID,
+    destino: BinaryIO,
+    limite_bytes: int | None,
+) -> tuple[dict[str, Any], int]:
+    """ZIP com os dados (JSON) e os arquivos da organização do contexto (RLS) + manifesto com
+    SHA-256 de cada item. Versões já expurgadas (retenção vencida) não têm mais arquivo."""
+    manifesto: dict[str, Any] = {
+        "organizacao_id": str(organizacao_id),
+        "gerado_em": datetime.now(UTC).isoformat(),
+        "arquivos": {},
+    }
+    total = 0
+    with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
+        for nome, sql in _TABELAS_EXPORTACAO.items():
+            linhas = [{k: _json(v) for k, v in r._mapping.items()} for r in conn.execute(text(sql))]
+            conteudo = json.dumps(linhas, ensure_ascii=False, indent=1).encode("utf-8")
+            z.writestr(f"dados/{nome}.json", conteudo)
+            manifesto["arquivos"][f"dados/{nome}.json"] = hashlib.sha256(conteudo).hexdigest()
+        for v in conn.execute(
+            text(
+                "SELECT document_id, version, original_name, storage_key "
+                "FROM workspace.document_versions WHERE purged_at IS NULL ORDER BY uploaded_at"
+            )
+        ):
+            data = storage.read(organizacao_id, v.storage_key)
+            total += len(data)
+            if limite_bytes is not None and total > limite_bytes:
+                raise _ExportacaoGrande
+            caminho = f"arquivos/{v.document_id}/v{v.version}-{v.original_name}"
+            z.writestr(caminho, data)
+            manifesto["arquivos"][caminho] = hashlib.sha256(data).hexdigest()
+        z.writestr(
+            "manifesto.json", json.dumps(manifesto, ensure_ascii=False, indent=1).encode("utf-8")
+        )
+    return manifesto, total
+
+
 @org_router.get(
     "/exportacao",
     response_class=Response,
-    summary="Exportar os dados da organização (ZIP com JSON e arquivos)",
+    summary="Exportar os dados da organização (ZIP com JSON e arquivos; até 200 MB)",
     responses={200: {"content": {"application/zip": {}}}},
 )
 def exportar(request: Request, info: OrgSessao) -> Response:
     if info.organization_id is None:
         raise ApiError(403, "Selecione uma organização.")
     buffer = io.BytesIO()
-    manifesto: dict[str, Any] = {
-        "organizacao_id": str(info.organization_id),
-        "gerado_em": datetime.now(UTC).isoformat(),
-        "arquivos": {},
-    }
-    total = 0
     with session_tx(request, info) as conn:
         require_permission(conn, "organizacao.administrar")
-        storage = _storage(request)
-        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
-            for nome, sql in _TABELAS_EXPORTACAO.items():
-                linhas = [
-                    {k: _json(v) for k, v in r._mapping.items()} for r in conn.execute(text(sql))
-                ]
-                conteudo = json.dumps(linhas, ensure_ascii=False, indent=1).encode("utf-8")
-                z.writestr(f"dados/{nome}.json", conteudo)
-                manifesto["arquivos"][f"dados/{nome}.json"] = hashlib.sha256(conteudo).hexdigest()
-            for v in conn.execute(
-                text(
-                    "SELECT document_id, version, original_name, storage_key "
-                    "FROM workspace.document_versions ORDER BY uploaded_at"
-                )
-            ):
-                data = storage.read(info.organization_id, v.storage_key)
-                total += len(data)
-                if total > EXPORTACAO_MAX:
-                    raise ApiError(
-                        413,
-                        "Exportação acima de 200 MB: solicite a exportação assistida à "
-                        "administração da plataforma.",
-                    )
-                caminho = f"arquivos/{v.document_id}/v{v.version}-{v.original_name}"
-                z.writestr(caminho, data)
-                manifesto["arquivos"][caminho] = hashlib.sha256(data).hexdigest()
-            z.writestr(
-                "manifesto.json",
-                json.dumps(manifesto, ensure_ascii=False, indent=1).encode("utf-8"),
+        try:
+            manifesto, total = _gravar_exportacao(
+                conn, _storage(request), info.organization_id, buffer, EXPORTACAO_MAX
             )
+        except _ExportacaoGrande as exc:
+            raise ApiError(
+                413,
+                "Exportação acima de 200 MB: use a exportação em segundo plano "
+                "(POST /organizacao/exportacoes).",
+                code="exportacao_grande",
+            ) from exc
         audit.record(
             conn,
             "organizacao.exportacao",
@@ -1186,6 +1216,200 @@ def exportar(request: Request, info: OrgSessao) -> Response:
             "Content-Disposition": f'attachment; filename="{nome}"',
             "Cache-Control": "no-store",
         },
+    )
+
+
+EXPORTACAO_VALIDADE_DIAS = 7
+
+
+class Exportacao(BaseModel):
+    id: uuid.UUID
+    status: Literal["pendente", "processando", "pronta", "falha", "expirada"]
+    solicitada_em: datetime
+    concluida_em: datetime | None
+    expira_em: datetime | None
+    tamanho_bytes: int | None
+    sha256: str | None
+    erro: str | None
+
+
+def _exportacao(r: Any) -> Exportacao:
+    return Exportacao(
+        id=r.id,
+        status=r.status,
+        solicitada_em=r.created_at,
+        concluida_em=r.finished_at,
+        expira_em=r.expires_at,
+        tamanho_bytes=r.size_bytes,
+        sha256=bytes(r.sha256).hex() if r.sha256 else None,
+        erro=r.error,
+    )
+
+
+def _gerar_exportacao(
+    engine: Engine,
+    storage: StorageProvider,
+    exportacao_id: uuid.UUID,
+    usuario: uuid.UUID,
+    organizacao: uuid.UUID,
+    request_id: str | None,
+) -> None:
+    """Executada depois da resposta (BackgroundTasks), sempre com o contexto RLS de quem pediu.
+    Se a API reiniciar no meio, a manutenção diária marca a exportação como falha."""
+    try:
+        with engine.begin() as conn:
+            set_context(conn, user=usuario, organization=organizacao)
+            iniciou = conn.execute(
+                text(
+                    "UPDATE workspace.exports SET status = 'processando', started_at = now() "
+                    "WHERE id = :i AND status = 'pendente' RETURNING id"
+                ),
+                {"i": exportacao_id},
+            ).first()
+        if iniciou is None:
+            return
+        with storage.new_file(organizacao) as (chave, destino), engine.begin() as conn:
+            set_context(conn, user=usuario, organization=organizacao)
+            manifesto, total = _gravar_exportacao(conn, storage, organizacao, destino, None)
+        resumo = hashlib.sha256()
+        with storage.path(organizacao, chave).open("rb") as fh:
+            for bloco in iter(lambda: fh.read(1024 * 1024), b""):
+                resumo.update(bloco)
+        with engine.begin() as conn:
+            set_context(conn, user=usuario, organization=organizacao)
+            conn.execute(
+                text(
+                    "UPDATE workspace.exports SET status = 'pronta', storage_key = :k, "
+                    "size_bytes = :t, sha256 = :h, finished_at = now(), "
+                    "expires_at = now() + make_interval(days => :d) WHERE id = :i"
+                ),
+                {
+                    "k": chave,
+                    "t": storage.path(organizacao, chave).stat().st_size,
+                    "h": resumo.digest(),
+                    "d": EXPORTACAO_VALIDADE_DIAS,
+                    "i": exportacao_id,
+                },
+            )
+            audit.record(
+                conn,
+                "organizacao.exportacao_gerada",
+                actor=usuario,
+                organization=organizacao,
+                object_type="exportacao",
+                object_id=exportacao_id,
+                request_id=request_id,
+                metadata={"arquivos": len(manifesto["arquivos"]), "bytes": total},
+            )
+    except Exception as exc:  # noqa: BLE001 — registra a falha para quem pediu; nada vaza
+        log.error("exportacao_falhou", exportacao=str(exportacao_id), erro=type(exc).__name__)
+        with engine.begin() as conn:
+            set_context(conn, user=usuario, organization=organizacao)
+            conn.execute(
+                text(
+                    "UPDATE workspace.exports SET status = 'falha', finished_at = now(), "
+                    "error = 'Falha ao gerar a exportação; tente novamente.' WHERE id = :i"
+                ),
+                {"i": exportacao_id},
+            )
+
+
+@org_router.post(
+    "/exportacoes",
+    response_model=Exportacao,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Exportação completa em segundo plano (sem limite de 200 MB; válida por 7 dias)",
+)
+def solicitar_exportacao(request: Request, info: OrgSessao, tarefas: BackgroundTasks) -> Exportacao:
+    if info.organization_id is None:
+        raise ApiError(403, "Selecione uma organização.")
+    enforce_rate_limit(
+        request, "exportacao.org", str(info.organization_id), limit=3, window_seconds=86400
+    )
+    with session_tx(request, info) as conn:
+        require_permission(conn, "organizacao.administrar")
+        andamento = conn.execute(
+            text(
+                "SELECT 1 FROM workspace.exports WHERE status IN ('pendente', 'processando') "
+                "LIMIT 1"
+            )
+        ).first()
+        if andamento is not None:
+            raise ApiError(
+                409, "Já há uma exportação em andamento.", code="exportacao_em_andamento"
+            )
+        r = conn.execute(
+            text(
+                "INSERT INTO workspace.exports (id, organization_id, requested_by) "
+                "VALUES (:i, core.current_org_id(), core.current_user_id()) RETURNING *"
+            ),
+            {"i": new_id()},
+        ).one()
+        audit.record(
+            conn,
+            "organizacao.exportacao_solicitada",
+            actor=info.user_id,
+            organization=info.organization_id,
+            object_type="exportacao",
+            object_id=r.id,
+            request_id=_rid(request),
+        )
+    tarefas.add_task(
+        _gerar_exportacao,
+        engine_of(request),
+        _storage(request),
+        r.id,
+        info.user_id,
+        info.organization_id,
+        _rid(request),
+    )
+    return _exportacao(r)
+
+
+@org_router.get("/exportacoes", response_model=list[Exportacao], summary="Exportações recentes")
+def listar_exportacoes(request: Request, info: OrgSessao) -> list[Exportacao]:
+    with session_tx(request, info) as conn:
+        require_permission(conn, "organizacao.administrar")
+        rows = conn.execute(
+            text("SELECT * FROM workspace.exports ORDER BY created_at DESC LIMIT 20")
+        ).all()
+    return [_exportacao(r) for r in rows]
+
+
+@org_router.get(
+    "/exportacoes/{exportacao_id}/arquivo",
+    response_class=FileResponse,
+    summary="Baixar a exportação pronta",
+    responses={200: {"content": {"application/zip": {}}}},
+)
+def baixar_exportacao(exportacao_id: uuid.UUID, request: Request, info: OrgSessao) -> Response:
+    if info.organization_id is None:
+        raise ApiError(403, "Selecione uma organização.")
+    with session_tx(request, info) as conn:
+        require_permission(conn, "organizacao.administrar")
+        r = conn.execute(
+            text(
+                "SELECT * FROM workspace.exports WHERE id = :i AND status = 'pronta' "
+                "AND expires_at > now()"
+            ),
+            {"i": exportacao_id},
+        ).first()
+        if r is None:
+            raise ApiError(404, "Exportação inexistente, ainda não pronta ou expirada.")
+        audit.record(
+            conn,
+            "organizacao.exportacao_baixada",
+            actor=info.user_id,
+            organization=info.organization_id,
+            object_type="exportacao",
+            object_id=exportacao_id,
+            request_id=_rid(request),
+        )
+    return FileResponse(
+        _storage(request).path(info.organization_id, r.storage_key),
+        media_type="application/zip",
+        filename=f"virtusgov-exportacao-{r.created_at:%Y%m%d}.zip",
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
     )
 
 
