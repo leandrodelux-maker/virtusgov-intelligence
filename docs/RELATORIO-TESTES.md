@@ -1,6 +1,16 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 13 (backend) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | **253 aprovados**, 3 pulados por desenho (`externo`); ruff, mypy strict, `pnpm lint`/`typecheck` e checagem do contrato aprovados |
+| Alertas (`test_alertas.py`, 10; dados **sintéticos** + PG 17.12 real) | evento verificável (registro, versão, hash) e deduplicado; republicação → 1 evento "alterado"; **fonte inativa não gera alerta**; datas incoerentes não geram prazo; **retry sem duplicar envio**; lease com fencing; falhas esgotadas → `falhou` sem nova tentativa; sem canal → pendente; **opt-out** por link sem login (idempotente, cancela pendentes, impede reativação); **fuso** (SP × Manaus, virada do dia); **usuário sem acesso** (cancelado `sem_acesso`, período sem acesso não volta); isolamento A/B; relatório com fontes, ressalvas, hash estável e CSV; WhatsApp desligado → 422; worker sem acesso a `workspace` |
+| Canais (`test_alertas_canais.py`, 7) | WAHA conforme contrato documentado (transporte simulado), falhas sem vazar conteúdo; cabeçalhos de e-mail; mensagem com BRL, fuso, ressalvas, link de descadastro e hash |
+| Invariantes pré-existentes | pegaram 2 defeitos meus durante a etapa: `USAGE` do worker em `workspace` (corrigido movendo funções para `ingestion`) e nome de esquema OpenAPI repetido (`EventoAlerta`) |
+| **Ciclo real no banco dev** | migração 0012 aplicada; 1º ciclo: 38 eventos (1 por contratação PNCP real; 513 itens e 20 modalidades não geram evento) em 0,12 s; 2º ciclo: 0 (idempotente) |
+| Integração WAHA real | **não executada** (P19) |
+
 ## Etapas 06 e 07 (telas) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

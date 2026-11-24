@@ -2,14 +2,19 @@
 
 import os
 import uuid
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import Connection
 
+from virtusgov.alertas import processamento
+from virtusgov.config import AppSettings
 from virtusgov.ingestion import cgu, cgu_convenios, cgu_sancoes, core, ibge, pncp, siconfi
+from virtusgov.logging import get_logger
 from virtusgov.queue import jobs
 from virtusgov.queue.scheduler import Schedule
 from virtusgov.worker.__main__ import SCHEDULES, JobContext, register
+
+log = get_logger(__name__)
 
 
 @register(ibge.JOB_TYPE)
@@ -142,4 +147,29 @@ def _enfileirar_ibge(conn: Connection) -> None:
 
 SCHEDULES.append(
     Schedule(name="ibge.localidades.mensal", every=timedelta(days=30), enqueue=_enfileirar_ibge)
+)
+
+
+@register(processamento.JOB_TYPE)
+def _alertas(ctx: JobContext) -> None:
+    """Configuração de e-mail/WAHA e SESSION_SECRET (igual ao da API) lidos do ambiente."""
+    resultado = processamento.processar(
+        ctx.engine, AppSettings(), datetime.now(UTC), heartbeat=ctx.heartbeat
+    )
+    envio = resultado.envio
+    log.info(
+        "alertas_ciclo",
+        eventos=sum(resultado.eventos.values()),
+        geradas=resultado.geradas,
+        enviados=envio.enviados if envio else 0,
+        falhas=envio.falhas if envio else 0,
+    )
+
+
+def _enfileirar_alertas(conn: Connection) -> None:
+    jobs.enqueue(conn, processamento.JOB_TYPE, {}, dedupe_key=processamento.JOB_TYPE)
+
+
+SCHEDULES.append(
+    Schedule(name="alertas.processar", every=timedelta(minutes=10), enqueue=_enfileirar_alertas)
 )

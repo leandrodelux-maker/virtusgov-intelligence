@@ -26,3 +26,7 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 | P8 | Domínio, SMTP, projeto Coolify de staging | e-mail (02), deploy (15) |
 | ~~P9~~ | ~~Executar os 12 testes `db`~~ — executados: 12/12 aprovados | — |
 | P10 | Build das imagens e `docker compose up` no ambiente de publicação (Docker indisponível aqui) | etapa 15 |
+| P19 | WAHA: instância própria, autorização institucional, avaliação de termos de uso e validação real (ver `integrations/waha.md`) | canal WhatsApp dos alertas (13) |
+| P20 | SMTP real configurado no worker e na API (`MAIL_BACKEND=smtp`); sem canal, alertas ficam pendentes | alertas (13), convites (02) |
+| P21 | Detecção de eventos varre as tabelas inteiras a cada 10 min (0,12 s com os dados atuais); com volume nacional, trocar por marca d'água por fonte | desempenho (13) |
+| P22 | Telas de alertas: preferências, registro de entregas, relatório por período e página `/alertas/descadastrar` (o link do e-mail aponta para ela) | interface (13) |

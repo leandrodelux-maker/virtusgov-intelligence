@@ -58,6 +58,338 @@
         "title": "AceiteOut",
         "type": "object"
       },
+      "AssinaturaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "canal": {
+            "default": "email",
+            "enum": [
+              "email",
+              "whatsapp"
+            ],
+            "title": "Canal",
+            "type": "string"
+          },
+          "consentimento_whatsapp": {
+            "default": false,
+            "title": "Consentimento Whatsapp",
+            "type": "boolean"
+          },
+          "dia_semana": {
+            "default": 1,
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Dia Semana",
+            "type": "integer"
+          },
+          "frequencia": {
+            "enum": [
+              "imediata",
+              "diaria",
+              "semanal"
+            ],
+            "title": "Frequencia",
+            "type": "string"
+          },
+          "fuso": {
+            "default": "America/Sao_Paulo",
+            "title": "Fuso",
+            "type": "string"
+          },
+          "hora_envio": {
+            "default": 8,
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Hora Envio",
+            "type": "integer"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{7}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "nome": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Nome",
+            "type": "string"
+          },
+          "sujeito": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Z./-]{4,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sujeito"
+          },
+          "telefone": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{12,13}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefone"
+          },
+          "tipos": {
+            "items": {
+              "enum": [
+                "emenda.documento",
+                "sancao.registro",
+                "convenio.registro",
+                "convenio.vigencia",
+                "pncp.contratacao"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Tipos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nome",
+          "tipos",
+          "frequencia"
+        ],
+        "title": "AssinaturaIn",
+        "type": "object"
+      },
+      "AssinaturaOut": {
+        "properties": {
+          "ativa": {
+            "title": "Ativa",
+            "type": "boolean"
+          },
+          "canal": {
+            "title": "Canal",
+            "type": "string"
+          },
+          "criada_em": {
+            "format": "date-time",
+            "title": "Criada Em",
+            "type": "string"
+          },
+          "descadastrada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descadastrada Em"
+          },
+          "dia_semana": {
+            "title": "Dia Semana",
+            "type": "integer"
+          },
+          "frequencia": {
+            "title": "Frequencia",
+            "type": "string"
+          },
+          "fuso": {
+            "title": "Fuso",
+            "type": "string"
+          },
+          "hora_envio": {
+            "title": "Hora Envio",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "sujeito": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sujeito"
+          },
+          "telefone_final": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Só os 4 últimos dígitos (WhatsApp).",
+            "title": "Telefone Final"
+          },
+          "tipos": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tipos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipos",
+          "municipio_ibge",
+          "sujeito",
+          "canal",
+          "telefone_final",
+          "frequencia",
+          "hora_envio",
+          "dia_semana",
+          "fuso",
+          "ativa",
+          "descadastrada_em",
+          "criada_em"
+        ],
+        "title": "AssinaturaOut",
+        "type": "object"
+      },
+      "AssinaturaPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "ativa": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ativa"
+          },
+          "dia_semana": {
+            "anyOf": [
+              {
+                "maximum": 7.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dia Semana"
+          },
+          "frequencia": {
+            "anyOf": [
+              {
+                "enum": [
+                  "imediata",
+                  "diaria",
+                  "semanal"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequencia"
+          },
+          "fuso": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuso"
+          },
+          "hora_envio": {
+            "anyOf": [
+              {
+                "maximum": 23.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hora Envio"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "tipos": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "emenda.documento",
+                    "sancao.registro",
+                    "convenio.registro",
+                    "convenio.vigencia",
+                    "pncp.contratacao"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipos"
+          }
+        },
+        "title": "AssinaturaPatch",
+        "type": "object"
+      },
       "BuscaIn": {
         "additionalProperties": false,
         "properties": {
@@ -336,6 +668,29 @@
           "erro"
         ],
         "title": "Consulta",
+        "type": "object"
+      },
+      "ContagemTipo": {
+        "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "quantidade": {
+            "title": "Quantidade",
+            "type": "integer"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "descricao",
+          "quantidade"
+        ],
+        "title": "ContagemTipo",
         "type": "object"
       },
       "ContratacaoOut": {
@@ -1106,6 +1461,39 @@
           "documentos_financeiros"
         ],
         "title": "DadosPublicos",
+        "type": "object"
+      },
+      "DescadastroIn": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "DescadastroIn",
+        "type": "object"
+      },
+      "DescadastroOut": {
+        "properties": {
+          "descadastrado": {
+            "title": "Descadastrado",
+            "type": "boolean"
+          },
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "descadastrado",
+          "mensagem"
+        ],
+        "title": "DescadastroOut",
         "type": "object"
       },
       "DocumentoDossieOut": {
@@ -1925,6 +2313,144 @@
         "title": "Entrega",
         "type": "object"
       },
+      "EntregaOut": {
+        "properties": {
+          "assinatura_id": {
+            "format": "uuid",
+            "title": "Assinatura Id",
+            "type": "string"
+          },
+          "canal": {
+            "title": "Canal",
+            "type": "string"
+          },
+          "criada_em": {
+            "format": "date-time",
+            "title": "Criada Em",
+            "type": "string"
+          },
+          "enviada_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enviada Em"
+          },
+          "eventos": {
+            "title": "Eventos",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "motivo_cancelamento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motivo Cancelamento"
+          },
+          "proxima_tentativa_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proxima Tentativa Em"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tentativas": {
+            "title": "Tentativas",
+            "type": "integer"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "ultimo_erro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Erro"
+          }
+        },
+        "required": [
+          "id",
+          "assinatura_id",
+          "tipo",
+          "canal",
+          "status",
+          "tentativas",
+          "eventos",
+          "ultimo_erro",
+          "motivo_cancelamento",
+          "proxima_tentativa_em",
+          "enviada_em",
+          "criada_em"
+        ],
+        "title": "EntregaOut",
+        "type": "object"
+      },
+      "EntregasResumo": {
+        "properties": {
+          "canceladas": {
+            "title": "Canceladas",
+            "type": "integer"
+          },
+          "enviadas": {
+            "title": "Enviadas",
+            "type": "integer"
+          },
+          "escopo": {
+            "enum": [
+              "organizacao",
+              "proprias"
+            ],
+            "title": "Escopo",
+            "type": "string"
+          },
+          "falhas": {
+            "title": "Falhas",
+            "type": "integer"
+          },
+          "pendentes": {
+            "title": "Pendentes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "escopo",
+          "enviadas",
+          "pendentes",
+          "falhas",
+          "canceladas"
+        ],
+        "title": "EntregasResumo",
+        "type": "object"
+      },
       "Estatisticas": {
         "properties": {
           "maximo": {
@@ -1966,6 +2492,110 @@
           "q3"
         ],
         "title": "Estatisticas",
+        "type": "object"
+      },
+      "EventoAlerta": {
+        "properties": {
+          "data_referencia": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Referencia"
+          },
+          "detalhes": {
+            "additionalProperties": true,
+            "title": "Detalhes",
+            "type": "object"
+          },
+          "detectado_em": {
+            "format": "date-time",
+            "title": "Detectado Em",
+            "type": "string"
+          },
+          "fonte_codigo": {
+            "title": "Fonte Codigo",
+            "type": "string"
+          },
+          "fonte_nome": {
+            "title": "Fonte Nome",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link_oficial": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Oficial"
+          },
+          "mudanca": {
+            "title": "Mudanca",
+            "type": "string"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "sujeito": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sujeito"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "verificacao": {
+            "$ref": "#/components/schemas/Verificacao"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "mudanca",
+          "titulo",
+          "detalhes",
+          "municipio_ibge",
+          "sujeito",
+          "link_oficial",
+          "data_referencia",
+          "detectado_em",
+          "fonte_codigo",
+          "fonte_nome",
+          "verificacao"
+        ],
+        "title": "EventoAlerta",
         "type": "object"
       },
       "EventoOut": {
@@ -2109,6 +2739,68 @@
           "erro"
         ],
         "title": "ExecucaoOut",
+        "type": "object"
+      },
+      "FonteRelatorio": {
+        "properties": {
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "contrato_verificado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contrato Verificado Em"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "publicador": {
+            "title": "Publicador",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tipos_de_evento": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tipos De Evento",
+            "type": "array"
+          },
+          "ultima_sincronizacao_ok": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Sincronizacao Ok"
+          }
+        },
+        "required": [
+          "codigo",
+          "nome",
+          "publicador",
+          "status",
+          "contrato_verificado_em",
+          "ultima_sincronizacao_ok",
+          "tipos_de_evento"
+        ],
+        "title": "FonteRelatorio",
         "type": "object"
       },
       "Fontes": {
@@ -3690,6 +4382,84 @@
         "title": "Relatorio",
         "type": "object"
       },
+      "RelatorioAlertas": {
+        "properties": {
+          "entregas": {
+            "$ref": "#/components/schemas/EntregasResumo"
+          },
+          "eventos": {
+            "items": {
+              "$ref": "#/components/schemas/EventoAlerta"
+            },
+            "title": "Eventos",
+            "type": "array"
+          },
+          "eventos_por_tipo": {
+            "items": {
+              "$ref": "#/components/schemas/ContagemTipo"
+            },
+            "title": "Eventos Por Tipo",
+            "type": "array"
+          },
+          "eventos_truncados": {
+            "title": "Eventos Truncados",
+            "type": "boolean"
+          },
+          "fim": {
+            "format": "date",
+            "title": "Fim",
+            "type": "string"
+          },
+          "fontes": {
+            "items": {
+              "$ref": "#/components/schemas/FonteRelatorio"
+            },
+            "title": "Fontes",
+            "type": "array"
+          },
+          "fuso": {
+            "title": "Fuso",
+            "type": "string"
+          },
+          "gerado_em": {
+            "format": "date-time",
+            "title": "Gerado Em",
+            "type": "string"
+          },
+          "inicio": {
+            "format": "date",
+            "title": "Inicio",
+            "type": "string"
+          },
+          "ressalvas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ressalvas",
+            "type": "array"
+          },
+          "sha256": {
+            "description": "Hash do conteúdo (sem `gerado_em`): mesma consulta → mesmo.",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inicio",
+          "fim",
+          "fuso",
+          "gerado_em",
+          "sha256",
+          "eventos_por_tipo",
+          "eventos",
+          "eventos_truncados",
+          "entregas",
+          "fontes",
+          "ressalvas"
+        ],
+        "title": "RelatorioAlertas",
+        "type": "object"
+      },
       "RelatorioImportacao": {
         "properties": {
           "amostra_problemas": {
@@ -4326,6 +5096,29 @@
         "title": "StatusUsuarioIn",
         "type": "object"
       },
+      "TipoEventoAlerta": {
+        "properties": {
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "descricao",
+          "fonte"
+        ],
+        "title": "TipoEventoAlerta",
+        "type": "object"
+      },
       "TrocaOrganizacaoIn": {
         "additionalProperties": false,
         "properties": {
@@ -4630,6 +5423,30 @@
         "title": "ValoresPorFase",
         "type": "object"
       },
+      "Verificacao": {
+        "properties": {
+          "registro_id": {
+            "format": "uuid",
+            "title": "Registro Id",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "registro_id",
+          "versao",
+          "sha256"
+        ],
+        "title": "Verificacao",
+        "type": "object"
+      },
       "VersaoOut": {
         "properties": {
           "enviado_em": {
@@ -4904,6 +5721,380 @@
         "summary": "Bloquear ou reativar usuário",
         "tags": [
           "administração da plataforma"
+        ]
+      }
+    },
+    "/api/v1/alertas/assinaturas": {
+      "get": {
+        "operationId": "listar_assinaturas_api_v1_alertas_assinaturas_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssinaturaOut"
+                  },
+                  "title": "Response Listar Assinaturas Api V1 Alertas Assinaturas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Minhas assinaturas",
+        "tags": [
+          "alertas"
+        ]
+      },
+      "post": {
+        "operationId": "criar_assinatura_api_v1_alertas_assinaturas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssinaturaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssinaturaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assinar alertas (opt-in)",
+        "tags": [
+          "alertas"
+        ]
+      }
+    },
+    "/api/v1/alertas/assinaturas/{assinatura_id}": {
+      "delete": {
+        "operationId": "excluir_assinatura_api_v1_alertas_assinaturas__assinatura_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assinatura_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assinatura Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Excluir assinatura (e seu registro de entregas)",
+        "tags": [
+          "alertas"
+        ]
+      },
+      "patch": {
+        "operationId": "alterar_assinatura_api_v1_alertas_assinaturas__assinatura_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assinatura_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assinatura Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssinaturaPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssinaturaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alterar assinatura",
+        "tags": [
+          "alertas"
+        ]
+      }
+    },
+    "/api/v1/alertas/descadastrar": {
+      "post": {
+        "operationId": "descadastrar_api_v1_alertas_descadastrar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DescadastroIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DescadastroOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Descadastrar pelo link do e-mail (sem login)",
+        "tags": [
+          "alertas"
+        ]
+      }
+    },
+    "/api/v1/alertas/entregas": {
+      "get": {
+        "description": "Próprias entregas; quem tem `auditoria.ler` vê as da organização (RLS).",
+        "operationId": "entregas_api_v1_alertas_entregas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "assinatura_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assinatura Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EntregaOut"
+                  },
+                  "title": "Response Entregas Api V1 Alertas Entregas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registro de entregas",
+        "tags": [
+          "alertas"
+        ]
+      }
+    },
+    "/api/v1/alertas/eventos": {
+      "get": {
+        "description": "Sem município, mostra os eventos da cobertura da organização ativa.",
+        "operationId": "eventos_api_v1_alertas_eventos_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{7}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Municipio Ibge"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "emenda.documento",
+                    "sancao.registro",
+                    "convenio.registro",
+                    "convenio.vigencia",
+                    "pncp.contratacao"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventoAlerta"
+                  },
+                  "title": "Response Eventos Api V1 Alertas Eventos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Eventos recentes verificáveis",
+        "tags": [
+          "alertas"
+        ]
+      }
+    },
+    "/api/v1/alertas/tipos": {
+      "get": {
+        "operationId": "tipos_api_v1_alertas_tipos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TipoEventoAlerta"
+                  },
+                  "title": "Response Tipos Api V1 Alertas Tipos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Tipos de evento disponíveis",
+        "tags": [
+          "alertas"
         ]
       }
     },
@@ -7993,6 +9184,108 @@
         "summary": "Exportar pesquisa de preços (CSV reproduzível)",
         "tags": [
           "compras e preços"
+        ]
+      }
+    },
+    "/api/v1/relatorios/alertas": {
+      "get": {
+        "operationId": "relatorio_alertas_api_v1_relatorios_alertas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "inicio",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Inicio",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fim",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Fim",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelatorioAlertas"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Relatório de alertas por período",
+        "tags": [
+          "relatórios"
+        ]
+      }
+    },
+    "/api/v1/relatorios/alertas.csv": {
+      "get": {
+        "operationId": "relatorio_alertas_csv_api_v1_relatorios_alertas_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "inicio",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Inicio",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fim",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Fim",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Relatório de alertas por período (CSV)",
+        "tags": [
+          "relatórios"
         ]
       }
     },

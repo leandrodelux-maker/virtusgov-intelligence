@@ -54,6 +54,19 @@ Estado em 24/11/2026 (fim da etapa 01). Itens de banco abaixo foram **validados 
 | Download e envio de versões auditados | `audit.events` |
 | CSV com neutralização de fórmulas | `exports.py` |
 
+## Implementado (etapa 13 — alertas)
+| Controle | Onde |
+|---|---|
+| Worker (`virtus_ingestion`) **sem acesso ao schema `workspace`** (invariante testada); opera só por funções SECURITY DEFINER `ingestion.alertas_gerar/reservar/concluir`, que conferem acesso do usuário a cada passo | migração 0012, `test_migrations_roles.py`, `test_alertas.py` |
+| Assinaturas com RLS FORCE: cada usuário só vê/altera as próprias; entregas da organização só com `auditoria.ler` | migração 0012 |
+| Descadastro sem login por token HMAC (SESSION_SECRET, domínio `alertas.descadastro`); banco guarda só o SHA-256; idempotente; rate limit por IP | `alertas/envio.py`, `routes/alertas.py` |
+| Usuário suspenso/sem permissão: nada é gerado e entregas pendentes são canceladas (`sem_acesso`) | `ingestion.alertas_reservar` |
+| Erros de entrega registrados só como classe/código (sem conteúdo, destinatário ou chave); telefone (WhatsApp) só com consentimento e devolvido mascarado | `alertas/canais.py`, `routes/alertas.py` |
+| Eventos só de fontes ativas com contrato verificado; cada evento aponta registro, versão e hash do payload oficial | `alertas/deteccao.py` |
+| E-mail "desativado" não conta como canal: entrega fica pendente em vez de constar como enviada | `alertas/processamento.py` |
+
+Limite conhecido: entrega "pelo menos uma vez" — se o worker cair entre o envio e a conclusão, o lease vence e a mensagem é reenviada (Message-ID determinístico permite descarte no destino).
+
 ## Planejado
 - Etapa 05: CSP com nonce. Etapa 06: upload seguro (MIME, tamanho, nomes aleatórios, path traversal).
 - Etapa 12: defesa contra prompt injection e SSRF. Etapa 15: checklist de segurança de produção.

@@ -1,6 +1,13 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 13 (backend) concluída
+- Migração 0012: eventos verificáveis, assinaturas opt-in com RLS, outbox com lease/fencing, relatórios; funções do worker no schema `ingestion`.
+- Worker: job `alertas.processar` a cada 10 min (detectar → gerar → despachar). E-mail via backends existentes; WAHA opcional e desligado.
+- API: `/alertas/{tipos,eventos,assinaturas,entregas,descadastrar}` e `/relatorios/alertas(.csv)`.
+- Compose de produção: ambiente comum API/worker (SESSION_SECRET igual nos dois; corrige também a ausência de SESSION_SECRET/MFA_ENCRYPTION_KEY na API).
+- Telas pendentes (P22).
+
 ## 24/11/2026 — Etapas 06 e 07 concluídas (telas)
 - Subagente implementou `/dossies`, `/dossies/[id]` (abas documentos, plano, elegibilidade, execução, relatório), `/convenios`, `/convenios/[id]` e testes E2E; revisado.
 - E2E real encontrou defeito de armazenamento (E06-3): corrigido, com volume de documentos nos compose e verificação na prontidão. Resultado final: 82 aprovados, 0 falhas.

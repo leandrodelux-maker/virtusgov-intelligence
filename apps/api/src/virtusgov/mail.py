@@ -15,7 +15,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from typing import Protocol
 
-from virtusgov.config import Settings
+from virtusgov.config import AppSettings
 from virtusgov.ids import new_id
 from virtusgov.logging import get_logger
 
@@ -27,6 +27,8 @@ class Message:
     to: str
     subject: str
     body: str
+    # Cabeçalhos extras (ex.: Message-ID determinístico, List-Unsubscribe). Sem dados pessoais.
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 class Mailer(Protocol):
@@ -39,6 +41,8 @@ def _build(settings_from: str, message: Message) -> EmailMessage:
     email["To"] = message.to
     email["Subject"] = message.subject
     email["Date"] = datetime.now(UTC).strftime("%a, %d %b %Y %H:%M:%S +0000")
+    for nome, valor in message.headers.items():
+        email[nome] = valor
     email.set_content(message.body)
     return email
 
@@ -86,7 +90,7 @@ class DisabledMailer:
         log.warning("email_suprimido_backend_desativado", assunto=message.subject)
 
 
-def build_mailer(settings: Settings) -> Mailer:
+def build_mailer(settings: AppSettings) -> Mailer:
     match settings.mail_backend:
         case "smtp":
             if not settings.smtp_host:

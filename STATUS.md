@@ -3,11 +3,11 @@
 
 ## Resumo
 - **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03, 04 (integração CGU real pendente de chave — P2; revisão Codex pendente), 05 (revisão Gemini pendente), 06 (revisões Codex/Gemini pendentes), 07 (CGU real pendente — P2; Transferegov não verificado).
-- **Backend concluído, telas pendentes:** 08, 09, 10, 11.
+- **Backend concluído, telas pendentes:** 08, 09, 10, 11, 13.
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens), SICONFI (RREO). CGU: contrato documental validado, integração real pendente de chave (P2).
-- **Próxima ação exata:** concluir e testar o backend da etapa 13 (alertas: migração 0012, detecção, outbox, envio, opt-out); depois etapa 12 (IA, pré-requisito 06 agora concluído) e telas de 08–11.
+- **Próxima ação exata:** etapa 12 (IA documental) em branch `etapa-12` — pré-requisito 06 concluído; depois telas de 08–13 (subagente) com E2E real.
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -28,7 +28,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 10 | prompts/10-fiscal.md | 03 | Em andamento — backend concluído; **SICONFI validado com fonte real**; telas pendentes | branch `etapa-06` | — | `test_siconfi.py`, externo, sincronização real |
 | 11 | prompts/11-estadual.md | 03, 06 | Em andamento — backend concluído (staging de importação; conectores não verificados desativados); telas pendentes | branch `etapa-06` | — | `test_importacao.py`, `test_api_importacoes.py` |
 | 12 | prompts/12-ia.md | 06 | Pendente | | Codex | |
-| 13 | prompts/13-alertas.md | 02, 03 | Pendente | | — | |
+| 13 | prompts/13-alertas.md | 02, 03 | Em andamento — backend concluído (eventos verificáveis, outbox, opt-out, fuso, relatório); WAHA só documentado (P19); telas pendentes (P22) | branch `etapa-13` | — | `test_alertas.py` (10), `test_alertas_canais.py` (7); ciclo real no banco dev (38 eventos PNCP, idempotente) |
 | 14 | prompts/14-saas.md | 02, 05 | Pendente | | Gemini | |
 | 15 | prompts/15-deploy.md | 00–06 (MVP) | Pendente | | Codex | |
 

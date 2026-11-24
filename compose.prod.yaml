@@ -6,6 +6,24 @@ x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "5" }
 
+# Ambiente comum à API e ao worker. SESSION_SECRET DEVE ser o mesmo nos dois (links de
+# descadastro dos alertas são HMAC desse segredo). Valores vazios valem como não definidos.
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-production}
+  APP_BASE_URL: ${APP_BASE_URL:?}
+  SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET (o mesmo para api e worker)}
+  MAIL_BACKEND: ${MAIL_BACKEND:-desativado}
+  MAIL_FROM: ${MAIL_FROM:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+  WAHA_ENABLED: ${WAHA_ENABLED:-false}
+  WAHA_BASE_URL: ${WAHA_BASE_URL:-}
+  WAHA_API_KEY: ${WAHA_API_KEY:-}
+  WAHA_SESSION: ${WAHA_SESSION:-default}
+
 x-api: &api-common
   image: ${VIRTUS_API_IMAGE:?informe a imagem da API (tag fixa)}
   restart: unless-stopped
@@ -51,8 +69,8 @@ services:
   api:
     <<: *api-common
     environment:
-      APP_ENV: ${APP_ENV:-production}
-      APP_BASE_URL: ${APP_BASE_URL:?}
+      <<: *app-env
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?}
       DATABASE_URL: postgresql+psycopg://virtus_runtime:${VIRTUS_RUNTIME_PASSWORD}@postgres:5432/${POSTGRES_DB}
       STORAGE_ROOT: /data/documents
     volumes:
@@ -69,6 +87,8 @@ services:
     <<: *api-common
     command: ["python", "-m", "virtusgov.worker"]
     environment:
+      <<: *app-env
+      CGU_API_KEY: ${CGU_API_KEY:-}
       INGESTION_DATABASE_URL: postgresql+psycopg://virtus_ingestion:${VIRTUS_INGESTION_PASSWORD}@postgres:5432/${POSTGRES_DB}
     healthcheck:
       disable: true

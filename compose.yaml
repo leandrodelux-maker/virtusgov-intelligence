@@ -58,6 +58,10 @@ services:
     build: *api-build
     command: ["python", "-m", "virtusgov.worker"]
     environment:
+      APP_ENV: development
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      MAIL_BACKEND: ${MAIL_BACKEND:-desativado}
+      CGU_API_KEY: ${CGU_API_KEY:-}
       INGESTION_DATABASE_URL: postgresql+psycopg://virtus_ingestion:${VIRTUS_INGESTION_PASSWORD}@postgres:5432/${POSTGRES_DB:-virtus_intelligence}
     depends_on:
       migrate: { condition: service_completed_successfully }

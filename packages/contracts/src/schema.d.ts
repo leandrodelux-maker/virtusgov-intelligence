@@ -73,6 +73,116 @@ export interface paths {
         patch: operations["alterar_status_api_v1_admin_usuarios__usuario_id__status_patch"];
         trace?: never;
     };
+    "/api/v1/alertas/assinaturas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Minhas assinaturas */
+        get: operations["listar_assinaturas_api_v1_alertas_assinaturas_get"];
+        put?: never;
+        /** Assinar alertas (opt-in) */
+        post: operations["criar_assinatura_api_v1_alertas_assinaturas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alertas/assinaturas/{assinatura_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Excluir assinatura (e seu registro de entregas) */
+        delete: operations["excluir_assinatura_api_v1_alertas_assinaturas__assinatura_id__delete"];
+        options?: never;
+        head?: never;
+        /** Alterar assinatura */
+        patch: operations["alterar_assinatura_api_v1_alertas_assinaturas__assinatura_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/alertas/descadastrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Descadastrar pelo link do e-mail (sem login) */
+        post: operations["descadastrar_api_v1_alertas_descadastrar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alertas/entregas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Registro de entregas
+         * @description Próprias entregas; quem tem `auditoria.ler` vê as da organização (RLS).
+         */
+        get: operations["entregas_api_v1_alertas_entregas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alertas/eventos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Eventos recentes verificáveis
+         * @description Sem município, mostra os eventos da cobertura da organização ativa.
+         */
+        get: operations["eventos_api_v1_alertas_eventos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alertas/tipos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tipos de evento disponíveis */
+        get: operations["tipos_api_v1_alertas_tipos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -945,6 +1055,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/relatorios/alertas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Relatório de alertas por período */
+        get: operations["relatorio_alertas_api_v1_relatorios_alertas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/relatorios/alertas.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Relatório de alertas por período (CSV) */
+        get: operations["relatorio_alertas_csv_api_v1_relatorios_alertas_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saude/pronto": {
         parameters: {
             query?: never;
@@ -1053,6 +1197,107 @@ export interface components {
              */
             organizacao_id: string;
         };
+        /** AssinaturaIn */
+        AssinaturaIn: {
+            /**
+             * Canal
+             * @default email
+             * @enum {string}
+             */
+            canal: "email" | "whatsapp";
+            /**
+             * Consentimento Whatsapp
+             * @default false
+             */
+            consentimento_whatsapp: boolean;
+            /**
+             * Dia Semana
+             * @default 1
+             */
+            dia_semana: number;
+            /**
+             * Frequencia
+             * @enum {string}
+             */
+            frequencia: "imediata" | "diaria" | "semanal";
+            /**
+             * Fuso
+             * @default America/Sao_Paulo
+             */
+            fuso: string;
+            /**
+             * Hora Envio
+             * @default 8
+             */
+            hora_envio: number;
+            /** Municipio Ibge */
+            municipio_ibge?: string | null;
+            /** Nome */
+            nome: string;
+            /** Sujeito */
+            sujeito?: string | null;
+            /** Telefone */
+            telefone?: string | null;
+            /** Tipos */
+            tipos: ("emenda.documento" | "sancao.registro" | "convenio.registro" | "convenio.vigencia" | "pncp.contratacao")[];
+        };
+        /** AssinaturaOut */
+        AssinaturaOut: {
+            /** Ativa */
+            ativa: boolean;
+            /** Canal */
+            canal: string;
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /** Descadastrada Em */
+            descadastrada_em: string | null;
+            /** Dia Semana */
+            dia_semana: number;
+            /** Frequencia */
+            frequencia: string;
+            /** Fuso */
+            fuso: string;
+            /** Hora Envio */
+            hora_envio: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Municipio Ibge */
+            municipio_ibge: string | null;
+            /** Nome */
+            nome: string;
+            /** Sujeito */
+            sujeito: string | null;
+            /**
+             * Telefone Final
+             * @description Só os 4 últimos dígitos (WhatsApp).
+             */
+            telefone_final: string | null;
+            /** Tipos */
+            tipos: string[];
+        };
+        /** AssinaturaPatch */
+        AssinaturaPatch: {
+            /** Ativa */
+            ativa?: boolean | null;
+            /** Dia Semana */
+            dia_semana?: number | null;
+            /** Frequencia */
+            frequencia?: ("imediata" | "diaria" | "semanal") | null;
+            /** Fuso */
+            fuso?: string | null;
+            /** Hora Envio */
+            hora_envio?: number | null;
+            /** Nome */
+            nome?: string | null;
+            /** Tipos */
+            tipos?: ("emenda.documento" | "sancao.registro" | "convenio.registro" | "convenio.vigencia" | "pncp.contratacao")[] | null;
+        };
         /** BuscaIn */
         BuscaIn: {
             /** Filtros */
@@ -1152,6 +1397,15 @@ export interface components {
             iniciada_em: string;
             /** Status */
             status: string;
+        };
+        /** ContagemTipo */
+        ContagemTipo: {
+            /** Descricao */
+            descricao: string;
+            /** Quantidade */
+            quantidade: number;
+            /** Tipo */
+            tipo: string;
         };
         /** ContratacaoOut */
         ContratacaoOut: {
@@ -1341,6 +1595,18 @@ export interface components {
             municipios: number;
             /** Ufs */
             ufs: number;
+        };
+        /** DescadastroIn */
+        DescadastroIn: {
+            /** Token */
+            token: string;
+        };
+        /** DescadastroOut */
+        DescadastroOut: {
+            /** Descadastrado */
+            descadastrado: boolean;
+            /** Mensagem */
+            mensagem: string;
         };
         /** DocumentoDossieOut */
         DocumentoDossieOut: {
@@ -1552,6 +1818,58 @@ export interface components {
             /** Status */
             status: string | null;
         };
+        /** EntregaOut */
+        EntregaOut: {
+            /**
+             * Assinatura Id
+             * Format: uuid
+             */
+            assinatura_id: string;
+            /** Canal */
+            canal: string;
+            /**
+             * Criada Em
+             * Format: date-time
+             */
+            criada_em: string;
+            /** Enviada Em */
+            enviada_em: string | null;
+            /** Eventos */
+            eventos: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Motivo Cancelamento */
+            motivo_cancelamento: string | null;
+            /** Proxima Tentativa Em */
+            proxima_tentativa_em: string | null;
+            /** Status */
+            status: string;
+            /** Tentativas */
+            tentativas: number;
+            /** Tipo */
+            tipo: string;
+            /** Ultimo Erro */
+            ultimo_erro: string | null;
+        };
+        /** EntregasResumo */
+        EntregasResumo: {
+            /** Canceladas */
+            canceladas: number;
+            /** Enviadas */
+            enviadas: number;
+            /**
+             * Escopo
+             * @enum {string}
+             */
+            escopo: "organizacao" | "proprias";
+            /** Falhas */
+            falhas: number;
+            /** Pendentes */
+            pendentes: number;
+        };
         /** Estatisticas */
         Estatisticas: {
             /** Maximo */
@@ -1568,6 +1886,42 @@ export interface components {
             q1: string;
             /** Q3 */
             q3: string;
+        };
+        /** EventoAlerta */
+        EventoAlerta: {
+            /** Data Referencia */
+            data_referencia: string | null;
+            /** Detalhes */
+            detalhes: {
+                [key: string]: unknown;
+            };
+            /**
+             * Detectado Em
+             * Format: date-time
+             */
+            detectado_em: string;
+            /** Fonte Codigo */
+            fonte_codigo: string;
+            /** Fonte Nome */
+            fonte_nome: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Link Oficial */
+            link_oficial: string | null;
+            /** Mudanca */
+            mudanca: string;
+            /** Municipio Ibge */
+            municipio_ibge: string | null;
+            /** Sujeito */
+            sujeito: string | null;
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo: string;
+            verificacao: components["schemas"]["Verificacao"];
         };
         /** EventoOut */
         EventoOut: {
@@ -1622,6 +1976,23 @@ export interface components {
             status: string;
             /** Vistos */
             vistos: number;
+        };
+        /** FonteRelatorio */
+        FonteRelatorio: {
+            /** Codigo */
+            codigo: string;
+            /** Contrato Verificado Em */
+            contrato_verificado_em: string | null;
+            /** Nome */
+            nome: string;
+            /** Publicador */
+            publicador: string;
+            /** Status */
+            status: string;
+            /** Tipos De Evento */
+            tipos_de_evento: string[];
+            /** Ultima Sincronizacao Ok */
+            ultima_sincronizacao_ok: string | null;
         };
         /** Fontes */
         Fontes: {
@@ -2096,6 +2467,42 @@ export interface components {
             ressalvas: string[];
             valores: components["schemas"]["Valores"];
         };
+        /** RelatorioAlertas */
+        RelatorioAlertas: {
+            entregas: components["schemas"]["EntregasResumo"];
+            /** Eventos */
+            eventos: components["schemas"]["EventoAlerta"][];
+            /** Eventos Por Tipo */
+            eventos_por_tipo: components["schemas"]["ContagemTipo"][];
+            /** Eventos Truncados */
+            eventos_truncados: boolean;
+            /**
+             * Fim
+             * Format: date
+             */
+            fim: string;
+            /** Fontes */
+            fontes: components["schemas"]["FonteRelatorio"][];
+            /** Fuso */
+            fuso: string;
+            /**
+             * Gerado Em
+             * Format: date-time
+             */
+            gerado_em: string;
+            /**
+             * Inicio
+             * Format: date
+             */
+            inicio: string;
+            /** Ressalvas */
+            ressalvas: string[];
+            /**
+             * Sha256
+             * @description Hash do conteúdo (sem `gerado_em`): mesma consulta → mesmo.
+             */
+            sha256: string;
+        };
         /** RelatorioImportacao */
         RelatorioImportacao: {
             /** Amostra Problemas */
@@ -2267,6 +2674,15 @@ export interface components {
              */
             status: "ativo" | "bloqueado";
         };
+        /** TipoEventoAlerta */
+        TipoEventoAlerta: {
+            /** Codigo */
+            codigo: string;
+            /** Descricao */
+            descricao: string;
+            /** Fonte */
+            fonte: string;
+        };
         /** TrocaOrganizacaoIn */
         TrocaOrganizacaoIn: {
             /**
@@ -2358,6 +2774,18 @@ export interface components {
             liquidacao: string | null;
             /** Pagamento */
             pagamento: string | null;
+        };
+        /** Verificacao */
+        Verificacao: {
+            /**
+             * Registro Id
+             * Format: uuid
+             */
+            registro_id: string;
+            /** Sha256 */
+            sha256: string;
+            /** Versao */
+            versao: number;
         };
         /** VersaoOut */
         VersaoOut: {
@@ -2539,6 +2967,241 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_assinaturas_api_v1_alertas_assinaturas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssinaturaOut"][];
+                };
+            };
+        };
+    };
+    criar_assinatura_api_v1_alertas_assinaturas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssinaturaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssinaturaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    excluir_assinatura_api_v1_alertas_assinaturas__assinatura_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assinatura_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    alterar_assinatura_api_v1_alertas_assinaturas__assinatura_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assinatura_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssinaturaPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssinaturaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descadastrar_api_v1_alertas_descadastrar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DescadastroIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DescadastroOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    entregas_api_v1_alertas_entregas_get: {
+        parameters: {
+            query?: {
+                assinatura_id?: string | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntregaOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    eventos_api_v1_alertas_eventos_get: {
+        parameters: {
+            query?: {
+                municipio_ibge?: string | null;
+                tipo?: ("emenda.documento" | "sancao.registro" | "convenio.registro" | "convenio.vigencia" | "pncp.contratacao") | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventoAlerta"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tipos_api_v1_alertas_tipos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoEventoAlerta"][];
                 };
             };
         };
@@ -4297,6 +4960,70 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    relatorio_alertas_api_v1_relatorios_alertas_get: {
+        parameters: {
+            query: {
+                inicio: string;
+                fim: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelatorioAlertas"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    relatorio_alertas_csv_api_v1_relatorios_alertas_csv_get: {
+        parameters: {
+            query: {
+                inicio: string;
+                fim: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

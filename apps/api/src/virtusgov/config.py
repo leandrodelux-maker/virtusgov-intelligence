@@ -14,7 +14,9 @@ MailBackend = Literal["smtp", "arquivo", "memoria", "desativado"]
 _DEV_SESSION_SECRET = "virtusgov-dev-somente-local-nunca-em-producao-0000"  # noqa: S105 — bloqueado fora de dev/test pelo validador
 
 
-class Settings(BaseSettings):
+class AppSettings(BaseSettings):
+    """Configuração comum à API e ao worker (e-mail, links, segredo HMAC, canais de alerta)."""
+
     # env_ignore_empty: variável vazia (ex.: copiada do .env.example) vale como não definida.
     model_config = SettingsConfigDict(
         env_file=None, extra="ignore", frozen=True, env_ignore_empty=True
@@ -25,13 +27,61 @@ class Settings(BaseSettings):
     app_timezone: str = "America/Sao_Paulo"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
+    # Sessões, CSRF e chaves HMAC (rate limit, descadastro). Mínimo 32 caracteres fora de dev.
+    session_secret: SecretStr = SecretStr(_DEV_SESSION_SECRET)
+
+    # E-mail transacional (convites, recuperação de senha e alertas).
+    mail_backend: MailBackend = "desativado"
+    mail_from: str = "VirtusGov Intelligence <nao-responda@localhost>"
+    mail_file_dir: str | None = None
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = True
+
+    # WhatsApp via WAHA (opcional; desligado até haver instância e autorização institucional).
+    waha_enabled: bool = False
+    waha_base_url: str | None = None
+    waha_api_key: SecretStr | None = None
+    waha_session: str = "default"
+
+    @model_validator(mode="after")
+    def _exigir_segredos_fora_de_dev(self) -> Self:
+        if self.app_env in {"staging", "production"}:
+            secret = self.session_secret.get_secret_value()
+            if secret == _DEV_SESSION_SECRET or len(secret) < 32:
+                raise ValueError("SESSION_SECRET próprio (>= 32 caracteres) é obrigatório")
+            if not self.app_base_url.startswith("https://"):
+                raise ValueError("APP_BASE_URL deve usar https em staging/produção")
+            if self.waha_enabled and not (self.waha_base_url or "").startswith("https://"):
+                raise ValueError("WAHA_BASE_URL deve usar https em staging/produção")
+        if self.waha_enabled and (not self.waha_base_url or self.waha_api_key is None):
+            raise ValueError("WAHA_ENABLED exige WAHA_BASE_URL e WAHA_API_KEY")
+        return self
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    @property
+    def allowed_origin(self) -> str:
+        parts = urlsplit(self.app_base_url)
+        return f"{parts.scheme}://{parts.netloc}"
+
+    @property
+    def secret_bytes(self) -> bytes:
+        return self.session_secret.get_secret_value().encode("utf-8")
+
+
+class Settings(AppSettings):
+    """Configuração da API (inclui banco do papel runtime, sessões, MFA e uploads)."""
+
     # URL do papel runtime (sem DDL, sem BYPASSRLS). SecretStr evita vazar senha em repr/logs.
     database_url: SecretStr
     db_pool_size: int = 5
     db_statement_timeout_ms: int = 30_000
 
-    # Sessões, CSRF e chaves HMAC (rate limit). Mínimo 32 caracteres fora de dev/test.
-    session_secret: SecretStr = SecretStr(_DEV_SESSION_SECRET)
     session_idle_seconds: int = 30 * 60
     session_absolute_seconds: int = 12 * 60 * 60
 
@@ -42,44 +92,15 @@ class Settings(BaseSettings):
     storage_root: str = "./.dados/documentos"
     upload_max_bytes: int = 20 * 1024 * 1024
 
-    # E-mail transacional (convites e recuperação de senha).
-    mail_backend: MailBackend = "desativado"
-    mail_from: str = "VirtusGov Intelligence <nao-responda@localhost>"
-    mail_file_dir: str | None = None
-    smtp_host: str | None = None
-    smtp_port: int = 587
-    smtp_user: str | None = None
-    smtp_password: SecretStr | None = None
-    smtp_starttls: bool = True
-
     @model_validator(mode="after")
-    def _exigir_segredos_fora_de_dev(self) -> Self:
-        if self.app_env in {"staging", "production"}:
-            secret = self.session_secret.get_secret_value()
-            if secret == _DEV_SESSION_SECRET or len(secret) < 32:
-                raise ValueError("SESSION_SECRET próprio (>= 32 caracteres) é obrigatório")
-            if self.mfa_encryption_key is None:
-                raise ValueError("MFA_ENCRYPTION_KEY é obrigatório em staging/produção")
-            if not self.app_base_url.startswith("https://"):
-                raise ValueError("APP_BASE_URL deve usar https em staging/produção")
+    def _exigir_mfa_fora_de_dev(self) -> Self:
+        if self.app_env in {"staging", "production"} and self.mfa_encryption_key is None:
+            raise ValueError("MFA_ENCRYPTION_KEY é obrigatório em staging/produção")
         return self
-
-    @property
-    def is_production(self) -> bool:
-        return self.app_env == "production"
 
     @property
     def mfa_required_for_admins(self) -> bool:
         return self.app_env in {"staging", "production"}
-
-    @property
-    def allowed_origin(self) -> str:
-        parts = urlsplit(self.app_base_url)
-        return f"{parts.scheme}://{parts.netloc}"
-
-    @property
-    def secret_bytes(self) -> bytes:
-        return self.session_secret.get_secret_value().encode("utf-8")
 
 
 @lru_cache(maxsize=1)

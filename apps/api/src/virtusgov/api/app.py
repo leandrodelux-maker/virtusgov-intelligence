@@ -9,6 +9,7 @@ from virtusgov.api.errors import install_error_handlers
 from virtusgov.api.middleware import OriginGuardMiddleware, RequestIdMiddleware
 from virtusgov.api.routes import (
     admin,
+    alertas,
     auth,
     buscas,
     compras,
@@ -73,6 +74,8 @@ def create_app(
     v1.include_router(fornecedores.router)
     v1.include_router(fiscal.router)
     v1.include_router(importacoes.router)
+    v1.include_router(alertas.router)
+    v1.include_router(alertas.relatorios_router)
     v1.include_router(admin.router)
     app.include_router(v1)
     return app
