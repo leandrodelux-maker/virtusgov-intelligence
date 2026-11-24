@@ -9,6 +9,8 @@ import { CarregandoBloco, EstadoErro, EstadoVazio } from "@/components/dados/est
 import { NotaFonte } from "@/components/dados/fonte";
 import { ValorMonetario } from "@/components/dados/valor";
 import { CabecalhoPagina, Secao } from "@/components/shell/cabecalho-pagina";
+import { RessalvasPlano } from "@/components/transferencias/consulta-planos";
+import { TabelaPlanos } from "@/components/transferencias/tabela-planos";
 import { useAnoSelecionado } from "@/components/shell/seletor-exercicio";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,6 +22,7 @@ import { formatarInstante, NAO_INFORMADO, temValor } from "@/lib/formatacao";
 
 import type { BarraFase } from "./grafico-fases";
 import { LinhaDoTempo } from "./linha-do-tempo";
+import { RepassesFavorecido } from "./repasses-favorecido";
 
 // ECharts só é baixado quando há valores a desenhar (fora do pacote inicial).
 const GraficoFases = dynamic(() => import("./grafico-fases"), {
@@ -176,12 +179,19 @@ function Conteudo({ emenda }: { emenda: EmendaDetalhe }) {
         id="fases-titulo"
         titulo="Valores por fase dos documentos vinculados"
         descricao={
-          <>
-            Soma de {fases.documentos}{" "}
-            {fases.documentos === 1 ? "documento distinto" : "documentos distintos"} por fase.
-            Empenho, liquidação e pagamento são etapas sucessivas da mesma despesa: as fases nunca
-            são somadas entre si.
-          </>
+          fases.documentos === 0 ? (
+            <>
+              Sem documentos vinculados a esta emenda na base: os valores por fase são ausência de dado, não zero.
+              Os repasses por favorecido, quando houver, aparecem abaixo.
+            </>
+          ) : (
+            <>
+              Soma de {fases.documentos}{" "}
+              {fases.documentos === 1 ? "documento distinto" : "documentos distintos"} por fase.
+              Empenho, liquidação e pagamento são etapas sucessivas da mesma despesa: as fases nunca
+              são somadas entre si.
+            </>
+          )
         }
       >
         <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
@@ -227,6 +237,34 @@ function Conteudo({ emenda }: { emenda: EmendaDetalhe }) {
             </figcaption>
           </figure>
         </div>
+      </Secao>
+
+      <Secao
+        id="repasses-titulo"
+        titulo="Repasses por favorecido"
+        descricao="Valor recebido por cada favorecido (pessoa jurídica), por mês, segundo o download oficial da CGU."
+      >
+        <RepassesFavorecido repasses={emenda.repasses_por_favorecido} />
+      </Secao>
+
+      <Secao
+        id="planos-acao-titulo"
+        titulo="Plano de ação (Transferegov)"
+        descricao="Planos de ação de transferência especial com o mesmo código desta emenda, declarados pelos entes no Transferegov."
+      >
+        {emenda.planos_acao_transferegov.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Nenhum plano de ação do Transferegov com o código {emenda.codigo} na base consolidada.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <RessalvasPlano />
+            <TabelaPlanos
+              planos={emenda.planos_acao_transferegov}
+              legenda={`Planos de ação vinculados à emenda ${emenda.codigo} (${emenda.planos_acao_transferegov.length}), do mais recente para o mais antigo. Valores em reais (BRL), como declarados no plano.`}
+            />
+          </div>
+        )}
       </Secao>
 
       <Secao

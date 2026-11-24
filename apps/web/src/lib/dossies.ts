@@ -276,6 +276,39 @@ export function useCriarDocumento(dossieId: string) {
   });
 }
 
+export type ExclusaoDocumento = Esquemas["ExclusaoDocumentoOut"];
+
+/** Motivo da exclusão lógica de documento (ExclusaoDocumentoIn: 5 a 500 caracteres). */
+export const MOTIVO_EXCLUSAO_MIN = 5;
+export const MOTIVO_EXCLUSAO_MAX = 500;
+
+/**
+ * Exclusão LÓGICA de documento (P16): o documento sai da lista na hora; o arquivo só é apagado
+ * a partir de `expurgo_a_partir_de` (depois da carência E do fim da retenção). 409
+ * `documento_em_uso` quando é evidência do plano, da elegibilidade ou da execução.
+ */
+export function useExcluirDocumento(dossieId: string) {
+  const executar = useExecutarAutenticado();
+  const queryClient = useQueryClient();
+  const invalidar = useInvalidarDossie(dossieId);
+  return useMutation({
+    mutationFn: ({ documentoId, motivo }: { documentoId: string; motivo: string }) =>
+      executar((c) =>
+        c.POST("/api/v1/dossies/{dossie_id}/documentos/{documento_id}/excluir", {
+          params: { path: { dossie_id: dossieId, documento_id: documentoId } },
+          body: { motivo },
+        }),
+      ),
+    onSuccess: (_resultado, { documentoId }) => {
+      // some da lista imediatamente; a releitura confirma o estado do servidor
+      queryClient.setQueryData<RelatorioDossie>(CHAVES_DOSSIES.detalhe(dossieId), (atual) =>
+        atual ? { ...atual, documentos: atual.documentos.filter((d) => d.id !== documentoId) } : atual,
+      );
+      return invalidar();
+    },
+  });
+}
+
 export function useEnviarVersao(dossieId: string) {
   const requisitar = useRequisicaoAutenticada();
   const invalidar = useInvalidarDossie(dossieId);

@@ -10,6 +10,18 @@ import { formatarCnpj, formatarInstante, NAO_INFORMADO } from "@/lib/formatacao"
 
 const coluna = criarColunas<EmendaResumo>();
 
+/**
+ * Valor de uma fase para o favorecido filtrado. A emenda pode ter sido encontrada só pelos
+ * repasses ao CNPJ (download da CGU), sem documento financeiro vinculado a ele: nesse caso a
+ * API devolve `documentos: 0` e valores nulos — exibido como ausência, nunca como R$ 0,00.
+ */
+function ValorDoFavorecido({ emenda, valor }: { emenda: EmendaResumo; valor: string | null }) {
+  if (emenda.valores_do_favorecido?.documentos === 0) {
+    return <span className="whitespace-nowrap text-muted-foreground">Sem documentos vinculados</span>;
+  }
+  return <ValorMonetario valor={valor} />;
+}
+
 function colunasEmendas(cnpj: string | undefined): ColunasTabela<EmendaResumo> {
   const base = [
     coluna.accessor("ano", {
@@ -85,19 +97,19 @@ function colunasEmendas(cnpj: string | undefined): ColunasTabela<EmendaResumo> {
               id: "favorecido_empenho",
               header: "Empenho",
               meta: { numerico: true },
-              cell: (info) => <ValorMonetario valor={info.getValue()} />,
+              cell: (info) => <ValorDoFavorecido emenda={info.row.original} valor={info.getValue()} />,
             }),
             coluna.accessor((emenda) => emenda.valores_do_favorecido?.liquidacao ?? null, {
               id: "favorecido_liquidacao",
               header: "Liquidação",
               meta: { numerico: true },
-              cell: (info) => <ValorMonetario valor={info.getValue()} />,
+              cell: (info) => <ValorDoFavorecido emenda={info.row.original} valor={info.getValue()} />,
             }),
             coluna.accessor((emenda) => emenda.valores_do_favorecido?.pagamento ?? null, {
               id: "favorecido_pagamento",
               header: "Pagamento",
               meta: { numerico: true },
-              cell: (info) => <ValorMonetario valor={info.getValue()} />,
+              cell: (info) => <ValorDoFavorecido emenda={info.row.original} valor={info.getValue()} />,
             }),
           ]),
         }),
@@ -152,7 +164,7 @@ export function TabelaEmendas({
           Emendas parlamentares federais da base consolidada. Valores em reais; “Não informado”
           indica ausência do dado na fonte. Pago (CGU) é o total informado pela CGU para a emenda
           {cnpj
-            ? "; as colunas do favorecido somam documentos distintos por fase (fases não são somadas entre si)"
+            ? "; as colunas do favorecido somam documentos distintos por fase (fases não são somadas entre si) — “Sem documentos vinculados” indica emenda encontrada só pelos repasses ao favorecido"
             : ""}
           . {emendas.length} {emendas.length === 1 ? "emenda carregada" : "emendas carregadas"}
           {haMais ? "; há mais resultados" : ""}.

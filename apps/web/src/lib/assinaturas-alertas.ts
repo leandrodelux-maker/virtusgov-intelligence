@@ -254,11 +254,14 @@ export const ORDEM_CAMPOS_ASSINATURA: readonly CampoAssinatura[] = [
 
 export type ErrosAssinatura = Partial<Record<CampoAssinatura, string>>;
 
-const CNPJ_FORMATADO = /^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/;
+/** Máscara de CNPJ numérico ou alfanumérico (11.804.208/0001-80, 12.ABC.345/01DE-35). */
+const CNPJ_FORMATADO = /^[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}\/[0-9A-Z]{4}-\d{2}$/;
 
 /**
- * Normaliza o sujeito: CNPJ com máscara vira só dígitos (é assim que as sanções o registram);
- * os demais códigos (emenda, convênio, controle PNCP) seguem em maiúsculas, como digitados.
+ * Normaliza o sujeito: CNPJ com máscara (numérico ou alfanumérico) vira 14 caracteres sem
+ * pontuação, em maiúsculas (é assim que as sanções o registram), e tem o DV conferido; 14
+ * dígitos também são tratados como CNPJ. Os demais códigos (emenda, convênio, controle PNCP)
+ * seguem em maiúsculas, como digitados — um CNPJ alfanumérico sem máscara já está nesse formato.
  */
 export function normalizarSujeito(valor: string): { sujeito?: string; erro?: string } {
   const texto = valor.trim().toUpperCase();

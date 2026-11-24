@@ -13,6 +13,7 @@ import { Campo, TextField } from "@/components/ui/text-field";
 import { Textarea } from "@/components/ui/textarea";
 import { errosPorCampo, problemaDe } from "@/lib/api";
 import { ROTAS } from "@/lib/auth";
+import { MAX_CARACTERES_CNPJ } from "@/lib/cnpj";
 import { useSolicitarAcesso } from "@/lib/conta";
 import { TIPOS_ORGANIZACAO, validarSolicitacao, type BrutosSolicitacao } from "@/lib/regras-saas";
 
@@ -109,14 +110,15 @@ export function FormularioSolicitacao() {
       <TextField
         id="solicitacao-cnpj"
         rotulo="CNPJ da instituição"
-        inputMode="numeric"
         autoComplete="off"
-        maxLength={18}
+        autoCapitalize="characters"
+        spellCheck={false}
+        maxLength={MAX_CARACTERES_CNPJ}
         placeholder="00.000.000/0000-00"
         value={dados.cnpj}
         erro={erro("cnpj")}
-        descricao="Com ou sem pontuação; os dígitos verificadores são conferidos."
-        onChange={(e) => alterar("cnpj", e.target.value)}
+        descricao="Numérico ou alfanumérico, com ou sem pontuação; os dígitos verificadores são conferidos."
+        onChange={(e) => alterar("cnpj", e.target.value.toUpperCase())}
       />
       <TextField
         id="solicitacao-municipio_ibge"

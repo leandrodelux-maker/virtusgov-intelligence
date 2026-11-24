@@ -133,6 +133,8 @@ test.describe("Publicações do portal (API simulada)", () => {
     await expect(linha.getByText("Enviada à revisão")).toBeVisible();
     await expect(linha.getByText("22/11/2026, 09:00")).toBeVisible();
     await expect(linha.getByRole("listitem").filter({ hasText: "Aprovada por outra pessoa e publicada" })).toContainText("pendente");
+    await expect(detalhe.getByText("Preparada por Revisora Fixture (outra pessoa)")).toBeVisible();
+    await expect(detalhe.getByText(/Revisada por/)).toHaveCount(0);
     await semProblemasDeLayout(page);
 
     await detalhe.getByRole("button", { name: "Aprovar e publicar" }).click();
@@ -143,11 +145,14 @@ test.describe("Publicações do portal (API simulada)", () => {
     await expect(dialogo).toBeHidden();
     await expect(page.getByText("Publicação aprovada: já está visível no portal público.")).toBeVisible();
     await expect(detalhe.getByText("Publicada", { exact: true })).toBeVisible();
+    await expect(detalhe.getByText(/Revisada por Usuária Fixture/)).toBeVisible();
     const aprovar = requisicoes.find((r) => r.url.pathname.endsWith(`/${PUBLICACAO_EM_REVISAO}/aprovar`));
     expect(JSON.parse(aprovar?.corpo ?? "{}")).toEqual({ nota: "Conferido com o dossiê (FIXTURE)." });
   });
 
-  test("rascunho próprio: criar, enviar à revisão e ter a aprovação recusada (quatro olhos)", async ({ page }) => {
+  test("rascunho próprio: criar, enviar à revisão; aprovar e rejeitar ficam desabilitados para quem preparou (quatro olhos)", async ({
+    page,
+  }) => {
     const { requisicoes } = await simularApi(page);
     await page.goto("/configuracoes/publicacoes");
     await esperarConteudo(page);
@@ -169,16 +174,14 @@ test.describe("Publicações do portal (API simulada)", () => {
     await page.getByRole("dialog", { name: "Enviar à revisão" }).getByRole("button", { name: "Enviar à revisão" }).click();
     await expect(detalhe.getByText("Em revisão", { exact: true })).toBeVisible();
 
-    await detalhe.getByRole("button", { name: "Aprovar e publicar" }).click();
-    const aprovar = page.getByRole("dialog", { name: "Aprovar e publicar" });
-    await aprovar.getByRole("button", { name: "Aprovar e publicar" }).click();
-    await expect(aprovar.getByRole("alert")).toContainText("Você preparou esta publicação. Pela regra dos quatro olhos");
-    await aprovar.getByRole("button", { name: "Cancelar" }).click();
-
-    await detalhe.getByRole("button", { name: "Rejeitar" }).click();
-    const rejeitar = page.getByRole("dialog", { name: "Rejeitar a publicação" });
-    await rejeitar.getByRole("button", { name: "Rejeitar" }).click();
-    await expect(rejeitar.getByRole("alert")).toContainText("a rejeição também precisa ser feita por outra pessoa");
+    // preparada_por_id = usuário da sessão: o cliente nem abre a confirmação (o servidor também recusaria)
+    await expect(detalhe.getByText("Preparada por você")).toBeVisible();
+    const aprovar = detalhe.getByRole("button", { name: "Aprovar e publicar" });
+    await expect(aprovar).toBeDisabled();
+    await expect(detalhe.getByRole("button", { name: "Rejeitar" })).toBeDisabled();
+    await expect(aprovar).toHaveAccessibleDescription(/Pela regra dos quatro olhos/);
+    await expect(detalhe.getByText(/Você preparou esta publicação\. Pela regra dos quatro olhos/)).toBeVisible();
+    expect(requisicoes.some((r) => /\/(aprovar|rejeitar)$/.test(r.url.pathname))).toBe(false);
     await semProblemasDeLayout(page);
   });
 

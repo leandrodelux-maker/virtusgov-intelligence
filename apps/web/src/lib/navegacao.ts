@@ -60,7 +60,13 @@ export const NAVEGACAO: GrupoNavegacao[] = [
         descricao: "Emendas parlamentares federais, filtros e exportação",
         termos: ["emendas", "cgu", "buscas salvas", "exportar"],
       },
-      { rotulo: "Transferências", icone: ArrowLeftRight },
+      {
+        rotulo: "Transferências especiais",
+        href: "/transferencias-especiais",
+        icone: ArrowLeftRight,
+        descricao: "Planos de ação das emendas PIX (Transferegov): objeto, metas e valores",
+        termos: ["emendas pix", "transferegov", "plano de ação", "metas", "transferências especiais"],
+      },
       {
         rotulo: "Convênios",
         href: "/convenios",

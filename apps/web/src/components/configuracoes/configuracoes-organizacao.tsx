@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, FileArchive, Gauge, Globe, ListChecks, Palette, ReceiptText, TriangleAlert } from "lucide-react";
+import { Building2, ExternalLink, FileArchive, Gauge, Globe, ListChecks, Palette, ReceiptText, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -9,6 +9,7 @@ import { CabecalhoPagina } from "@/components/shell/cabecalho-pagina";
 import { podeAdministrarOrganizacao, useSessaoAtiva } from "@/components/shell/contexto";
 import { ListaAbas, PainelAba, type Aba } from "@/components/ui/abas";
 import { buttonVariants } from "@/components/ui/button";
+import { urlPortal } from "@/lib/conta";
 
 import { AbaEncerramento } from "./aba-encerramento";
 import { AbaMarca } from "./aba-marca";
@@ -56,10 +57,24 @@ export function ConfiguracoesOrganizacao() {
         }
         acoes={
           sessao.organizacao_ativa ? (
-            <Link href="/configuracoes/publicacoes" className={buttonVariants({ variant: "secondary" })}>
-              <Globe aria-hidden="true" />
-              Publicações do portal
-            </Link>
+            <>
+              <Link href="/configuracoes/publicacoes" className={buttonVariants({ variant: "secondary" })}>
+                <Globe aria-hidden="true" />
+                Publicações do portal
+              </Link>
+              {organizacao?.slug ? (
+                <Link
+                  href={urlPortal(organizacao.slug)}
+                  target="_blank"
+                  rel="noopener"
+                  className={buttonVariants({ variant: "ghost" })}
+                >
+                  <ExternalLink aria-hidden="true" />
+                  Ver portal público
+                  <span className="sr-only">({urlPortal(organizacao.slug)}, abre em nova aba)</span>
+                </Link>
+              ) : null}
+            </>
           ) : null
         }
       />

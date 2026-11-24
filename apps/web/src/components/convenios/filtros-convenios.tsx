@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Campo } from "@/components/ui/text-field";
+import { MAX_CARACTERES_CNPJ } from "@/lib/cnpj";
 import type { VisaoGeral } from "@/lib/consultas";
 import {
   CAMPOS_FILTRO_CONVENIOS,
@@ -119,11 +120,12 @@ export function FormularioFiltrosConvenios({
                 {...controle}
                 name="cnpj"
                 value={valores.cnpj ?? ""}
-                inputMode="numeric"
                 autoComplete="off"
-                maxLength={18}
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={MAX_CARACTERES_CNPJ}
                 placeholder="00.000.000/0000-00"
-                onChange={(e) => alterar("cnpj", e.target.value)}
+                onChange={(e) => alterar("cnpj", e.target.value.toUpperCase())}
               />
             )}
           </Campo>

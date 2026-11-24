@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Campo } from "@/components/ui/text-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { MAX_CARACTERES_CNPJ } from "@/lib/cnpj";
 import { opcoesDeExercicio } from "@/lib/exercicio";
 import {
   CAMPOS_FILTRO,
@@ -25,6 +26,7 @@ import { UFS } from "@/lib/territorio";
 function brutosDe(filtros: FiltrosEmendas): ValoresBrutos {
   return {
     ano: filtros.ano ? String(filtros.ano) : "",
+    codigo: filtros.codigo ?? "",
     autor: filtros.autor ?? "",
     cnpj: filtros.cnpj ? formatarCnpj(filtros.cnpj) : "",
     uf: filtros.uf ?? "",
@@ -88,7 +90,7 @@ export function FormularioFiltros({
         onSubmit={enviar}
         className="space-y-4 p-4 sm:p-5"
       >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
           <Campo id="filtro-ano" rotulo={ROTULOS_FILTRO.ano} erro={erros.ano}>
             {(controle) => (
               <Select
@@ -104,6 +106,26 @@ export function FormularioFiltros({
                   </option>
                 ))}
               </Select>
+            )}
+          </Campo>
+          <Campo
+            id="filtro-codigo"
+            rotulo={ROTULOS_FILTRO.codigo}
+            erro={erros.codigo}
+            descricao="Completo (202571100002) ou autor e número (71100002)."
+          >
+            {(controle) => (
+              <Input
+                {...controle}
+                name="codigo"
+                value={valores.codigo ?? ""}
+                inputMode="numeric"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={24}
+                placeholder="Ex.: 202571100002"
+                onChange={(e) => alterar("codigo", e.target.value)}
+              />
             )}
           </Campo>
           <Campo
@@ -127,18 +149,19 @@ export function FormularioFiltros({
             id="filtro-cnpj"
             rotulo={ROTULOS_FILTRO.cnpj}
             erro={erros.cnpj}
-            descricao="Mostra também os valores por fase dos documentos desse favorecido."
+            descricao="Numérico ou alfanumérico (letras de A a Z). Mostra também os valores por fase dos documentos desse favorecido."
           >
             {(controle) => (
               <Input
                 {...controle}
                 name="cnpj"
                 value={valores.cnpj ?? ""}
-                inputMode="numeric"
                 autoComplete="off"
-                maxLength={18}
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={MAX_CARACTERES_CNPJ}
                 placeholder="00.000.000/0000-00"
-                onChange={(e) => alterar("cnpj", e.target.value)}
+                onChange={(e) => alterar("cnpj", e.target.value.toUpperCase())}
               />
             )}
           </Campo>

@@ -31,7 +31,7 @@ import { LinkExterno } from "@/components/ui/link-externo";
 import { criarColunas, TabelaDados, type ColunasTabela } from "@/components/ui/tabela-dados";
 import { Campo } from "@/components/ui/text-field";
 import { problemaDe } from "@/lib/api";
-import { validarCnpj } from "@/lib/cnpj";
+import { MAX_CARACTERES_CNPJ, validarCnpj } from "@/lib/cnpj";
 import {
   FONTE_CGU,
   rotuloAutenticacao,
@@ -299,7 +299,7 @@ function FormularioCnpj({
         id="fornecedor-cnpj"
         rotulo="CNPJ do fornecedor"
         erro={erro}
-        descricao="14 dígitos; pontos, barra e hífen são opcionais. O dígito verificador é conferido antes da consulta."
+        descricao="Numérico ou alfanumérico (12 letras ou números e 2 dígitos verificadores); pontos, barra e hífen são opcionais. O dígito verificador é conferido antes da consulta."
         className="max-w-md"
       >
         {(controle) => (
@@ -308,12 +308,13 @@ function FormularioCnpj({
             ref={campo}
             name="cnpj"
             value={valor}
-            inputMode="numeric"
             autoComplete="off"
-            maxLength={18}
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={MAX_CARACTERES_CNPJ}
             placeholder="00.000.000/0000-00"
             onChange={(e) => {
-              setValor(e.target.value);
+              setValor(e.target.value.toUpperCase());
               if (erro) setErro(undefined);
             }}
           />

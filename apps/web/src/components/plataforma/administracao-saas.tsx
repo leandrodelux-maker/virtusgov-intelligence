@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Building2, Inbox, Layers, ShieldAlert } from "lucide-react";
+import { Activity, Building2, Inbox, Layers, ShieldAlert, Users } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { EstadoVazio } from "@/components/dados/estados";
@@ -12,20 +12,23 @@ import { AbaOperacao } from "./aba-operacao";
 import { AbaOrganizacoes } from "./aba-organizacoes";
 import { AbaPlanos } from "./aba-planos";
 import { AbaSolicitacoes } from "./aba-solicitacoes";
+import { AbaUsuarios } from "./aba-usuarios";
 
-const ABAS = ["organizacoes", "solicitacoes", "planos", "operacao"] as const;
+const ABAS = ["organizacoes", "usuarios", "solicitacoes", "planos", "operacao"] as const;
 type IdAba = (typeof ABAS)[number];
 const LISTA_ABAS: readonly Aba<IdAba>[] = [
   { id: "organizacoes", rotulo: "Organizações", icone: Building2 },
+  { id: "usuarios", rotulo: "Usuários", icone: Users },
   { id: "solicitacoes", rotulo: "Solicitações de acesso", icone: Inbox },
   { id: "planos", rotulo: "Planos", icone: Layers },
   { id: "operacao", rotulo: "Operação", icone: Activity },
 ];
 
 /**
- * Administração SaaS (etapa 14, só administrador da plataforma): organizações com plano e uso,
- * mudança de plano com motivo, suspensão/reativação, faturas manuais em BRL, encerramento
- * solicitado; solicitações de acesso; planos; métricas de operação. Toda ação de impacto pede
+ * Administração SaaS (etapas 14 e 16, só administrador da plataforma): organizações com plano e
+ * uso, mudança de plano com motivo, suspensão/reativação, faturas manuais em BRL, encerramento
+ * solicitado; usuários (bloquear/reativar, redefinir MFA); solicitações de acesso; planos;
+ * métricas de operação. Toda ação de impacto pede
  * confirmação e fica na auditoria da organização afetada. A aba fica na URL (?aba=).
  */
 export function AdministracaoSaas() {
@@ -55,12 +58,15 @@ export function AdministracaoSaas() {
       <CabecalhoPagina
         secao="Plataforma"
         titulo="Administração SaaS"
-        descricao="Planos, organizações, cobrança manual em reais, solicitações de acesso e saúde da operação. Ações sobre uma organização ficam na trilha de auditoria dela; nada aqui apaga dados."
+        descricao="Planos, organizações, usuários, cobrança manual em reais, solicitações de acesso e saúde da operação. Ações sobre uma organização ficam na trilha de auditoria dela; nada aqui apaga dados."
       />
       <div>
         <ListaAbas idBase="admin" rotulo="Seções da administração" abas={LISTA_ABAS} ativa={aba} aoSelecionar={selecionarAba} />
         <PainelAba idBase="admin" id="organizacoes" ativa={aba === "organizacoes"}>
           {aba === "organizacoes" ? <AbaOrganizacoes /> : null}
+        </PainelAba>
+        <PainelAba idBase="admin" id="usuarios" ativa={aba === "usuarios"}>
+          {aba === "usuarios" ? <AbaUsuarios /> : null}
         </PainelAba>
         <PainelAba idBase="admin" id="solicitacoes" ativa={aba === "solicitacoes"}>
           {aba === "solicitacoes" ? <AbaSolicitacoes /> : null}

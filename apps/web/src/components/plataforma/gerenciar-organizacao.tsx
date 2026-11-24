@@ -3,7 +3,7 @@
 import { Ban, CircleCheck, FilePlus2, Power, ReceiptText, Repeat } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 
-import { CarregandoBloco, EstadoErro } from "@/components/dados/estados";
+import { CarregandoBloco, EstadoErro, EstadoVazio } from "@/components/dados/estados";
 import { ResumoAssinatura, SituacaoEncerramento } from "@/components/configuracoes/resumo-assinatura";
 import { SeloSituacao } from "@/components/configuracoes/rotulos";
 import { Alert } from "@/components/ui/alert";
@@ -18,6 +18,7 @@ import {
   useAssinaturasAdmin,
   useBaixarFatura,
   useEncerrarOrganizacao,
+  useFaturasOrganizacaoAdmin,
   useLancarFatura,
   useMudarPlano,
   usePlanosAdmin,
@@ -36,8 +37,6 @@ import {
   type CorpoFatura,
   type SituacaoCobranca,
 } from "@/lib/regras-saas";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function Bloco({ id, titulo, descricao, children }: { id: string; titulo: string; descricao?: ReactNode; children: ReactNode }) {
   return (
@@ -294,14 +293,12 @@ function SituacaoOrganizacao({ organizacao, assinatura }: { organizacao: Organiz
 // ------------------------------------------------------------------ faturas (BRL)
 
 function Faturas({ organizacao }: { organizacao: OrganizacaoAdmin }) {
+  const faturas = useFaturasOrganizacaoAdmin(organizacao.id);
   const lancar = useLancarFatura();
   const [brutos, setBrutos] = useState({ mes: "", valor: "", vencimento: "", observacao: "" });
   const [erros, setErros] = useState<Partial<Record<keyof typeof brutos, string>>>({});
   const [pendente, setPendente] = useState<CorpoFatura | null>(null);
-  const [lancadas, setLancadas] = useState<FaturaAdmin[]>([]);
   const [baixando, setBaixando] = useState<{ id: string; status: "paga" | "cancelada"; rotulo: string } | null>(null);
-  const [idManual, setIdManual] = useState("");
-  const [erroId, setErroId] = useState<string | undefined>();
   const hoje = hojeEmBrasilia();
   const prefixo = `fatura-${organizacao.id}`;
 
@@ -323,24 +320,76 @@ function Faturas({ organizacao }: { organizacao: OrganizacaoAdmin }) {
     setPendente(resultado.dados);
   }
 
-  function baixarPorId(status: "paga" | "cancelada") {
-    const id = idManual.trim();
-    if (!UUID.test(id)) {
-      setErroId("Informe o identificador (UUID) da fatura, devolvido no lançamento.");
-      document.getElementById(`${prefixo}-id`)?.focus();
-      return;
-    }
-    setErroId(undefined);
-    setBaixando({ id, status, rotulo: `fatura ${id}` });
+  let lista: ReactNode;
+  if (faturas.isPending) {
+    lista = <CarregandoBloco rotulo="Carregando as faturas…" />;
+  } else if (faturas.isError && !faturas.data) {
+    lista = <EstadoErro erro={faturas.error} aoTentarNovamente={() => faturas.refetch()} tentando={faturas.isFetching} />;
+  } else if (faturas.data.length === 0) {
+    lista = (
+      <EstadoVazio icone={ReceiptText} titulo="Nenhuma fatura lançada">
+        <p>As faturas lançadas para esta organização aparecem aqui, com valor, vencimento e situação.</p>
+      </EstadoVazio>
+    );
+  } else {
+    lista = (
+      <ul aria-label={`Faturas de ${organizacao.nome}`} className="divide-y rounded-md border">
+        {faturas.data.map((f) => {
+          const mes = formatarMesAno(f.mes_referencia);
+          return (
+            <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 text-sm">
+              <span className="min-w-0 space-y-0.5">
+                <span className="block font-medium">
+                  {mes} · {formatarMoeda(f.valor_brl)} · vence {formatarData(f.vencimento)}
+                </span>
+                {f.paga_em ? (
+                  <span className="block text-xs text-muted-foreground">
+                    Paga em <time dateTime={f.paga_em}>{formatarInstante(f.paga_em)}</time>
+                    {f.referencia_pagamento ? ` · Ref.: ${f.referencia_pagamento}` : ""}
+                  </span>
+                ) : null}
+                {f.observacao ? <span className="block break-words text-xs text-muted-foreground">{f.observacao}</span> : null}
+              </span>
+              <span className="flex flex-wrap items-center gap-2">
+                <SeloSituacao descricao={descreverStatusFatura(f, hoje)} />
+                {f.status === "aberta" ? (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setBaixando({ id: f.id, status: "paga", rotulo: `fatura de ${mes}` })}
+                      aria-label={`Registrar pagamento da fatura de ${mes}`}
+                    >
+                      <CircleCheck aria-hidden="true" />
+                      Registrar pagamento
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setBaixando({ id: f.id, status: "cancelada", rotulo: `fatura de ${mes}` })}
+                      aria-label={`Cancelar a fatura de ${mes}`}
+                    >
+                      Cancelar
+                    </Button>
+                  </>
+                ) : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    );
   }
 
   return (
     <Bloco
       id={`${prefixo}-titulo`}
       titulo="Faturas manuais (BRL)"
-      descricao="Lançamento e baixa manuais, em reais. O contrato não lista as faturas de uma organização para a plataforma: a baixa usa o identificador devolvido no lançamento (as desta sessão aparecem abaixo)."
+      descricao="Lançamento e baixa manuais, em reais; vencimentos pela data de Brasília. A lista mostra as faturas da organização (até 120, mais recentes primeiro)."
     >
+      {lista}
       <form noValidate onSubmit={revisar} className="space-y-4">
+        <h4 className="text-sm font-semibold">Lançar fatura</h4>
         <div className="grid gap-4 sm:grid-cols-3">
           <TextField
             id={`${prefixo}-mes`}
@@ -382,73 +431,6 @@ function Faturas({ organizacao }: { organizacao: OrganizacaoAdmin }) {
         </Button>
       </form>
 
-      {lancadas.length > 0 ? (
-        <div className="space-y-2">
-          <h4 className="text-sm font-semibold">Faturas lançadas nesta sessão</h4>
-          <ul className="divide-y rounded-md border">
-            {lancadas.map((f) => (
-              <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 text-sm">
-                <span className="min-w-0 space-y-0.5">
-                  <span className="block font-medium">
-                    {formatarMesAno(f.mes_referencia)} · {formatarMoeda(f.valor_brl)} · vence {formatarData(f.vencimento)}
-                  </span>
-                  <span className="block break-all text-xs text-muted-foreground">Identificador: {f.id}</span>
-                </span>
-                <span className="flex flex-wrap items-center gap-2">
-                  <SeloSituacao descricao={descreverStatusFatura(f, hoje)} />
-                  {f.status === "aberta" ? (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setBaixando({ id: f.id, status: "paga", rotulo: `fatura de ${formatarMesAno(f.mes_referencia)}` })}
-                        aria-label={`Registrar pagamento da fatura de ${formatarMesAno(f.mes_referencia)}`}
-                      >
-                        <CircleCheck aria-hidden="true" />
-                        Registrar pagamento
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setBaixando({ id: f.id, status: "cancelada", rotulo: `fatura de ${formatarMesAno(f.mes_referencia)}` })}
-                        aria-label={`Cancelar a fatura de ${formatarMesAno(f.mes_referencia)}`}
-                      >
-                        Cancelar
-                      </Button>
-                    </>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      <div className="space-y-2 rounded-md border border-dashed p-3">
-        <TextField
-          id={`${prefixo}-id`}
-          rotulo="Baixar fatura existente pelo identificador"
-          spellCheck={false}
-          autoComplete="off"
-          value={idManual}
-          erro={erroId}
-          descricao="Só faturas abertas podem ser baixadas ou canceladas."
-          onChange={(e) => {
-            setIdManual(e.target.value);
-            if (erroId) setErroId(undefined);
-          }}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" onClick={() => baixarPorId("paga")}>
-            <ReceiptText aria-hidden="true" />
-            Registrar pagamento…
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => baixarPorId("cancelada")}>
-            Cancelar fatura…
-          </Button>
-        </div>
-      </div>
-
       <DialogoConfirmacao
         aberto={pendente !== null}
         aoFechar={() => setPendente(null)}
@@ -463,8 +445,7 @@ function Faturas({ organizacao }: { organizacao: OrganizacaoAdmin }) {
           lancar.mutate(
             { organizacaoId: organizacao.id, corpo: pendente },
             {
-              onSuccess: (fatura) => {
-                setLancadas((a) => [fatura, ...a]);
+              onSuccess: () => {
                 setPendente(null);
                 setBrutos({ mes: "", valor: "", vencimento: "", observacao: "" });
               },
@@ -481,15 +462,7 @@ function Faturas({ organizacao }: { organizacao: OrganizacaoAdmin }) {
         ) : null}
       </DialogoConfirmacao>
 
-      <DialogoBaixa
-        alvo={baixando}
-        aoFechar={() => setBaixando(null)}
-        aoConcluir={(fatura) => {
-          setLancadas((a) => (a.some((f) => f.id === fatura.id) ? a.map((f) => (f.id === fatura.id ? fatura : f)) : [fatura, ...a]));
-          setBaixando(null);
-          setIdManual("");
-        }}
-      />
+      <DialogoBaixa alvo={baixando} aoFechar={() => setBaixando(null)} aoConcluir={() => setBaixando(null)} />
     </Bloco>
   );
 }

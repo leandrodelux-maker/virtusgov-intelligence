@@ -72,6 +72,9 @@ test.describe("Alertas: regras do cliente (sem navegador)", () => {
     expect(validarAssinatura({ ...BASE, escopo: "municipio", municipio_ibge: "521340" }).erros.municipio_ibge).toBeTruthy();
     expect(normalizarSujeito("11.804.208/0001-80")).toEqual({ sujeito: "11804208000180" });
     expect(normalizarSujeito("11.804.208/0001-81").erro).toMatch(/verificadores/);
+    // CNPJ alfanumérico com máscara: sem pontuação, em maiúsculas e com DV conferido
+    expect(normalizarSujeito("12.abc.345/01de-35")).toEqual({ sujeito: "12ABC34501DE35" });
+    expect(normalizarSujeito("12.ABC.345/01DE-36").erro).toMatch(/verificadores/);
     expect(normalizarSujeito("fixture-1-000101/2025")).toEqual({ sujeito: "FIXTURE-1-000101/2025" });
     expect(normalizarSujeito("a b").erro).toBeTruthy();
     expect(validarAssinatura({ ...BASE, tipos: [] }).erros.tipos).toBeTruthy();

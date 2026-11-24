@@ -48,6 +48,54 @@ export function descreverStatusOrganizacao(valor: string): Rotulo {
   return rotulo(STATUS_ORGANIZACAO, valor);
 }
 
+const STATUS_EXPORTACAO: Record<string, Rotulo> = {
+  pendente: { rotulo: "Na fila", variante: "info" },
+  processando: { rotulo: "Gerando o pacote", variante: "info" },
+  pronta: { rotulo: "Pronta para baixar", variante: "sucesso" },
+  falha: { rotulo: "Falhou", variante: "erro" },
+  expirada: { rotulo: "Expirada", variante: "neutro" },
+};
+
+/**
+ * Situação da exportação em segundo plano. "pronta" com validade vencida (relógio de quem
+ * consulta) é tratada como expirada: o servidor já não entrega o arquivo.
+ */
+export function descreverStatusExportacao(exportacao: { status: string; expira_em: string | null }, agoraMs: number): Rotulo {
+  if (exportacao.status === "pronta" && !exportacaoDisponivel(exportacao, agoraMs)) return STATUS_EXPORTACAO.expirada!;
+  return rotulo(STATUS_EXPORTACAO, exportacao.status);
+}
+
+/** Pronta e dentro da validade (7 dias a partir da conclusão). */
+export function exportacaoDisponivel(exportacao: { status: string; expira_em: string | null }, agoraMs: number): boolean {
+  if (exportacao.status !== "pronta" || !exportacao.expira_em) return false;
+  const expira = Date.parse(exportacao.expira_em);
+  return Number.isFinite(expira) && expira > agoraMs;
+}
+
+/** Alguma exportação ainda em andamento (a lista é relida enquanto houver). */
+export function exportacaoEmAndamento(lista: readonly { status: string }[]): boolean {
+  return lista.some((e) => e.status === "pendente" || e.status === "processando");
+}
+
+const STATUS_USUARIO: Record<string, Rotulo> = {
+  ativo: { rotulo: "Ativo", variante: "sucesso" },
+  bloqueado: { rotulo: "Bloqueado", variante: "erro" },
+};
+
+/** Status da conta de usuário (core.users.status: ativo | bloqueado). */
+export function descreverStatusUsuario(valor: string): Rotulo {
+  return rotulo(STATUS_USUARIO, valor);
+}
+
+/** Busca de usuários (GET /admin/usuarios?busca=): vazia = todos; senão 2 a 120 caracteres. */
+export function validarBuscaUsuarios(valor: string): { busca: string; erro?: string } {
+  const busca = valor.trim().replace(/\s+/g, " ");
+  if (!busca) return { busca: "" };
+  if (busca.length < 2) return { busca, erro: "Informe ao menos 2 caracteres." };
+  if (busca.length > 120) return { busca, erro: "Use no máximo 120 caracteres." };
+  return { busca };
+}
+
 const STATUS_FATURA: Record<string, Rotulo> = {
   aberta: { rotulo: "Aberta", variante: "info" },
   paga: { rotulo: "Paga", variante: "sucesso" },

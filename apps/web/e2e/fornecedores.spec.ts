@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-import { validarCnpj } from "../src/lib/cnpj";
+import { validarCnpj, validarFormatoCnpj } from "../src/lib/cnpj";
+import { descreverFiltros, validarFiltros } from "../src/lib/filtros-emendas";
+import { formatarCnpj } from "../src/lib/formatacao";
 
 import { esperarConteudo, excessoHorizontal, exigirCredenciais, violacoesGraves } from "./apoio";
 import { CNPJ_ORGANIZACAO, CNPJ_SINTETICO, simularApi } from "./simulada";
@@ -13,6 +15,12 @@ test.describe("Validação de CNPJ igual à do backend (sem navegador)", () => {
     ["11804208000180", "11804208000180"],
     [" 11 804 208 0001 80 ", "11804208000180"],
     ["99.999.999/0001-91", "99999999000191"],
+    // CNPJ alfanumérico (IN RFB 2.229/2024): exemplo oficial do manual Serpro/Receita
+    ["12.ABC.345/01DE-35", "12ABC34501DE35"],
+    ["12ABC34501DE35", "12ABC34501DE35"],
+    // minúsculas são aceitas e enviadas à API em maiúsculas
+    ["12.abc.345/01de-35", "12ABC34501DE35"],
+    [" 12 abc 345 01de 35 ", "12ABC34501DE35"],
   ];
   for (const [entrada, esperado] of validos) {
     test(`“${entrada}” é aceito`, () => {
@@ -24,12 +32,22 @@ test.describe("Validação de CNPJ igual à do backend (sem navegador)", () => {
     ["", /Informe/],
     ["11.804.208/0001-81", /dígitos verificadores/],
     ["11.804.208/0001-08", /dígitos verificadores/],
+    // DV errado no alfanumérico (35 → 36 e 53)
+    ["12.ABC.345/01DE-36", /dígitos verificadores/],
+    ["12.ABC.345/01DE-53", /dígitos verificadores/],
     ["00000000000000", /inválido/],
     ["11111111111111", /inválido/],
-    ["1180420800018", /14 dígitos/],
-    ["118042080001800", /14 dígitos/],
-    ["11.804.208/0001-8A", /14 dígitos/],
-    ["11_804_208_0001_80", /14 dígitos/],
+    ["1180420800018", /14 caracteres/],
+    ["118042080001800", /14 caracteres/],
+    // os 2 últimos caracteres (DV) são sempre algarismos
+    ["11.804.208/0001-8A", /14 caracteres/],
+    ["12.ABC.345/01DE-3E", /14 caracteres/],
+    ["11_804_208_0001_80", /14 caracteres/],
+    // CPF mascarado pela fonte e CPF completo nunca passam por CNPJ
+    ["***.123.456-**", /14 caracteres/],
+    ["123.456.789-09", /14 caracteres/],
+    // letras fora de A–Z (acentos) não fazem parte do alfabeto do CNPJ
+    ["12.ÁBC.345/01DE-35", /14 caracteres/],
   ];
   for (const [entrada, mensagem] of invalidos) {
     test(`“${entrada}” é recusado`, () => {
@@ -38,6 +56,20 @@ test.describe("Validação de CNPJ igual à do backend (sem navegador)", () => {
       if (!resultado.ok) expect(resultado.erro).toMatch(mensagem);
     });
   }
+
+  test("formato sem DV (filtros) e máscara única para numérico e alfanumérico", () => {
+    expect(validarFormatoCnpj("12.abc.345/01de-36")).toEqual({ ok: true, cnpj: "12ABC34501DE36" });
+    expect(validarFormatoCnpj("***.123.456-**").ok).toBe(false);
+    expect(formatarCnpj("12ABC34501DE35")).toBe("12.ABC.345/01DE-35");
+    expect(formatarCnpj("11804208000180")).toBe("11.804.208/0001-80");
+    expect(formatarCnpj("***123456**")).toBe("***123456**");
+  });
+
+  test("filtro do radar aceita alfanumérico e normaliza para maiúsculas (mesma regra dos convênios)", () => {
+    expect(validarFiltros({ cnpj: "12.abc.345/01de-35" })).toEqual({ filtros: { cnpj: "12ABC34501DE35" }, erros: {} });
+    expect(validarFiltros({ cnpj: "123" }).erros.cnpj).toMatch(/14 caracteres/);
+    expect(descreverFiltros({ cnpj: "12ABC34501DE35" })).toEqual(["CNPJ do favorecido: 12.ABC.345/01DE-35"]);
+  });
 });
 
 test.describe("Fornecedores e sanções (API simulada)", () => {
@@ -100,6 +132,29 @@ test.describe("Fornecedores e sanções (API simulada)", () => {
     expect(await excessoHorizontal(page)).toBeLessThanOrEqual(0);
   });
 
+  test("CNPJ alfanumérico: o campo aceita letras (sem teclado numérico), mostra a máscara e envia em maiúsculas", async ({
+    page,
+  }) => {
+    const { requisicoes } = await simularApi(page);
+    await page.goto("/fornecedores");
+    await esperarConteudo(page);
+    const campo = page.getByLabel("CNPJ do fornecedor");
+    await expect(campo).not.toHaveAttribute("inputmode", "numeric");
+    await campo.fill("12.abc.345/01de-36");
+    await expect(campo).toHaveValue("12.ABC.345/01DE-36");
+    await page.getByRole("button", { name: "Ver comprovante" }).click();
+    await expect(page.getByText("CNPJ inválido: os dígitos verificadores não conferem.")).toBeVisible();
+    expect(requisicoes.some((r) => r.url.pathname.startsWith("/api/v1/fornecedores/"))).toBe(false);
+
+    await campo.fill("12.abc.345/01de-35");
+    await page.getByRole("button", { name: "Ver comprovante" }).click();
+    await expect(page).toHaveURL(/cnpj=12ABC34501DE35/);
+    await expect(page.getByRole("region", { name: /Comprovante de consulta/ })).toContainText("12.ABC.345/01DE-35");
+    expect(requisicoes.some((r) => r.url.pathname === "/api/v1/fornecedores/12ABC34501DE35/sancoes")).toBe(true);
+    expect(await violacoesGraves(page)).toEqual([]);
+    expect(await excessoHorizontal(page)).toBeLessThanOrEqual(0);
+  });
+
   test("CNPJ inválido na URL é ignorado com aviso", async ({ page }) => {
     const { requisicoes } = await simularApi(page);
     await page.goto("/fornecedores?cnpj=12345678000100");
@@ -137,6 +192,17 @@ test.describe("Fornecedores e sanções (API real)", () => {
     }
     expect(await violacoesGraves(page)).toEqual([]);
     expect(await excessoHorizontal(page)).toBeLessThanOrEqual(0);
+  });
+
+  test("a API aceita o CNPJ alfanumérico oficial que o cliente aceita (somente leitura)", async ({ page }) => {
+    const cnpj = validarCnpj("12.abc.345/01de-35");
+    expect(cnpj).toEqual({ ok: true, cnpj: "12ABC34501DE35" });
+    const resposta = await page.request.get("/api/v1/fornecedores/12ABC34501DE35/sancoes");
+    expect(resposta.status()).toBe(200);
+    expect(((await resposta.json()) as { cnpj: string }).cnpj).toBe("12ABC34501DE35");
+    const errado = await page.request.get("/api/v1/fornecedores/12ABC34501DE36/sancoes");
+    expect(errado.status()).toBe(422);
+    expect((await page.request.get("/api/v1/emendas?cnpj=12ABC34501DE35&limit=1")).status()).toBe(200);
   });
 
   test("a API recusa o mesmo CNPJ inválido que o cliente recusa", async ({ page }) => {

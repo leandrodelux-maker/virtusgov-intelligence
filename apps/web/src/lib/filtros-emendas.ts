@@ -1,3 +1,4 @@
+import { validarFormatoCnpj } from "./cnpj";
 import { anoValido, ANO_MAXIMO_API, ANO_MINIMO_API } from "./exercicio";
 import { formatarCnpj } from "./formatacao";
 import { ufValida } from "./territorio";
@@ -9,6 +10,7 @@ import { ufValida } from "./territorio";
  */
 export interface FiltrosEmendas {
   ano?: number;
+  codigo?: string;
   autor?: string;
   cnpj?: string;
   uf?: string;
@@ -20,6 +22,7 @@ export type CampoFiltro = keyof FiltrosEmendas;
 
 export const CAMPOS_FILTRO: readonly CampoFiltro[] = [
   "ano",
+  "codigo",
   "autor",
   "cnpj",
   "uf",
@@ -29,6 +32,7 @@ export const CAMPOS_FILTRO: readonly CampoFiltro[] = [
 
 export const ROTULOS_FILTRO: Record<CampoFiltro, string> = {
   ano: "Exercício",
+  codigo: "Código da emenda",
   autor: "Autor",
   cnpj: "CNPJ do favorecido",
   uf: "UF do favorecido",
@@ -38,11 +42,6 @@ export const ROTULOS_FILTRO: Record<CampoFiltro, string> = {
 
 export type ValoresBrutos = Partial<Record<CampoFiltro, string>>;
 export type ErrosFiltro = Partial<Record<CampoFiltro, string>>;
-
-/** Mantém só os dígitos ("11.804.208/0001-80" → "11804208000180"). */
-export function somenteDigitos(valor: string): string {
-  return valor.replace(/\D/g, "");
-}
 
 /** Valida valores digitados (ou vindos da URL/busca salva) e devolve filtros normalizados. */
 export function validarFiltros(brutos: ValoresBrutos): {
@@ -59,6 +58,15 @@ export function validarFiltros(brutos: ValoresBrutos): {
     else filtros.ano = valido;
   }
 
+  // código completo (202571100002) ou autor+número (71100002): só algarismos, 8 a 20 (padrão da
+  // API); espaços, pontos, barras e hífens colados são ignorados
+  const codigo = brutos.codigo?.trim().replace(/[\s./-]/g, "");
+  if (codigo) {
+    if (!/^\d{8,20}$/.test(codigo)) {
+      erros.codigo = "Informe o código completo (ex.: 202571100002) ou autor e número (8 dígitos, ex.: 71100002).";
+    } else filtros.codigo = codigo;
+  }
+
   const autor = brutos.autor?.trim().replace(/\s+/g, " ");
   if (autor) {
     if (autor.length < 2) erros.autor = "Informe ao menos 2 caracteres.";
@@ -66,11 +74,13 @@ export function validarFiltros(brutos: ValoresBrutos): {
     else filtros.autor = autor;
   }
 
+  // CNPJ numérico ou alfanumérico: só o formato (a API valida o mesmo padrão; a fonte pode ter
+  // registros com DV incorreto). Vai à API em maiúsculas e sem pontuação.
   const cnpj = brutos.cnpj?.trim();
   if (cnpj) {
-    const digitos = somenteDigitos(cnpj);
-    if (digitos.length !== 14) erros.cnpj = "O CNPJ deve ter 14 dígitos.";
-    else filtros.cnpj = digitos;
+    const resultado = validarFormatoCnpj(cnpj);
+    if (!resultado.ok) erros.cnpj = resultado.erro;
+    else filtros.cnpj = resultado.cnpj;
   }
 
   const uf = brutos.uf?.trim().toUpperCase();

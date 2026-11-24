@@ -337,7 +337,7 @@ export function FormularioAssinatura({
           id={idCampo("sujeito")}
           rotulo="Código do sujeito"
           erro={erros.sujeito}
-          descricao="Código exato como registrado na fonte. CNPJ com máscara é convertido para só dígitos."
+          descricao="Código exato como registrado na fonte. CNPJ (numérico ou alfanumérico) com máscara é convertido para 14 caracteres sem pontuação, em maiúsculas."
           className="max-w-md"
         >
           {(controle) => (

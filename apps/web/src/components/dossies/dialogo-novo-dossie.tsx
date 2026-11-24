@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Campo } from "@/components/ui/text-field";
 import { errosPorCampo, problemaDe } from "@/lib/api";
+import { MAX_CARACTERES_CNPJ, validarFormatoCnpj } from "@/lib/cnpj";
 import {
   FONTE_CGU,
   rotuloStatusFonte,
@@ -20,7 +21,6 @@ import {
 } from "@/lib/consultas";
 import { useCriarDossie, useEmendasDoFavorecido } from "@/lib/dossies";
 import { anoValido, opcoesDeExercicio } from "@/lib/exercicio";
-import { somenteDigitos } from "@/lib/filtros-emendas";
 import { formatarCnpj, formatarMoeda } from "@/lib/formatacao";
 
 /** Novo dossiê (POST /api/v1/dossies), com vínculo opcional a uma emenda do favorecido. */
@@ -56,10 +56,12 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
   const [erros, setErros] = useState<Partial<Record<Campos, string>>>({});
 
   const cnpj = cnpjDigitado ?? (cnpjOrganizacao ? formatarCnpj(cnpjOrganizacao) : "");
-  const cnpjDigitos = somenteDigitos(cnpj);
-  const cnpjCompleto = cnpjDigitos.length === 14;
+  // numérico ou alfanumérico: formato do contrato (o DV fica a cargo da fonte e do servidor)
+  const formatoCnpj = validarFormatoCnpj(cnpj);
+  const cnpjNormalizado = formatoCnpj.ok ? formatoCnpj.cnpj : "";
+  const cnpjCompleto = formatoCnpj.ok;
   const anoNumero = anoValido(ano);
-  const emendas = useEmendasDoFavorecido(cnpjDigitos, anoNumero, cnpjCompleto);
+  const emendas = useEmendasDoFavorecido(cnpjNormalizado, anoNumero, cnpjCompleto);
   const listaEmendas = emendas.data?.items ?? [];
   const cgu = integracoes.data?.find((f) => f.codigo === FONTE_CGU);
 
@@ -79,7 +81,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
     const tituloLimpo = titulo.trim();
     if (tituloLimpo.length < 3) novos.titulo = "Informe um título com ao menos 3 caracteres.";
     else if (tituloLimpo.length > 200) novos.titulo = "Use no máximo 200 caracteres.";
-    if (cnpj.trim() && !cnpjCompleto) novos.cnpj_favorecido = "O CNPJ deve ter 14 dígitos.";
+    if (cnpj.trim() && !formatoCnpj.ok) novos.cnpj_favorecido = formatoCnpj.erro;
     if (ano && anoNumero === null) novos.ano = "Selecione um exercício válido.";
     setErros(novos);
     const primeiro = (["titulo", "cnpj_favorecido", "ano"] as const).find((c) => novos[c]);
@@ -90,7 +92,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
     criar.mutate(
       {
         titulo: tituloLimpo,
-        cnpj_favorecido: cnpjCompleto ? cnpjDigitos : null,
+        cnpj_favorecido: cnpjCompleto ? cnpjNormalizado : null,
         ano: anoNumero,
         emenda_id: emendaId || null,
       },
@@ -163,12 +165,13 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
             {...controle}
             name="cnpj_favorecido"
             value={cnpj}
-            inputMode="numeric"
             autoComplete="off"
-            maxLength={18}
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={MAX_CARACTERES_CNPJ}
             placeholder="00.000.000/0000-00"
             onChange={(e) => {
-              setCnpjDigitado(e.target.value);
+              setCnpjDigitado(e.target.value.toUpperCase());
               setEmendaId("");
               limpar("cnpj_favorecido");
             }}

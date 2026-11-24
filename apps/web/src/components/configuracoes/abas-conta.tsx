@@ -1,25 +1,45 @@
 "use client";
 
-import { CircleCheck, CircleDashed, Lock, ReceiptText } from "lucide-react";
+import { Archive, CircleCheck, CircleDashed, Lock, ReceiptText } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
+import { AlertaProblema } from "@/components/auth/estados";
 import { BaixarArquivo } from "@/components/dados/baixar-arquivo";
 import { CarregandoBloco, CarregandoTabela, EstadoErro, EstadoVazio } from "@/components/dados/estados";
 import { NotaFonte } from "@/components/dados/fonte";
+import { HashVerificavel } from "@/components/dados/hash";
 import { podeAdministrarOrganizacao, useSessaoAtiva } from "@/components/shell/contexto";
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { criarColunas, TabelaDados, type ColunasTabela } from "@/components/ui/tabela-dados";
-import { ErroApi } from "@/lib/api";
-import { URL_EXPORTACAO, useAssinatura, useFaturas, useImplantacao, type Fatura } from "@/lib/conta";
+import { descreverEspera, ErroApi, problemaDe } from "@/lib/api";
 import {
+  INTERVALO_EXPORTACOES_MS,
+  URL_EXPORTACAO,
+  urlArquivoExportacao,
+  useAssinatura,
+  useExportacoes,
+  useFaturas,
+  useImplantacao,
+  useSolicitarExportacao,
+  type Exportacao,
+  type Fatura,
+} from "@/lib/conta";
+import {
+  formatarBytes,
   formatarData,
   formatarInstante,
   formatarMesAno,
   formatarMoeda,
   hojeEmBrasilia,
 } from "@/lib/formatacao";
-import { descreverStatusFatura } from "@/lib/regras-saas";
+import {
+  descreverStatusExportacao,
+  descreverStatusFatura,
+  exportacaoDisponivel,
+  exportacaoEmAndamento,
+} from "@/lib/regras-saas";
 
 import { ResumoAssinatura } from "./resumo-assinatura";
 import { SeloSituacao } from "./rotulos";
@@ -221,6 +241,7 @@ const CONTEUDO_EXPORTACAO = [
 
 export function AbaExportacao() {
   const nome = `virtusgov-exportacao-${hojeEmBrasilia().replaceAll("-", "")}.zip`;
+  const [grande, setGrande] = useState(false);
   return (
     <div className="space-y-5">
       <p className="text-sm leading-6">
@@ -236,8 +257,8 @@ export function AbaExportacao() {
         </ul>
       </div>
       <Alert variant="aviso" titulo="O pacote contém dados pessoais e documentos privados">
-        Guarde-o em local protegido, com acesso restrito, e não o envie por canais abertos. Exportações acima de 200 MB
-        são recusadas: nesse caso, solicite a exportação assistida à administração da plataforma.
+        Guarde-o em local protegido, com acesso restrito, e não o envie por canais abertos. O download imediato vai
+        até 200 MB; acima disso, use a exportação em segundo plano (o pacote fica disponível por 7 dias).
       </Alert>
       <BaixarArquivo
         href={URL_EXPORTACAO}
@@ -245,7 +266,152 @@ export function AbaExportacao() {
         aceitar="application/zip"
         variante="primary"
         rotulo="Baixar exportação (ZIP)"
+        aoFalhar={(problema) => setGrande(problema.codigo === "exportacao_grande")}
+        ocultarProblema={(problema) => problema.codigo === "exportacao_grande"}
       />
+      <ExportacoesEmSegundoPlano grande={grande} />
     </div>
+  );
+}
+
+function ExportacoesEmSegundoPlano({ grande }: { grande: boolean }) {
+  const exportacoes = useExportacoes();
+  const solicitar = useSolicitarExportacao();
+  const agora = exportacoes.dataUpdatedAt;
+  const problema = solicitar.isError ? problemaDe(solicitar.error) : null;
+
+  const botao = (
+    <Button
+      variant={grande ? "primary" : "secondary"}
+      carregando={solicitar.isPending}
+      onClick={() => {
+        if (!solicitar.isPending) solicitar.mutate();
+      }}
+    >
+      {solicitar.isPending ? null : <Archive aria-hidden="true" />}
+      {solicitar.isPending ? "Solicitando…" : "Solicitar exportação em segundo plano"}
+    </Button>
+  );
+
+  let lista: ReactNode;
+  if (exportacoes.isPending) {
+    lista = <CarregandoBloco rotulo="Carregando as exportações…" />;
+  } else if (exportacoes.isError && !exportacoes.data) {
+    lista = (
+      <EstadoErro erro={exportacoes.error} aoTentarNovamente={() => exportacoes.refetch()} tentando={exportacoes.isFetching} />
+    );
+  } else if (exportacoes.data.length === 0) {
+    lista = (
+      <EstadoVazio icone={Archive} titulo="Nenhuma exportação em segundo plano">
+        <p>As exportações solicitadas aparecem aqui com a situação, o tamanho, o SHA-256 e a validade.</p>
+      </EstadoVazio>
+    );
+  } else {
+    lista = (
+      <ul aria-label="Exportações recentes" className="divide-y rounded-md border bg-surface">
+        {exportacoes.data.map((e) => (
+          <ItemExportacao key={e.id} exportacao={e} agora={agora} />
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <section aria-labelledby="exportacoes-titulo" className="space-y-3 border-t pt-5">
+      <div className="space-y-1">
+        <h2 id="exportacoes-titulo" className="text-base font-semibold">
+          Exportação em segundo plano
+        </h2>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Sem o limite de 200 MB: o pacote é gerado no servidor e fica disponível para baixar por 7 dias. Até 3
+          solicitações por dia; uma de cada vez.
+        </p>
+      </div>
+      {grande ? (
+        <Alert variant="aviso" titulo="A exportação passou de 200 MB">
+          O download imediato foi recusado pelo tamanho. Solicite a exportação em segundo plano: acompanhe a situação
+          abaixo e baixe o pacote quando estiver pronto.
+        </Alert>
+      ) : null}
+      {solicitar.isSuccess ? (
+        <Alert variant="sucesso" titulo="Exportação solicitada">
+          O pacote está sendo gerado. Esta lista é atualizada automaticamente enquanto houver exportação em andamento.
+        </Alert>
+      ) : null}
+      {problema?.codigo === "exportacao_em_andamento" ? (
+        <Alert variant="aviso" titulo="Já há uma exportação em andamento">
+          Aguarde a conclusão da exportação atual, acompanhando a lista abaixo.
+        </Alert>
+      ) : problema?.status === 429 ? (
+        <Alert variant="aviso" role="alert" titulo="Limite de exportações atingido">
+          São permitidas até 3 exportações em segundo plano por dia
+          {problema.aguardarSegundos ? `; tente novamente em ${descreverEspera(problema.aguardarSegundos)}` : ""}.
+        </Alert>
+      ) : (
+        <AlertaProblema problema={problema} />
+      )}
+      <div>{botao}</div>
+      {lista}
+      {exportacoes.data ? (
+        <NotaFonte
+          fonte="exportações da organização no VirtusGov"
+          atualizadoEm={new Date(exportacoes.dataUpdatedAt).toISOString()}
+          rotuloAtualizacao="Consultado em"
+          cobertura={
+            exportacaoEmAndamento(exportacoes.data)
+              ? `atualização automática a cada ${INTERVALO_EXPORTACOES_MS / 1000} segundos enquanto houver exportação em andamento`
+              : "últimas 20 solicitações"
+          }
+        />
+      ) : null}
+    </section>
+  );
+}
+
+function ItemExportacao({ exportacao: e, agora }: { exportacao: Exportacao; agora: number }) {
+  const disponivel = exportacaoDisponivel(e, agora);
+  const dataArquivo = (e.concluida_em ?? e.solicitada_em).slice(0, 10).replaceAll("-", "");
+  return (
+    <li className="space-y-2 px-4 py-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex flex-wrap items-center gap-2">
+          <SeloSituacao descricao={descreverStatusExportacao(e, agora)} />
+          <span className="text-muted-foreground">
+            Solicitada em <time dateTime={e.solicitada_em}>{formatarInstante(e.solicitada_em)}</time>
+          </span>
+        </span>
+        {disponivel ? (
+          <BaixarArquivo
+            href={urlArquivoExportacao(e.id)}
+            nome={`virtusgov-exportacao-${dataArquivo}.zip`}
+            aceitar="application/zip"
+            tamanho="sm"
+            rotulo="Baixar"
+            rotuloAcessivel={`Baixar a exportação solicitada em ${formatarInstante(e.solicitada_em)}`}
+          />
+        ) : null}
+      </div>
+      <dl className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+        <div className="flex flex-wrap gap-1">
+          <dt className="text-muted-foreground">Concluída em:</dt>
+          <dd>{e.concluida_em ? <time dateTime={e.concluida_em}>{formatarInstante(e.concluida_em)}</time> : "—"}</dd>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <dt className="text-muted-foreground">Tamanho:</dt>
+          <dd>{e.tamanho_bytes != null ? formatarBytes(e.tamanho_bytes) : "—"}</dd>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <dt className="text-muted-foreground">Válida até:</dt>
+          <dd>{e.expira_em ? <time dateTime={e.expira_em}>{formatarInstante(e.expira_em)}</time> : "—"}</dd>
+        </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
+          <dt className="text-muted-foreground">SHA-256:</dt>
+          <dd className="min-w-0">
+            {e.sha256 ? <HashVerificavel hash={e.sha256} descricao="do pacote exportado" /> : "—"}
+          </dd>
+        </div>
+      </dl>
+      {e.status === "falha" && e.erro ? <p className="text-xs text-danger">{e.erro}</p> : null}
+    </li>
   );
 }

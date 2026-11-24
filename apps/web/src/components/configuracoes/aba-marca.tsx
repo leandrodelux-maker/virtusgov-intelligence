@@ -1,6 +1,7 @@
 "use client";
 
-import { ImageUp, Save } from "lucide-react";
+import { ExternalLink, ImageUp, Save } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 
 import { AlertaProblema } from "@/components/auth/estados";
@@ -14,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Campo, TextField } from "@/components/ui/text-field";
 import { problemaDe } from "@/lib/api";
-import { useEnviarLogo, useMarca, useSalvarMarca, type Marca } from "@/lib/conta";
+import { urlLogoOrganizacao, urlPortal, useEnviarLogo, useMarca, useSalvarMarca, type Marca } from "@/lib/conta";
 import { formatarBytes, formatarInstante } from "@/lib/formatacao";
 import { avaliarCor, COR_HEX, COR_PADRAO_MARCA, formatarRazao, validarLogo, validarMarca } from "@/lib/regras-saas";
 
@@ -47,6 +48,7 @@ export function AbaMarca() {
   const sessao = useSessaoAtiva();
   const admin = podeAdministrarOrganizacao(sessao);
   const marca = useMarca();
+  const slug = sessao.organizacoes.find((o) => o.id === sessao.organizacao_ativa)?.slug ?? null;
 
   if (marca.isPending) return <CarregandoBloco rotulo="Carregando a marca…" />;
   if (marca.isError && !marca.data) {
@@ -69,7 +71,13 @@ export function AbaMarca() {
             <span className="text-muted-foreground">Padrão do VirtusGov</span>
           )}
         </Dado>
-        <Dado termo="Logo">{atual.tem_logo ? "Enviada" : <span className="text-muted-foreground">Não enviada</span>}</Dado>
+        <Dado termo="Logo">
+          {atual.tem_logo ? (
+            <LogoAtual key={atual.atualizada_em ?? ""} versao={atual.atualizada_em} />
+          ) : (
+            <span className="text-muted-foreground">Não enviada</span>
+          )}
+        </Dado>
         <Dado termo="Atualizada em">
           {atual.atualizada_em ? (
             <time dateTime={atual.atualizada_em}>{formatarInstante(atual.atualizada_em)}</time>
@@ -78,10 +86,7 @@ export function AbaMarca() {
           )}
         </Dado>
       </dl>
-      <p className="text-sm leading-6 text-muted-foreground">
-        A marca aparece no portal público da organização (endereço /portal/identificador-da-organização), junto das
-        publicações aprovadas.
-      </p>
+      <EnderecoPortal slug={slug} />
       {admin ? (
         <>
           <Secao id="marca-editar" titulo="Nome e cor">
@@ -94,6 +99,58 @@ export function AbaMarca() {
       ) : (
         <Alert variant="info" titulo="Somente o administrador da organização altera a marca" />
       )}
+    </div>
+  );
+}
+
+/**
+ * Logo atual pela rota autenticada dos membros (GET /organizacao/marca/logo, mesma origem e
+ * compatível com a CSP `img-src 'self'`): não depende do portal público estar no ar.
+ */
+function LogoAtual({ versao }: { versao: string | null }) {
+  const [falhou, setFalhou] = useState(false);
+  if (falhou) return <span className="text-muted-foreground">Enviada (não foi possível exibir a imagem)</span>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- imagem autenticada da API (mesma origem), sem otimização do Next
+    <img
+      src={urlLogoOrganizacao(versao)}
+      alt="Logo atual da organização"
+      className="max-h-16 max-w-[10rem] rounded-sm border bg-white object-contain p-1"
+      onError={() => setFalhou(true)}
+    />
+  );
+}
+
+/** Endereço do portal público (`/portal/{slug}`, de OrganizacaoResumo.slug na sessão). */
+function EnderecoPortal({ slug }: { slug: string | null }) {
+  if (!slug) {
+    return (
+      <p className="text-sm leading-6 text-muted-foreground">
+        A marca aparece no portal público da organização, junto das publicações aprovadas.
+      </p>
+    );
+  }
+  const caminho = urlPortal(slug);
+  return (
+    <div className="space-y-1.5 rounded-md border bg-surface px-4 py-3">
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Endereço do portal público</p>
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <code className="break-all text-sm">{caminho}</code>
+        <Link
+          href={caminho}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+        >
+          Abrir o portal público
+          <ExternalLink className="size-3.5" aria-hidden="true" />
+          <span className="sr-only">(abre em nova aba)</span>
+        </Link>
+      </p>
+      <p className="text-xs leading-5 text-muted-foreground">
+        A marca aparece no portal junto das publicações aprovadas. O portal pode ser encontrado por buscadores
+        (Google) quando houver publicações no ar.
+      </p>
     </div>
   );
 }

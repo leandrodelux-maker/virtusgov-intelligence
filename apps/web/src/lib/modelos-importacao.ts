@@ -69,7 +69,7 @@ export function rotuloCampo(campo: string): string {
 const TIPOS: Record<string, string> = {
   texto: "Texto",
   ano: "Ano com 4 dígitos (1990–2100)",
-  cnpj: "CNPJ com dígitos verificadores",
+  cnpj: "CNPJ (numérico ou alfanumérico) com dígitos verificadores",
   ibge: "Código IBGE com 7 dígitos",
   valor: "Valor monetário (ex.: 1.234,56)",
   data: "Data (dd/mm/aaaa ou aaaa-mm-dd)",

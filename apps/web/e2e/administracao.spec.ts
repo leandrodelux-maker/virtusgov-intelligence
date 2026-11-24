@@ -14,7 +14,7 @@ import {
 
 import { abrirNavegacao, esperarConteudo, excessoHorizontal, exigirCredenciais, violacoesGraves } from "./apoio";
 import { CSRF_FIXTURE, simularApi } from "./simulada";
-import { FATURA_ABERTA, SOLICITACAO_PENDENTE } from "./simulada-saas";
+import { FATURA_ABERTA, SOLICITACAO_PENDENTE, USUARIO_ALVO_FIXTURE, USUARIO_BLOQUEADO_FIXTURE } from "./simulada-saas";
 
 async function semProblemasDeLayout(page: Page) {
   expect(await violacoesGraves(page)).toEqual([]);
@@ -169,12 +169,20 @@ test.describe("Administração SaaS (API simulada)", () => {
     });
   });
 
-  test("fatura manual em BRL: lançar com confirmação e registrar pagamento; baixa por identificador", async ({ page }) => {
+  test("faturas da organização listadas em BRL; lançar com confirmação, registrar pagamento e cancelar", async ({ page }) => {
     const { requisicoes } = await simularApi(page, { adminPlataforma: true });
     await page.goto("/administracao");
     await esperarConteudo(page);
     await page.getByRole("button", { name: "Gerenciar Organização FIXTURE (simulada)" }).click();
     const gaveta = page.getByRole("dialog", { name: "Organização FIXTURE (simulada)" });
+    const lista = gaveta.getByRole("list", { name: "Faturas de Organização FIXTURE (simulada)" });
+    // GET /admin/organizacoes/{id}/faturas: mais recentes primeiro, valores em reais e datas de Brasília
+    await expect(lista.getByRole("listitem")).toHaveCount(2);
+    await expect(lista.getByRole("listitem").first()).toContainText("10/2026 · R$ 1.500,00 · vence 10/11/2026");
+    await expect(lista.getByRole("listitem").nth(1)).toContainText("Paga em 05/10/2026, 11:00 · Ref.: OB-FIXTURE-001");
+    expect(requisicoes.some((r) => r.metodo === "GET" && r.url.pathname.endsWith("/faturas"))).toBe(true);
+    await semProblemasDeLayout(page);
+
     await gaveta.getByLabel("Mês de referência").fill("2026-11");
     await gaveta.getByLabel("Valor (R$)").fill("1.500,00");
     await gaveta.getByLabel("Vencimento").fill("2026-12-10");
@@ -190,23 +198,96 @@ test.describe("Administração SaaS (API simulada)", () => {
       vencimento: "2026-12-10",
       observacao: null,
     });
+    // a lista é relida do servidor após o lançamento
+    await expect(lista.getByRole("listitem")).toHaveCount(3);
     await gaveta.getByRole("button", { name: "Registrar pagamento da fatura de 11/2026" }).click();
     const baixa = page.getByRole("dialog", { name: "Registrar pagamento" });
     await baixa.getByLabel("Referência do pagamento (opcional)").fill("OB-E2E-FIXTURE");
     await baixa.getByRole("button", { name: "Registrar pagamento" }).click();
     await expect(baixa).toBeHidden();
-    await expect(gaveta.getByText("Paga", { exact: true })).toBeVisible();
+    await expect(lista.getByRole("listitem").first()).toContainText("Ref.: OB-E2E-FIXTURE");
 
-    await gaveta.getByLabel("Baixar fatura existente pelo identificador").fill(FATURA_ABERTA);
-    await gaveta.getByRole("button", { name: "Cancelar fatura…" }).click();
+    await gaveta.getByRole("button", { name: "Cancelar a fatura de 10/2026" }).click();
     const cancelar = page.getByRole("dialog", { name: "Cancelar fatura" });
     await cancelar.getByRole("button", { name: "Cancelar a fatura" }).click();
     await expect(cancelar).toBeHidden();
-    const patches = requisicoes.filter((r) => r.metodo === "PATCH").map((r) => JSON.parse(r.corpo ?? "{}"));
-    expect(patches).toEqual([
-      { status: "paga", referencia_pagamento: "OB-E2E-FIXTURE" },
-      { status: "cancelada", referencia_pagamento: null },
-    ]);
+    await expect(lista.getByRole("listitem").nth(1)).toContainText("Cancelada");
+    const patches = requisicoes.filter((r) => r.metodo === "PATCH").map((r) => [r.url.pathname, JSON.parse(r.corpo ?? "{}")]);
+    expect(patches.at(-1)).toEqual([`/api/v1/admin/faturas/${FATURA_ABERTA}`, { status: "cancelada", referencia_pagamento: null }]);
+    expect(patches[0]?.[1]).toEqual({ status: "paga", referencia_pagamento: "OB-E2E-FIXTURE" });
+  });
+
+  test("usuários: busca, carregar mais pelo cursor (último e-mail) e sem ações na própria conta", async ({ page }) => {
+    const { requisicoes } = await simularApi(page, { adminPlataforma: true });
+    await page.goto("/administracao?aba=usuarios");
+    await esperarConteudo(page);
+    const tabela = page.getByRole("table");
+    await expect(tabela.locator("tbody tr")).toHaveCount(50);
+    const primeira = requisicoes.find((r) => r.url.pathname === "/api/v1/admin/usuarios");
+    expect(primeira?.url.searchParams.get("limite")).toBe("50");
+    expect(primeira?.url.searchParams.has("apos")).toBe(false);
+    await expect(tabela.getByRole("row", { name: /bloqueado\.fixture@example\.invalid/ })).toContainText("Bloqueado");
+    await expect(tabela.getByRole("row", { name: /bloqueado\.fixture@example\.invalid/ })).toContainText("Nunca entrou");
+    const propria = tabela.getByRole("row").filter({ hasText: "Ações indisponíveis na própria conta" });
+    await expect(propria).toHaveCount(1);
+    await expect(propria).toContainText("fixture@example.invalid");
+    await expect(propria).toContainText("Usuária Fixture · você");
+    await expect(propria.getByRole("button")).toHaveCount(0);
+    await semProblemasDeLayout(page);
+
+    await page.getByRole("button", { name: "Carregar mais (50 por vez)" }).click();
+    await expect(tabela.locator("tbody tr")).toHaveCount(58);
+    const segunda = requisicoes.filter((r) => r.url.pathname === "/api/v1/admin/usuarios").at(-1);
+    expect(segunda?.url.searchParams.get("apos")).toBe("usuario-047.sintetico@example.invalid");
+    await expect(page.getByText("Fim da lista.")).toBeVisible();
+
+    await page.getByLabel("Buscar por e-mail ou nome").fill("a");
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
+    await expect(page.getByText("Informe ao menos 2 caracteres.")).toBeVisible();
+    await page.getByLabel("Buscar por e-mail ou nome").fill("alvo");
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
+    await expect(tabela.locator("tbody tr")).toHaveCount(1);
+    expect(requisicoes.filter((r) => r.url.pathname === "/api/v1/admin/usuarios").at(-1)?.url.searchParams.get("busca")).toBe("alvo");
+    await page.getByLabel("Buscar por e-mail ou nome").fill("inexistente-xyz");
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
+    await expect(page.getByText("Nenhum usuário encontrado")).toBeVisible();
+  });
+
+  test("usuários: bloquear, reativar e redefinir MFA pedem confirmação e enviam CSRF", async ({ page }) => {
+    const { requisicoes } = await simularApi(page, { adminPlataforma: true });
+    await page.goto("/administracao?aba=usuarios");
+    await esperarConteudo(page);
+    await page.getByRole("button", { name: `Bloquear ${USUARIO_ALVO_FIXTURE.email}` }).click();
+    const bloquear = page.getByRole("dialog", { name: "Bloquear usuário" });
+    await expect(bloquear.getByRole("button", { name: "Cancelar" })).toBeFocused();
+    await expect(bloquear).toContainText("Nenhum dado é apagado");
+    await bloquear.getByRole("button", { name: "Bloquear" }).click();
+    await expect(bloquear).toBeHidden();
+    await expect(page.getByText(`Usuário ${USUARIO_ALVO_FIXTURE.email} bloqueado.`)).toBeVisible();
+    const status = requisicoes.find((r) => r.metodo === "PATCH" && r.url.pathname === `/api/v1/admin/usuarios/${USUARIO_ALVO_FIXTURE.id}/status`);
+    expect(JSON.parse(status?.corpo ?? "{}")).toEqual({ status: "bloqueado" });
+    expect(status?.cabecalhos["x-csrf-token"]).toBe(CSRF_FIXTURE);
+    await expect(page.getByRole("row", { name: new RegExp(USUARIO_ALVO_FIXTURE.email.replace(/\./g, "\\.")) })).toContainText("Bloqueado");
+
+    await page.getByRole("button", { name: `Reativar ${USUARIO_BLOQUEADO_FIXTURE.email}` }).click();
+    const reativar = page.getByRole("dialog", { name: "Reativar usuário" });
+    await reativar.getByRole("button", { name: "Reativar" }).click();
+    await expect(reativar).toBeHidden();
+    expect(
+      JSON.parse(requisicoes.filter((r) => r.metodo === "PATCH").at(-1)?.corpo ?? "{}"),
+    ).toEqual({ status: "ativo" });
+
+    await page.getByRole("button", { name: `Redefinir MFA de ${USUARIO_ALVO_FIXTURE.email} (verificação em duas etapas)` }).click();
+    const mfa = page.getByRole("dialog", { name: "Redefinir a verificação em duas etapas" });
+    await expect(mfa).toContainText("códigos de recuperação da pessoa deixam de valer");
+    await mfa.getByRole("button", { name: "Redefinir" }).click();
+    await expect(mfa).toBeHidden();
+    await expect(page.getByText(`Verificação em duas etapas de ${USUARIO_ALVO_FIXTURE.email} redefinida.`)).toBeVisible();
+    const redefinir = requisicoes.find((r) => r.metodo === "POST" && r.url.pathname === `/api/v1/admin/usuarios/${USUARIO_ALVO_FIXTURE.id}/mfa/redefinir`);
+    expect(redefinir?.cabecalhos["x-csrf-token"]).toBe(CSRF_FIXTURE);
+    // a lista é relida: sem MFA ativo, o botão de redefinir some
+    await expect(page.getByRole("button", { name: `Redefinir MFA de ${USUARIO_ALVO_FIXTURE.email} (verificação em duas etapas)` })).toHaveCount(0);
+    expect(requisicoes.some((r) => r.metodo === "DELETE")).toBe(false);
   });
 
   test("executar encerramento solicitado exige digitar o identificador; nada é apagado", async ({ page }) => {
@@ -322,7 +403,7 @@ test.describe("Administração SaaS (API real)", () => {
     if (!sessao.usuario?.admin_plataforma) {
       await expect(page.getByText("Acesso restrito à administração da plataforma")).toBeVisible();
     } else {
-      for (const aba of ["Organizações", "Solicitações de acesso", "Planos", "Operação"]) {
+      for (const aba of ["Organizações", "Usuários", "Solicitações de acesso", "Planos", "Operação"]) {
         await page.getByRole("tab", { name: aba }).click();
         await esperarConteudo(page);
         expect(await violacoesGraves(page), aba).toEqual([]);

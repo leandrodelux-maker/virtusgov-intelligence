@@ -13,7 +13,7 @@ import {
 
 import { esperarConteudo, excessoHorizontal, exigirCredenciais, violacoesGraves } from "./apoio";
 import { CSRF_FIXTURE, simularApi } from "./simulada";
-import { SLUG_FIXTURE } from "./simulada-saas";
+import { SHA_EXPORTACAO, SLUG_FIXTURE } from "./simulada-saas";
 
 /** PNG 1×1 SINTÉTICO. */
 const PNG = Buffer.from(
@@ -171,7 +171,24 @@ test.describe("Configurações da organização (API simulada)", () => {
     expect(envio?.metodo).toBe("PUT");
     expect(envio?.cabecalhos["content-type"]).toBe("application/octet-stream");
     expect(envio?.cabecalhos["x-csrf-token"]).toBe(CSRF_FIXTURE);
-    expect(requisicoes.filter((r) => r.url.pathname === "/api/v1/organizacao/marca/logo")).toHaveLength(1);
+    expect(requisicoes.filter((r) => r.metodo === "PUT" && r.url.pathname === "/api/v1/organizacao/marca/logo")).toHaveLength(1);
+    // a logo enviada passa a ser exibida pela rota autenticada dos membros (não pelo portal)
+    const logo = painel.getByRole("img", { name: "Logo atual da organização" });
+    await expect(logo).toHaveAttribute("src", /^\/api\/v1\/organizacao\/marca\/logo\?v=/);
+    await expect.poll(() => logo.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    expect(requisicoes.some((r) => r.url.pathname.startsWith("/api/v1/publico/"))).toBe(false);
+  });
+
+  test("marca: endereço do portal público pelo slug da sessão, com link, também no cabeçalho", async ({ page }) => {
+    await simularApi(page);
+    await page.goto("/configuracoes?aba=marca");
+    await esperarConteudo(page);
+    const painel = page.getByRole("tabpanel", { name: "Marca" });
+    await expect(painel.getByText(`/portal/${SLUG_FIXTURE}`, { exact: true })).toBeVisible();
+    await expect(painel.getByRole("link", { name: /Abrir o portal público/ })).toHaveAttribute("href", `/portal/${SLUG_FIXTURE}`);
+    await expect(page.getByRole("link", { name: /Ver portal público/ })).toHaveAttribute("href", `/portal/${SLUG_FIXTURE}`);
+    await expect(painel.getByText("Não enviada")).toBeVisible();
+    await semProblemasDeLayout(page);
   });
 
   test("implantação: checklist com contagem e atalhos para as etapas pendentes", async ({ page }) => {
@@ -198,6 +215,75 @@ test.describe("Configurações da organização (API simulada)", () => {
     expect((await download).suggestedFilename()).toMatch(/^virtusgov-exportacao-\d{8}\.zip$/);
     expect(requisicoes.some((r) => r.url.pathname === "/api/v1/organizacao/exportacao" && r.metodo === "GET")).toBe(true);
     await semProblemasDeLayout(page);
+  });
+
+  test("exportação acima de 200 MB (413): oferece o segundo plano, acompanha até pronta e baixa; 409 e limite diário", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const { requisicoes } = await simularApi(page, { exportacaoGrande: true });
+    await page.goto("/configuracoes?aba=exportacao");
+    await esperarConteudo(page);
+    const painel = page.getByRole("tabpanel", { name: "Exportação" });
+    const secao = painel.getByRole("region", { name: "Exportação em segundo plano" });
+    // lista atual: pronta (com tamanho, SHA-256 e validade) e expirada (sem botão de baixar)
+    const lista = secao.getByRole("list", { name: "Exportações recentes" });
+    await expect(lista.getByRole("listitem")).toHaveCount(2);
+    const pronta = lista.getByRole("listitem").first();
+    await expect(pronta).toContainText("Pronta para baixar");
+    await expect(pronta).toContainText("256 MB");
+    await expect(pronta).toContainText(SHA_EXPORTACAO.slice(0, 12));
+    await expect(pronta).toContainText("Válida até:");
+    await expect(lista.getByRole("listitem").nth(1)).toContainText("Expirada");
+    await expect(lista.getByRole("listitem").nth(1).getByRole("link")).toHaveCount(0);
+
+    await painel.getByRole("link", { name: "Baixar exportação (ZIP)" }).click();
+    await expect(secao.getByText("A exportação passou de 200 MB")).toBeVisible();
+    await expect(painel.getByText(/Exportação acima de 200 MB: use a exportação em segundo plano/)).toHaveCount(0);
+    await semProblemasDeLayout(page);
+
+    await secao.getByRole("button", { name: "Solicitar exportação em segundo plano" }).click();
+    await expect(secao.getByText("Exportação solicitada")).toBeVisible();
+    const solicitacao = requisicoes.find((r) => r.metodo === "POST" && r.url.pathname === "/api/v1/organizacao/exportacoes");
+    expect(solicitacao?.cabecalhos["x-csrf-token"]).toBe(CSRF_FIXTURE);
+    // a lista é relida automaticamente enquanto houver exportação pendente/processando
+    await expect(lista.getByRole("listitem")).toHaveCount(3);
+    await expect(lista.getByRole("listitem").first()).toContainText("Pronta para baixar", { timeout: 20_000 });
+    await expect(lista.getByRole("listitem").first()).toContainText("300 MB");
+    const leituras = requisicoes.filter((r) => r.metodo === "GET" && r.url.pathname === "/api/v1/organizacao/exportacoes").length;
+    expect(leituras).toBeGreaterThanOrEqual(3);
+
+    const download = page.waitForEvent("download");
+    await lista.getByRole("listitem").first().getByRole("link", { name: /Baixar a exportação solicitada em/ }).click();
+    expect((await download).suggestedFilename()).toMatch(/^virtusgov-exportacao-\d{8}\.zip$/);
+    expect(requisicoes.some((r) => /\/organizacao\/exportacoes\/[^/]+\/arquivo$/.test(r.url.pathname))).toBe(true);
+
+    // nova solicitação enquanto outra ainda está em andamento: 409 explicado
+    await secao.getByRole("button", { name: "Solicitar exportação em segundo plano" }).click();
+    await expect(lista.getByRole("listitem")).toHaveCount(4);
+    await expect(lista.getByRole("listitem").first()).toContainText(/Na fila|Gerando o pacote/);
+    await secao.getByRole("button", { name: "Solicitar exportação em segundo plano" }).click();
+    await expect(secao.getByText("Já há uma exportação em andamento")).toBeVisible();
+    await semProblemasDeLayout(page);
+  });
+
+  test("exportação em segundo plano: limite de 3 por dia explicado (429)", async ({ page }) => {
+    test.setTimeout(90_000);
+    await simularApi(page);
+    await page.goto("/configuracoes?aba=exportacao");
+    await esperarConteudo(page);
+    const secao = page.getByRole("region", { name: "Exportação em segundo plano" });
+    const lista = secao.getByRole("list", { name: "Exportações recentes" });
+    for (let i = 0; i < 3; i += 1) {
+      await secao.getByRole("button", { name: "Solicitar exportação em segundo plano" }).click();
+      // a nova solicitação entra no topo da lista; espera ficar pronta antes da próxima
+      await expect(lista.getByRole("listitem")).toHaveCount(3 + i);
+      await expect(lista.getByRole("listitem").first()).toContainText("Pronta para baixar", { timeout: 20_000 });
+    }
+    await secao.getByRole("button", { name: "Solicitar exportação em segundo plano" }).click();
+    const limite = secao.getByRole("alert").filter({ hasText: "Limite de exportações atingido" });
+    await expect(limite).toContainText("até 3 exportações em segundo plano por dia");
+    await expect(limite).toContainText("cerca de 120 minutos");
   });
 
   test("encerramento: zona de perigo, slug errado recusado pelo servidor, pedido sem apagar dados", async ({ page }) => {

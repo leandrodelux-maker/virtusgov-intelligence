@@ -14,6 +14,7 @@ import { BotaoCopiar } from "./botao-copiar";
 import { BotaoSair } from "./botao-sair";
 import { CabecalhoAuth } from "./cabecalho";
 import { CampoCodigo } from "./campo-codigo";
+import { CodigosRecuperacao } from "./codigos-recuperacao";
 import { AlertaProblema, ErroDeSessao, EstadoCarregando } from "./estados";
 
 const SECAO = "Segurança da conta";
@@ -54,14 +55,18 @@ export function ConfiguracaoMfa() {
           {ativar.isSuccess ? (
             <Alert variant="sucesso" titulo="Verificação ativada">
               A partir de agora, o código do aplicativo autenticador será solicitado sempre que
-              você entrar.
+              você entrar. Próximo passo: gere os códigos de recuperação abaixo e guarde-os em
+              local seguro.
             </Alert>
           ) : (
             <Alert variant="info">A verificação em duas etapas já está ativa nesta conta.</Alert>
           )}
-          <Link href={proximaEtapa} className={buttonVariants({ variant: "primary", size: "lg" })}>
-            Continuar
-          </Link>
+          <CodigosRecuperacao email={sessao.usuario.email} destaque={ativar.isSuccess} />
+          <div className="border-t pt-6">
+            <Link href={proximaEtapa} className={buttonVariants({ variant: "primary", size: "lg" })}>
+              Continuar
+            </Link>
+          </div>
         </div>
       </>
     );

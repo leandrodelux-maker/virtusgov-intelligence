@@ -304,7 +304,7 @@ function Conteudo({
         <ul className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {organizacao?.cnpj ? (
             <Atalho
-              href={comAno(`/emendas?cnpj=${organizacao.cnpj}`, ano)}
+              href={comAno(`/emendas?cnpj=${encodeURIComponent(organizacao.cnpj)}`, ano)}
               icone={<Radar aria-hidden="true" />}
               titulo="Emendas favorecidas à organização"
               descricao="Radar filtrado pelo CNPJ da organização"

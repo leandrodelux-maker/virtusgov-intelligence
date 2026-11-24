@@ -26,6 +26,8 @@ export function BaixarArquivo({
   tamanho = "md",
   className,
   testId,
+  aoFalhar,
+  ocultarProblema,
 }: {
   href: string;
   /** Nome sugerido para o arquivo salvo. */
@@ -38,6 +40,10 @@ export function BaixarArquivo({
   tamanho?: "sm" | "md";
   className?: string;
   testId?: string;
+  /** Recebe o problema da API (ex.: 413 `exportacao_grande`) para quem chama oferecer outra saída. */
+  aoFalhar?: (problema: ProblemaApi) => void;
+  /** Não exibe o alerta padrão (quem chama trata o problema recebido em `aoFalhar`). */
+  ocultarProblema?: (problema: ProblemaApi) => boolean;
 }) {
   const queryClient = useQueryClient();
   const [baixando, setBaixando] = useState(false);
@@ -58,7 +64,9 @@ export function BaixarArquivo({
           corpo = undefined;
         }
         if (resposta.status === 401) queryClient.setQueryData(CHAVE_SESSAO, null);
-        setProblema(extrairProblema(corpo, resposta));
+        const problemaApi = extrairProblema(corpo, resposta);
+        setProblema(problemaApi);
+        aoFalhar?.(problemaApi);
         return;
       }
       const arquivo = await resposta.blob();
@@ -99,7 +107,9 @@ export function BaixarArquivo({
         )}
         {rotulo}
       </a>
-      {problema ? <AlertaProblema problema={problema} className="max-w-md" /> : null}
+      {problema && !(ocultarProblema && ocultarProblema(problema)) ? (
+        <AlertaProblema problema={problema} className="max-w-md" />
+      ) : null}
     </span>
   );
 }

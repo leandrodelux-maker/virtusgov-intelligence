@@ -26,6 +26,11 @@ export function ehMobile(testInfo: TestInfo): boolean {
 export const PAGINAS_PRINCIPAIS = [
   { rotulo: "Visão geral", caminho: "/painel" },
   { rotulo: "Radar de emendas", caminho: "/emendas", titulo: "Emendas parlamentares federais" },
+  {
+    rotulo: "Transferências especiais",
+    caminho: "/transferencias-especiais",
+    titulo: "Transferências especiais (emendas PIX)",
+  },
   { rotulo: "Convênios", caminho: "/convenios", titulo: "Convênios e instrumentos" },
   { rotulo: "Compras e preços", caminho: "/compras", titulo: "Pesquisa de preços" },
   { rotulo: "Fornecedores", caminho: "/fornecedores", titulo: "Sanções de fornecedores por CNPJ" },
@@ -44,7 +49,7 @@ export const PAGINAS_PRINCIPAIS = [
 ] as const;
 
 /** Módulos futuros: aparecem desabilitados, com "Em breve". */
-export const MODULOS_FUTUROS = ["Transferências", "Planos de trabalho"] as const;
+export const MODULOS_FUTUROS = ["Planos de trabalho"] as const;
 
 /**
  * Devolve a navegação principal visível: a barra lateral no desktop ou a gaveta (aberta aqui)

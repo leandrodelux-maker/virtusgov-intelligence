@@ -10,6 +10,8 @@ import {
   exigirCredenciais,
   violacoesGraves,
 } from "./apoio";
+import { CSRF_FIXTURE, simularApi } from "./simulada";
+import { DOCUMENTO_EM_USO, DOCUMENTO_LIVRE, DOSSIE_FIXTURE } from "./simulada-saas";
 
 /**
  * PDF mínimo gerado no próprio teste (nenhum arquivo versionado): começa com a assinatura
@@ -45,6 +47,69 @@ async function conferirPagina(page: Page) {
   expect(await violacoesGraves(page)).toEqual([]);
   expect(await excessoHorizontal(page)).toBeLessThanOrEqual(0);
 }
+
+test.describe("Exclusão lógica de documento do dossiê (API simulada)", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("excluir pede motivo e confirmação, explica a carência/retenção e mostra a data de expurgo; o documento some", async ({
+    page,
+  }) => {
+    const { requisicoes } = await simularApi(page);
+    await page.goto(`/dossies/${DOSSIE_FIXTURE}`);
+    await esperarConteudo(page);
+    const documentos = page.getByRole("tabpanel", { name: /Documentos/ });
+    const cartao = documentos.getByRole("article", { name: DOCUMENTO_LIVRE.titulo });
+    await expect(cartao).toBeVisible();
+    await cartao.getByRole("button", { name: `Excluir documento “${DOCUMENTO_LIVRE.titulo}”` }).click();
+    const dialogo = page.getByRole("dialog", { name: "Excluir documento" });
+    await expect(dialogo).toContainText("carência de 30 dias");
+    await expect(dialogo).toContainText("reter até 31/12/2026");
+    await expect(dialogo.getByLabel("Motivo da exclusão (obrigatório)")).toBeFocused();
+    await conferirPagina(page);
+
+    await dialogo.getByLabel("Motivo da exclusão (obrigatório)").fill("abc");
+    await dialogo.getByRole("button", { name: "Excluir documento" }).click();
+    await expect(dialogo.getByText("Informe o motivo da exclusão (5 a 500 caracteres).")).toBeVisible();
+    expect(requisicoes.some((r) => r.url.pathname.endsWith("/excluir"))).toBe(false);
+
+    await dialogo.getByLabel("Motivo da exclusão (obrigatório)").fill("Documento duplicado por engano (FIXTURE).");
+    await dialogo.getByRole("button", { name: "Excluir documento" }).click();
+    await expect(dialogo).toBeHidden();
+    const sucesso = documentos.getByRole("status").filter({ hasText: `Documento “${DOCUMENTO_LIVRE.titulo}” excluído` });
+    await expect(sucesso).toContainText("Excluído em 24/11/2026, 12:00");
+    await expect(sucesso).toContainText("a partir de 01/01/2027");
+    await expect(documentos.getByRole("article", { name: DOCUMENTO_LIVRE.titulo })).toHaveCount(0);
+    const envio = requisicoes.find((r) => r.url.pathname === `/api/v1/dossies/${DOSSIE_FIXTURE}/documentos/${DOCUMENTO_LIVRE.id}/excluir`);
+    expect(envio?.metodo).toBe("POST");
+    expect(JSON.parse(envio?.corpo ?? "{}")).toEqual({ motivo: "Documento duplicado por engano (FIXTURE)." });
+    expect(envio?.cabecalhos["x-csrf-token"]).toBe(CSRF_FIXTURE);
+    expect(requisicoes.some((r) => r.metodo === "DELETE")).toBe(false);
+    await conferirPagina(page);
+  });
+
+  test("documento usado como evidência: 409 explicado e o documento permanece", async ({ page }) => {
+    await simularApi(page);
+    await page.goto(`/dossies/${DOSSIE_FIXTURE}`);
+    await esperarConteudo(page);
+    const documentos = page.getByRole("tabpanel", { name: /Documentos/ });
+    await documentos.getByRole("button", { name: `Excluir documento “${DOCUMENTO_EM_USO.titulo}”` }).click();
+    const dialogo = page.getByRole("dialog", { name: "Excluir documento" });
+    await dialogo.getByLabel("Motivo da exclusão (obrigatório)").fill("Tentativa de exclusão (FIXTURE).");
+    await dialogo.getByRole("button", { name: "Excluir documento" }).click();
+    await expect(dialogo.getByRole("alert")).toContainText("é evidência do plano, da elegibilidade ou da execução");
+    await expect(dialogo.getByRole("alert")).toContainText("Troque a evidência na aba correspondente");
+    await dialogo.getByRole("button", { name: "Cancelar" }).click();
+    await expect(documentos.getByRole("article", { name: DOCUMENTO_EM_USO.titulo })).toBeVisible();
+  });
+
+  test("leitor não vê a ação de excluir", async ({ page }) => {
+    await simularApi(page, { papel: "leitor" });
+    await page.goto(`/dossies/${DOSSIE_FIXTURE}`);
+    await esperarConteudo(page);
+    await expect(page.getByRole("article", { name: DOCUMENTO_LIVRE.titulo })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Excluir documento/ })).toHaveCount(0);
+  });
+});
 
 test.describe("Dossiês (API real)", () => {
   exigirCredenciais();

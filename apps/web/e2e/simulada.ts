@@ -2,7 +2,7 @@ import type { Page, Route } from "@playwright/test";
 
 import { validarCnpj } from "../src/lib/cnpj";
 
-import { criarSimulacaoSaas, type OpcoesSaas } from "./simulada-saas";
+import { criarSimulacaoSaas, ID_USUARIO_FIXTURE, SLUG_FIXTURE, type OpcoesSaas } from "./simulada-saas";
 
 /**
  * API SIMULADA no navegador (page.route) para os testes "(API simulada)": só exercita a
@@ -49,13 +49,13 @@ export function sessaoFixture(papel: PapelFixture = "admin_org", adminPlataforma
     mfa_obrigatorio: false,
     mfa_pendente: false,
     organizacao_ativa: ORG_FIXTURE,
-    organizacoes: [{ id: ORG_FIXTURE, nome: "Organização FIXTURE (simulada)", papel, tipo: "prefeitura" }],
+    organizacoes: [{ id: ORG_FIXTURE, nome: "Organização FIXTURE (simulada)", slug: SLUG_FIXTURE, papel, tipo: "prefeitura" }],
     papel,
     permissoes: [...PERMISSOES[papel]],
     usuario: {
       admin_plataforma: adminPlataforma,
       email: "fixture@example.invalid",
-      id: "00000000-0000-7000-8000-00000000f1f1",
+      id: ID_USUARIO_FIXTURE,
       mfa_ativo: true,
       nome: "Usuária Fixture",
     },
@@ -365,6 +365,20 @@ export const EVENTOS_FIXTURE = [
   },
 ];
 
+// ------------------------------------------------------------------ MFA: códigos de recuperação
+
+/** Senha da sessão simulada (SINTÉTICA): aceita para gerar novos códigos de recuperação. */
+export const SENHA_FIXTURE = "senha-sintetica-fixture-0001";
+/** Códigos de recuperação SINTÉTICOS válidos na sessão simulada (alfabeto Crockford). */
+export const CODIGOS_RECUPERACAO_FIXTURE = Array.from({ length: 10 }, (_, i) => `FXTR0-AAAA${i}`);
+/** Os 10 códigos devolvidos ao gerar novos (SINTÉTICOS). */
+export const NOVOS_CODIGOS_FIXTURE = Array.from({ length: 10 }, (_, i) => `NV0F1-XT0R${i}`);
+
+/** Mesma normalização do backend (recuperacao.normalizar): sem hífen/espaço, maiúsculas, O/I/L → 0/1/1. */
+function normalizarCodigoSimulado(valor: string): string {
+  return valor.replace(/[\s-]/g, "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1");
+}
+
 export const TOKEN_DESCADASTRO_OK = "a".repeat(64);
 export const TOKEN_DESCADASTRO_INVALIDO = "b".repeat(64);
 export const TOKEN_DESCADASTRO_LIMITE = "c".repeat(64);
@@ -386,6 +400,12 @@ export interface OpcoesSimulacao {
   adminPlataforma?: boolean;
   /** Estado inicial do assistente IA na organização fixture. */
   ia?: OpcoesSaas["ia"];
+  /** O download imediato da exportação responde 413 `exportacao_grande`. */
+  exportacaoGrande?: boolean;
+  /** Sessão aguardando o segundo fator (tela /verificacao). */
+  mfaPendente?: boolean;
+  /** Códigos de recuperação restantes; null = nunca gerados (padrão: 10). */
+  codigosRestantes?: number | null;
   /** Tratadores extras, avaliados antes dos padrões: chave "MÉTODO /caminho" (exata). */
   rotas?: Record<string, Tratador>;
 }
@@ -426,9 +446,21 @@ interface LoteSimulado {
  * cabeçalhos) para conferir parâmetros, corpo e CSRF.
  */
 export async function simularApi(page: Page, opcoes: OpcoesSimulacao = {}) {
-  const sessao = sessaoFixture(opcoes.papel, opcoes.adminPlataforma);
+  const sessao = { ...sessaoFixture(opcoes.papel, opcoes.adminPlataforma), mfa_pendente: Boolean(opcoes.mfaPendente) };
+  const usados = new Set<string>();
+  let validos = CODIGOS_RECUPERACAO_FIXTURE.map(normalizarCodigoSimulado);
+  const codigos = {
+    restantes: opcoes.codigosRestantes === undefined ? 10 : opcoes.codigosRestantes,
+    geradosEm: opcoes.codigosRestantes === null ? null : ("2026-11-20T13:00:00Z" as string | null),
+  };
   const tratarSaas = criarSimulacaoSaas(
-    { papel: sessao.papel, permissoes: sessao.permissoes, adminPlataforma: Boolean(opcoes.adminPlataforma), ia: opcoes.ia },
+    {
+      papel: sessao.papel,
+      permissoes: sessao.permissoes,
+      adminPlataforma: Boolean(opcoes.adminPlataforma),
+      ia: opcoes.ia,
+      exportacaoGrande: opcoes.exportacaoGrande,
+    },
     json,
     problema,
   );
@@ -459,6 +491,30 @@ export async function simularApi(page: Page, opcoes: OpcoesSimulacao = {}) {
 
     const p = url.pathname;
     if (p === "/api/v1/sessao") return json(route, sessao);
+
+    // MFA: códigos de recuperação
+    if (p === "/api/v1/auth/mfa/recuperar" && registro.metodo === "POST") {
+      const { codigo } = JSON.parse(registro.corpo ?? "{}") as { codigo?: string };
+      const normalizado = normalizarCodigoSimulado(codigo ?? "");
+      if (!validos.includes(normalizado) || usados.has(normalizado)) {
+        return problema(route, 400, "Código inválido ou já utilizado.", "codigo_invalido");
+      }
+      usados.add(normalizado);
+      codigos.restantes = Math.max(0, (codigos.restantes ?? 0) - 1);
+      sessao.mfa_pendente = false;
+      return json(route, sessao);
+    }
+    if (p === "/api/v1/auth/mfa/codigos-recuperacao" && registro.metodo === "GET") {
+      return json(route, { restantes: codigos.restantes ?? 0, gerados_em: codigos.geradosEm });
+    }
+    if (p === "/api/v1/auth/mfa/codigos-recuperacao" && registro.metodo === "POST") {
+      const { senha_atual: senha } = JSON.parse(registro.corpo ?? "{}") as { senha_atual?: string };
+      if (senha !== SENHA_FIXTURE) return problema(route, 400, "Senha atual incorreta.", "senha_atual_incorreta");
+      validos = NOVOS_CODIGOS_FIXTURE.map(normalizarCodigoSimulado);
+      usados.clear();
+      Object.assign(codigos, { restantes: 10, geradosEm: "2026-11-24T15:00:00Z" });
+      return json(route, { codigos: NOVOS_CODIGOS_FIXTURE, gerados_em: codigos.geradosEm });
+    }
     if (p === "/api/v1/saude/pronto") return json(route, { status: "pronto" });
     if (p === "/api/v1/visao-geral") return json(route, VISAO_GERAL);
     if (p === "/api/v1/integracoes") return json(route, INTEGRACOES);

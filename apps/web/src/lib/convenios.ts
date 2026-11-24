@@ -4,7 +4,7 @@ import type { components } from "@virtusgov/contracts";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { repetir } from "./consultas";
-import { somenteDigitos } from "./filtros-emendas";
+import { validarFormatoCnpj } from "./cnpj";
 import { formatarCnpj } from "./formatacao";
 import { useExecutarAutenticado } from "./session";
 
@@ -68,11 +68,12 @@ export function validarFiltrosConvenios(brutos: BrutosConvenios): {
     else filtros.municipio_ibge = municipio;
   }
 
+  // numérico ou alfanumérico (mesmo padrão da API), em maiúsculas e sem pontuação
   const cnpj = brutos.cnpj?.trim();
   if (cnpj) {
-    const digitos = somenteDigitos(cnpj);
-    if (digitos.length !== 14) erros.cnpj = "O CNPJ deve ter 14 dígitos.";
-    else filtros.cnpj = digitos;
+    const resultado = validarFormatoCnpj(cnpj);
+    if (!resultado.ok) erros.cnpj = resultado.erro;
+    else filtros.cnpj = resultado.cnpj;
   }
 
   const situacao = brutos.situacao?.trim().replace(/\s+/g, " ");

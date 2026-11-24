@@ -1,7 +1,7 @@
 "use client";
 
 import type { components } from "@virtusgov/contracts";
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { repetir } from "./consultas";
 import type { CorpoFatura, CorpoPlano, SituacaoCobranca } from "./regras-saas";
@@ -20,6 +20,10 @@ export type FaturaAdmin = Esquemas["Fatura"];
 export type SolicitacaoAcesso = Esquemas["SolicitacaoOut"];
 export type MetricasOperacao = Esquemas["MetricasOperacao"];
 export type EncerramentoAdmin = Esquemas["EncerramentoOut"];
+export type UsuarioPlataforma = Esquemas["UsuarioPlataformaOut"];
+
+/** Página da listagem de usuários (a API aceita 1–200; cursor `apos` = último e-mail recebido). */
+export const PAGINA_USUARIOS = 50;
 
 /** Padrão do contrato para DecisaoSolicitacaoIn.plano. */
 export const PLANO_PADRAO = "piloto";
@@ -30,6 +34,8 @@ export const CHAVES_PLATAFORMA = {
   assinatura: (id: string) => ["admin", "assinatura", id] as const,
   solicitacoes: ["admin", "solicitacoes"] as const,
   operacao: ["admin", "operacao"] as const,
+  faturas: (id: string) => ["admin", "faturas", id] as const,
+  usuarios: (busca: string) => ["admin", "usuarios", busca] as const,
 };
 
 export function usePlanosAdmin(habilitada = true) {
@@ -144,8 +150,24 @@ export function useStatusOrganizacao() {
   });
 }
 
+/** Faturas de uma organização (GET /admin/organizacoes/{id}/faturas; até 120, mais recentes primeiro). */
+export function useFaturasOrganizacaoAdmin(organizacaoId: string) {
+  const executar = useExecutarAutenticado();
+  return useQuery({
+    queryKey: CHAVES_PLATAFORMA.faturas(organizacaoId),
+    queryFn: () =>
+      executar((c) =>
+        c.GET("/api/v1/admin/organizacoes/{organizacao_id}/faturas", {
+          params: { path: { organizacao_id: organizacaoId } },
+        }),
+      ),
+    retry: repetir,
+  });
+}
+
 export function useLancarFatura() {
   const executar = useExecutarAutenticado();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ organizacaoId, corpo }: { organizacaoId: string; corpo: CorpoFatura }) =>
       executar((c) =>
@@ -154,11 +176,14 @@ export function useLancarFatura() {
           body: corpo,
         }),
       ),
+    onSuccess: (_fatura, { organizacaoId }) =>
+      queryClient.invalidateQueries({ queryKey: CHAVES_PLATAFORMA.faturas(organizacaoId) }),
   });
 }
 
 export function useBaixarFatura() {
   const executar = useExecutarAutenticado();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       faturaId,
@@ -175,6 +200,8 @@ export function useBaixarFatura() {
           body: { status, referencia_pagamento: referencia },
         }),
       ),
+    onSuccess: (fatura) =>
+      queryClient.invalidateQueries({ queryKey: CHAVES_PLATAFORMA.faturas(fatura.organizacao_id) }),
   });
 }
 
@@ -245,5 +272,59 @@ export function useMetricasOperacao(habilitada = true) {
     queryFn: () => executar((c) => c.GET("/api/v1/admin/operacao")),
     enabled: habilitada,
     retry: repetir,
+  });
+}
+
+// ------------------------------------------------------------------ usuários da plataforma
+
+/**
+ * Usuários da plataforma (GET /admin/usuarios), ordenados por e-mail. Paginação por cursor:
+ * a próxima página pede `apos` = último e-mail recebido; página incompleta = fim da lista.
+ * `busca` (2 a 120 caracteres) procura no e-mail e no nome.
+ */
+export function useUsuariosPlataforma(busca: string) {
+  const executar = useExecutarAutenticado();
+  return useInfiniteQuery({
+    queryKey: CHAVES_PLATAFORMA.usuarios(busca),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) =>
+      executar((c) =>
+        c.GET("/api/v1/admin/usuarios", {
+          params: { query: { busca: busca || undefined, apos: pageParam ?? undefined, limite: PAGINA_USUARIOS } },
+        }),
+      ),
+    getNextPageParam: (pagina) => (pagina.length < PAGINA_USUARIOS ? undefined : (pagina.at(-1)?.email ?? undefined)),
+    retry: repetir,
+  });
+}
+
+/** Bloquear/reativar (PATCH /admin/usuarios/{id}/status; o servidor recusa o próprio usuário). */
+export function useStatusUsuario() {
+  const executar = useExecutarAutenticado();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ usuarioId, status }: { usuarioId: string; status: "ativo" | "bloqueado" }) =>
+      executar((c) =>
+        c.PATCH("/api/v1/admin/usuarios/{usuario_id}/status", {
+          params: { path: { usuario_id: usuarioId } },
+          body: { status },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "usuarios"] }),
+  });
+}
+
+/** Redefinir o MFA de um usuário (POST /admin/usuarios/{id}/mfa/redefinir). */
+export function useRedefinirMfaUsuario() {
+  const executar = useExecutarAutenticado();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (usuarioId: string) =>
+      executar((c) =>
+        c.POST("/api/v1/admin/usuarios/{usuario_id}/mfa/redefinir", {
+          params: { path: { usuario_id: usuarioId } },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "usuarios"] }),
   });
 }

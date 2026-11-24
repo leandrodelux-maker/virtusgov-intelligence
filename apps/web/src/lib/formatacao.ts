@@ -8,7 +8,9 @@
 export const NAO_INFORMADO = "Não informado";
 export const FUSO = "America/Sao_Paulo";
 
-const DECIMAL = /^-?\d+(\.\d+)?$/;
+// Decimais em notação científica também chegam da API (Decimal("0E-8") é serializado assim):
+// o Intl formata a string exata, com expoente, sem conversão para float.
+const DECIMAL = /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/;
 
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const inteiro = new Intl.NumberFormat("pt-BR");
@@ -86,6 +88,13 @@ export function formatarMesAno(valor: string | null | undefined): string {
   return partes ? `${partes[2]}/${partes[1]}` : valor;
 }
 
+/** Competência AAAAMM (número ou texto, ex.: 202511) → "11/2025"; inválida → como recebida. */
+export function formatarAnoMes(valor: number | string | null | undefined): string {
+  if (valor == null || valor === "") return NAO_INFORMADO;
+  const partes = /^(\d{4})(0[1-9]|1[0-2])$/.exec(String(valor));
+  return partes ? `${partes[2]}/${partes[1]}` : String(valor);
+}
+
 /** Data de hoje no horário de Brasília, no formato ISO da API ("2026-11-24"). */
 export function hojeEmBrasilia(agora: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(agora);
@@ -118,10 +127,14 @@ export function formatarInstante(valor: string | null | undefined): string {
   return Number.isNaN(data.getTime()) ? valor : instante.format(data);
 }
 
-/** 14 dígitos → "11.804.208/0001-80"; outros formatos são exibidos como recebidos. */
+/**
+ * CNPJ normalizado (14 caracteres, numérico ou alfanumérico) → máscara única
+ * ("11804208000180" → "11.804.208/0001-80"; "12ABC34501DE35" → "12.ABC.345/01DE-35").
+ * Outros formatos (ex.: CPF mascarado pela fonte) são exibidos como recebidos.
+ */
 export function formatarCnpj(valor: string | null | undefined): string {
   if (!valor) return NAO_INFORMADO;
-  const m = /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/.exec(valor);
+  const m = /^([0-9A-Z]{2})([0-9A-Z]{3})([0-9A-Z]{3})([0-9A-Z]{4})(\d{2})$/.exec(valor);
   return m ? `${m[1]}.${m[2]}.${m[3]}/${m[4]}-${m[5]}` : valor;
 }
 

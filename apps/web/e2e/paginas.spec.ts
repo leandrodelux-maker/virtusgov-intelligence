@@ -137,7 +137,7 @@ test.describe("Páginas com dados reais (API real)", () => {
     // valor inválido não chega à API: mensagem no campo
     await page.getByLabel("CNPJ do favorecido").fill("123");
     await page.getByRole("button", { name: "Aplicar filtros" }).click();
-    await expect(page.getByText("O CNPJ deve ter 14 dígitos.")).toBeVisible();
+    await expect(page.getByText(/O CNPJ deve ter 14 caracteres/)).toBeVisible();
     await expect(page.getByLabel("CNPJ do favorecido")).toBeFocused();
   });
 });

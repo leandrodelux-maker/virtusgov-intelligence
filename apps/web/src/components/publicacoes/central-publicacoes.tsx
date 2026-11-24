@@ -156,6 +156,7 @@ export function CentralPublicacoes() {
                         <SeloSituacao descricao={descreverStatusPublicacao(p.status)} />
                         <span>
                           Criada em <time dateTime={p.criada_em}>{formatarInstante(p.criada_em)}</time>
+                          {p.preparada_por ? ` por ${p.preparada_por}` : ""}
                         </span>
                       </span>
                     </Link>
@@ -202,6 +203,8 @@ function DetalhePublicacao({ publicacao, aoConcluir }: { publicacao: Publicacao;
   const sessao = useSessaoAtiva();
   const podePreparar = podePrepararPublicacao(sessao);
   const podeAprovar = podeAprovarPublicacao(sessao);
+  // regra dos quatro olhos: quem preparou não aprova nem rejeita (o servidor também recusa)
+  const autoria = publicacao.preparada_por_id === sessao.usuario.id;
   const acao = useAcaoPublicacao();
   const [confirmando, setConfirmando] = useState<AcaoPublicacao | null>(null);
   const [nota, setNota] = useState("");
@@ -272,6 +275,18 @@ function DetalhePublicacao({ publicacao, aoConcluir }: { publicacao: Publicacao;
           <SeloSituacao descricao={status} />
           <span className="text-sm text-muted-foreground">{status.descricao}</span>
         </div>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Preparada por{" "}
+          <span className="font-medium text-foreground">
+            {autoria ? "você" : (publicacao.preparada_por ?? "pessoa não identificada")}
+          </span>
+          {publicacao.revisada_por ? (
+            <>
+              {" "}
+              · Revisada por <span className="font-medium text-foreground">{publicacao.revisada_por}</span>
+            </>
+          ) : null}
+        </p>
         {publicacao.nota_revisao ? (
           <p className="text-sm leading-6 break-words">
             <span className="font-medium">Nota da revisão:</span> {publicacao.nota_revisao}
@@ -297,11 +312,20 @@ function DetalhePublicacao({ publicacao, aoConcluir }: { publicacao: Publicacao;
         ) : null}
         {publicacao.status === "em_revisao" && podeAprovar ? (
           <>
-            <Button onClick={() => abrir("aprovar")}>
+            <Button
+              onClick={() => abrir("aprovar")}
+              disabled={autoria}
+              aria-describedby={autoria ? "publicacao-quatro-olhos" : undefined}
+            >
               <ShieldCheck aria-hidden="true" />
               Aprovar e publicar
             </Button>
-            <Button variant="secondary" onClick={() => abrir("rejeitar")}>
+            <Button
+              variant="secondary"
+              onClick={() => abrir("rejeitar")}
+              disabled={autoria}
+              aria-describedby={autoria ? "publicacao-quatro-olhos" : undefined}
+            >
               <X aria-hidden="true" />
               Rejeitar
             </Button>
@@ -314,6 +338,12 @@ function DetalhePublicacao({ publicacao, aoConcluir }: { publicacao: Publicacao;
           </Button>
         ) : null}
       </div>
+      {publicacao.status === "em_revisao" && podeAprovar && autoria ? (
+        <p id="publicacao-quatro-olhos" className="text-sm leading-6 text-muted-foreground">
+          Você preparou esta publicação. Pela regra dos quatro olhos, a aprovação (ou a rejeição) precisa ser feita
+          por outra pessoa com permissão de aprovar publicações.
+        </p>
+      ) : null}
       {publicacao.status === "em_revisao" && !podeAprovar ? (
         <p className="text-sm text-muted-foreground">Aguardando a aprovação de quem tem permissão de aprovar publicações.</p>
       ) : null}

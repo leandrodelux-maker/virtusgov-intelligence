@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, FilePlus2, FileText, FileUp, Upload } from "lucide-react";
+import { Check, Copy, FilePlus2, FileText, FileUp, Trash2, Upload } from "lucide-react";
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { AlertaProblema } from "@/components/auth/estados";
@@ -10,23 +10,29 @@ import { Secao } from "@/components/shell/cabecalho-pagina";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DialogoConfirmacao } from "@/components/ui/dialogo-confirmacao";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { criarColunas, TabelaDados, type ColunasTabela } from "@/components/ui/tabela-dados";
 import { Campo } from "@/components/ui/text-field";
-import { errosPorCampo, problemaDe } from "@/lib/api";
+import { Textarea } from "@/components/ui/textarea";
+import { errosPorCampo, problemaDe, type ProblemaApi } from "@/lib/api";
 import {
   DESCRICAO_TIPOS_ACEITOS,
   EXTENSOES_ACEITAS,
   LIMITE_ARQUIVO_BYTES,
+  MOTIVO_EXCLUSAO_MAX,
+  MOTIVO_EXCLUSAO_MIN,
   rotuloMime,
   rotuloTipoDocumento,
   TIPOS_DOCUMENTO,
   urlArquivoVersao,
   useCriarDocumento,
   useEnviarVersao,
+  useExcluirDocumento,
   validarArquivo,
   type DocumentoDossie,
+  type ExclusaoDocumento,
   type TipoDocumento,
   type VersaoDocumento,
 } from "@/lib/dossies";
@@ -43,6 +49,7 @@ export function AbaDocumentos({
   documentos: DocumentoDossie[];
   editar: boolean;
 }) {
+  const [excluido, setExcluido] = useState<{ titulo: string; resultado: ExclusaoDocumento } | null>(null);
   return (
     <div className="space-y-8">
       {editar ? <FormularioDocumento dossieId={dossieId} /> : null}
@@ -51,6 +58,17 @@ export function AbaDocumentos({
         titulo="Documentos do dossiê"
         descricao="Cada envio cria uma nova versão; as anteriores são preservadas, com hash SHA-256 calculado pelo servidor. Arquivos privados: o download é autorizado e registrado em auditoria."
       >
+        {excluido ? (
+          <Alert variant="sucesso" titulo={`Documento “${excluido.titulo}” excluído`}>
+            Excluído em{" "}
+            <time dateTime={excluido.resultado.excluido_em}>{formatarInstante(excluido.resultado.excluido_em)}</time>{" "}
+            (horário de Brasília). Os arquivos ficam guardados e só podem ser apagados a partir de{" "}
+            <time dateTime={excluido.resultado.expurgo_a_partir_de}>
+              {formatarData(excluido.resultado.expurgo_a_partir_de)}
+            </time>
+            , depois da carência de 30 dias e do fim da retenção. A exclusão fica registrada na auditoria.
+          </Alert>
+        ) : null}
         {documentos.length === 0 ? (
           <EstadoVazio icone={FileText} titulo="Nenhum documento registrado">
             <p>
@@ -63,7 +81,12 @@ export function AbaDocumentos({
           <ul className="space-y-4">
             {documentos.map((documento) => (
               <li key={documento.id}>
-                <CartaoDocumento dossieId={dossieId} documento={documento} editar={editar} />
+                <CartaoDocumento
+                  dossieId={dossieId}
+                  documento={documento}
+                  editar={editar}
+                  aoExcluir={(resultado) => setExcluido({ titulo: documento.titulo, resultado })}
+                />
               </li>
             ))}
           </ul>
@@ -201,12 +224,15 @@ function CartaoDocumento({
   dossieId,
   documento,
   editar,
+  aoExcluir,
 }: {
   dossieId: string;
   documento: DocumentoDossie;
   editar: boolean;
+  aoExcluir: (resultado: ExclusaoDocumento) => void;
 }) {
   const idTitulo = useId();
+  const [excluindo, setExcluindo] = useState(false);
   const versoes = [...documento.versoes].sort((a, b) => b.versao - a.versao);
   return (
     <article aria-labelledby={idTitulo} className={classeCaixa}>
@@ -247,7 +273,118 @@ function CartaoDocumento({
       ) : null}
 
       {editar ? <EnvioVersao dossieId={dossieId} documento={documento} /> : null}
+      {editar ? (
+        <div className="mt-4 border-t pt-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Excluir documento “${documento.titulo}”`}
+            onClick={() => setExcluindo(true)}
+          >
+            <Trash2 aria-hidden="true" />
+            Excluir documento…
+          </Button>
+        </div>
+      ) : null}
+      {excluindo ? (
+        <DialogoExcluirDocumento
+          dossieId={dossieId}
+          documento={documento}
+          aoFechar={() => setExcluindo(false)}
+          aoExcluir={aoExcluir}
+        />
+      ) : null}
     </article>
+  );
+}
+
+/** Explica o 409 `documento_em_uso` (evidência do plano, da elegibilidade ou da execução). */
+function problemaExclusao(erro: unknown): ProblemaApi {
+  const problema = problemaDe(erro);
+  if (problema.codigo === "documento_em_uso") {
+    return {
+      ...problema,
+      detalhe: `${problema.detalhe} Troque a evidência na aba correspondente (plano de trabalho, elegibilidade ou execução) e tente de novo.`,
+    };
+  }
+  return problema;
+}
+
+function DialogoExcluirDocumento({
+  dossieId,
+  documento,
+  aoFechar,
+  aoExcluir,
+}: {
+  dossieId: string;
+  documento: DocumentoDossie;
+  aoFechar: () => void;
+  aoExcluir: (resultado: ExclusaoDocumento) => void;
+}) {
+  const excluir = useExcluirDocumento(dossieId);
+  const idMotivo = useId();
+  const [motivo, setMotivo] = useState("");
+  const [erro, setErro] = useState<string | undefined>();
+
+  function confirmar() {
+    const texto = motivo.trim();
+    if (texto.length < MOTIVO_EXCLUSAO_MIN || texto.length > MOTIVO_EXCLUSAO_MAX) {
+      setErro(`Informe o motivo da exclusão (${MOTIVO_EXCLUSAO_MIN} a ${MOTIVO_EXCLUSAO_MAX} caracteres).`);
+      document.getElementById(idMotivo)?.focus();
+      return;
+    }
+    // mutateAsync: o cartão (e este diálogo) desmonta quando o documento sai da lista, e o aviso
+    // de sucesso fica com a lista, que continua montada
+    excluir
+      .mutateAsync({ documentoId: documento.id, motivo: texto })
+      .then(aoExcluir)
+      .catch(() => undefined); // erro exibido no diálogo (excluir.error)
+  }
+
+  return (
+    <DialogoConfirmacao
+      aberto
+      aoFechar={aoFechar}
+      titulo="Excluir documento"
+      descricao={`“${documento.titulo}”`}
+      rotuloConfirmar="Excluir documento"
+      rotuloCarregando="Excluindo…"
+      perigo
+      focoNoCancelar={false}
+      carregando={excluir.isPending}
+      problema={excluir.isError ? problemaExclusao(excluir.error) : null}
+      aoConfirmar={confirmar}
+    >
+      <p className="text-sm leading-6">
+        O documento sai da lista do dossiê agora, mas a exclusão é lógica: os arquivos e as versões continuam
+        guardados e só são apagados depois da carência de 30 dias <strong>e</strong> do fim da retenção
+        {documento.retencao_ate ? ` (reter até ${formatarData(documento.retencao_ate)})` : ""}. A data a partir da
+        qual o expurgo é possível aparece após a confirmação.
+      </p>
+      <p className="text-sm leading-6 text-muted-foreground">
+        Documentos usados como evidência do plano de trabalho, da elegibilidade ou da execução não podem ser excluídos.
+      </p>
+      <Campo
+        id={idMotivo}
+        rotulo="Motivo da exclusão (obrigatório)"
+        erro={erro}
+        descricao={`${MOTIVO_EXCLUSAO_MIN} a ${MOTIVO_EXCLUSAO_MAX} caracteres; fica registrado na auditoria.`}
+      >
+        {(controle) => (
+          <Textarea
+            {...controle}
+            data-foco-inicial
+            rows={3}
+            maxLength={MOTIVO_EXCLUSAO_MAX}
+            value={motivo}
+            onChange={(e) => {
+              setMotivo(e.target.value);
+              if (erro) setErro(undefined);
+            }}
+          />
+        )}
+      </Campo>
+    </DialogoConfirmacao>
   );
 }
 

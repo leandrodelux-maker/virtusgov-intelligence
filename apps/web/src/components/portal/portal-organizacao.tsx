@@ -69,10 +69,20 @@ function CabecalhoOrganizacao({ portal, slug }: { portal: Portal; slug: string }
  * Portal público da organização (GET /api/v1/publico/{slug}, sem login): nome, cor e logo,
  * aviso de que documentos privados não são publicados, lista de resumos aprovados e o detalhe
  * de cada projeção. Endereço inexistente (ou identificador inválido) → página "não encontrado".
+ * `inicial`: a mesma leitura feita no servidor (P36), para o conteúdo já vir no HTML indexável;
+ * sem ela (API indisponível no servidor), o navegador consulta normalmente.
  */
-export function PortalOrganizacao({ slug, publicacaoId }: { slug: string; publicacaoId?: string }) {
+export function PortalOrganizacao({
+  slug,
+  publicacaoId,
+  inicial,
+}: {
+  slug: string;
+  publicacaoId?: string;
+  inicial?: { portal: Portal; consultadoEm: number };
+}) {
   const valido = slugValido(slug);
-  const portal = usePortalPublico(slug, valido);
+  const portal = usePortalPublico(slug, valido, inicial);
   const base = `/portal/${encodeURIComponent(slug)}`;
 
   const inexistente =
