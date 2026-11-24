@@ -1,6 +1,23 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 02 — 24/11/2026 (PostgreSQL 17.12 real, cluster de testes 127.0.0.1:54318)
+| Verificação | Resultado |
+|---|---|
+| Suíte Python completa (`uv run pytest -q`) | **97 aprovados, 0 pulados** (unitários + banco) |
+| RLS no banco (`tests/db/test_rls.py`, 12) | aprovados: sem contexto nada visível; A não vê/altera B (inclusive por ID); contexto forjado com org alheia não abre dados; FK composta; **pool reutilizando a mesma conexão sem vazamento**; GUC de admin sem admin real sem efeito; colunas secretas inacessíveis; leitor não se promove; último admin protegido; funções DEFINER com `search_path` fixo e sem EXECUTE público; RLS FORCE em toda tabela privada |
+| API de segurança (`tests/db/test_api_seguranca.py`, 23) | aprovados: cookie `__Host-` HttpOnly/Secure/SameSite; mesma resposta para senha errada e e-mail inexistente; rate limit 5/15 min com `Retry-After`; conta bloqueada; CSRF obrigatório; origem cruzada bloqueada; logout e expiração por inatividade; isolamento A/B por ID; pool de 1 conexão sem vazamento entre usuários; RBAC do leitor; último admin; admin de A não altera membro de B; convite (uso único, conta existente exige login do dono, expirado); recuperação revoga sessões; e-mail inexistente sem envio; MFA com anti-replay; MFA obrigatório para admin em staging; admin da plataforma; auditoria isolada e paginada |
+| Privilégios (`test_migrations_roles.py`) | aprovados, incl. novos: runtime sem CREATE/TEMP no banco e no `public`; ingestion sem acesso a `workspace`; `roles.sql` recusa senha < 16 |
+| CLI de admin (`test_cli_admin.py`, 4) | aprovados: cria com auditoria; promove sem trocar senha; recusa senha fraca; runtime não se autopromove |
+| Primitivas (`test_security_primitives.py`, 21) | aprovados: Argon2id OWASP, rehash, política, tokens 256 bits, CSRF, HMAC, AES-GCM com AAD, TOTP RFC 6238 |
+| Fumaça HTTP real (uvicorn + banco dev) | login 200; sessão 200; POST sem CSRF 403; logout com CSRF 204; sessão revogada 401; **0 ocorrências** de senha, token e CSRF no log |
+| ruff, ruff format, mypy strict (34 arquivos) | aprovados |
+| Contrato OpenAPI (24 rotas) + cliente TS | sincronizados |
+| Frontend: `pnpm lint` / `pnpm typecheck` / `pnpm build` | aprovados (0 avisos; 11 páginas) |
+| Frontend com API **simulada** (subagente, Chrome/Playwright) | 33/33 — 360/768/1440 sem rolagem horizontal, erros, 429, MFA, convite com `login_necessario`, logout (não valida integração) |
+| **E2E real** (Next build de produção + API + PostgreSQL 17.12 dev, Chrome/Playwright) | **13/13**: admin entra pela tela; organização piloto FMS Moiporá com município IBGE real 5213400; convite sem CSRF → 403; convite criado sem token na resposta; e-mail `.eml` gravado; aceite pela tela (conta criada, fragmento removido); gestora entra e vê organização e papel; 360 px sem rolagem horizontal; convite reutilizado → 400; logout invalida sessão (401); senha ausente dos logs |
+| Validação 422 em PT-BR | teste unitário (mensagens por tipo de erro do Pydantic) |
+
 ## Etapa 01 — 24/11/2026 (Windows 10, Python 3.14.10, Node 24.21.0, pnpm 12.23.0)
 | Verificação | Comando | Resultado |
 |---|---|---|

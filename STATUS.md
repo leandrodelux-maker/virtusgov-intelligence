@@ -1,8 +1,8 @@
 # Estado do projeto
-**Atualizado:** 24/11/2026 · **Etapa atual:** 02 (a iniciar) · **Branch:** `etapa-01` (concluída)
+**Atualizado:** 24/11/2026 · **Etapa atual:** 03 · **Branch:** `etapa-02` (concluída) → `etapa-03`
 
 ## Resumo
-- **Concluídas:** 00, 01 (01 com ressalva: build de imagens e `docker compose up` ficam para o ambiente de publicação — P10, decisão do usuário).
+- **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente).
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** nenhuma (ver `docs/INTEGRACOES-VALIDADAS.md`).
@@ -16,7 +16,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 |---|---|---|---|---|---|---|
 | 00 | prompts/00-inicio.md | — | Concluída | branch `etapa-00` (commit inicial do repositório) | — | docs/adr/0001-arquitetura.md, docs/roadmap.md, docs/contratos/0001-convencoes-api.md, docs/evidencias/2026-11-24-etapa-00.md |
 | 01 | prompts/01-fundacao.md | 00 | Concluída (imagens/compose no ambiente de publicação — P10) | branch `etapa-01` | — | docs/RELATORIO-TESTES.md: 35 testes (23 unitários + 12 `db` em PG 17.12 real), bootstrap real, fumaça API/worker |
-| 02 | prompts/02-seguranca.md | 01 | Pendente | | Codex | |
+| 02 | prompts/02-seguranca.md | 01 | Concluída (aguardando revisão Codex) | branch `etapa-02` | Codex — pendente | docs/RELATORIO-TESTES.md: 97 testes Python em PG real (RLS A/B, pool, CSRF, MFA, convites) + E2E real 13/13 |
 | 03 | prompts/03-dados.md | 02 | Pendente | | — | |
 | 04 | prompts/04-emendas.md | 03 | Pendente | | Codex | |
 | 05 | prompts/05-interface.md | 04 | Pendente | | Gemini | |
@@ -77,7 +77,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | P3 | ~~Python 3.14~~ instalado via uv; Node 24 local mantido, Node 26 nos contêineres (E01-1) — resolvido | — | — |
 | B1 | ~~Docker/WSL indisponível~~ — contornado com PostgreSQL portátil autorizado; imagens/compose → P10 | — | — |
 | P4 | Plano de trabalho da emenda 71100002 (caso piloto) não fornecido | gestor | 06 (conteúdo real) |
-| P5 | Escolher a biblioteca de TOTP e avaliar sua manutenção | etapa 02 | 02 |
+| ~~P5~~ | ~~Biblioteca de TOTP~~ — resolvido: `cryptography` (E02-1) | — | — |
 | P6 | Encarregado (DPO), política de privacidade e termos, RIPD do piloto | usuário/jurídico | produção |
 | P7 | Tipografia final e tokens de design | etapa 05 | 05 |
 | P8 | Domínio, SMTP e projeto Coolify de staging | usuário | 02 (SMTP), 15 |

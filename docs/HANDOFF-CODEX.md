@@ -1,5 +1,5 @@
 # Handoff para auditoria Codex (preliminar)
-Atualizado ao fim de cada etapa. Estado: **etapa 01 parcialmente concluída** (24/11/2026).
+Atualizado ao fim de cada etapa. Estado: **etapas 01 e 02 concluídas** (24/11/2026); revisão Codex pendente para a 02 (REVISOES.md).
 
 ## Arquitetura
 Ver `adr/0001-arquitetura.md` e `DECISOES-ARQUITETURA.md`. Serviços: web (Next 16.4), api (FastAPI), worker (mesma imagem), postgres 17.12.
@@ -14,13 +14,21 @@ infra/        Dockerfiles, postgres/roles.sql e init
 ```
 
 ## Pontos críticos para revisar
+### Etapa 02 (prioridade máxima — isolamento multi-tenant)
+1. `migrations/versions/0002_identidade.py`: policies `TO virtus_runtime` (exigem `core.current_member_role()`), privilégios por coluna, funções `SECURITY DEFINER` (amarração a `core.current_user_id()`, `search_path`), trigger `guard_last_admin`.
+2. `virtusgov/api/context.py`: `resolve_session`, `session_tx` (contexto só da sessão), `check_csrf`, rate limit em transação própria.
+3. `virtusgov/api/routes/auth.py`: login (tempo constante, bloqueio, rehash, criação de sessão), MFA (cifra + anti-replay), recuperação/redefinição.
+4. `virtusgov/api/routes/organizacao.py`: convites (token no fragmento, savepoint para conflito), aceite (`core.accept_invitation`), membros, auditoria (keyset).
+5. Modelo de ameaça e limites conhecidos em `SEGURANCA.md` (GUC × execução arbitrária de SQL; `forwarded-allow-ips`).
+### Etapa 01
 1. `infra/postgres/roles.sql`: atributos dos papéis, GRANT CONNECT/CREATE, BYPASSRLS só no backup.
 2. `migrations/env.py`: `SET ROLE virtus_owner` em sessão antes das transações por migração.
 3. `virtusgov/queue/jobs.py`: corrida em `claim` (CTE + SKIP LOCKED), fencing em `complete/fail`, `reap_expired`.
 4. Migração 0001: grants mínimos por papel; trigger append-only em `audit.events`.
 
 ## Testes
-Ver `RELATORIO-TESTES.md`. **Atenção:** os 12 testes de banco ainda não foram executados (bloqueio B1).
+Ver `RELATORIO-TESTES.md`: suíte Python completa executada em PostgreSQL 17.12 real (0 testes pulados).
 
 ## Problemas conhecidos
-- Peer warnings ESLint 10 × plugins (E01-2). `audit.events` ainda sem RLS por organização (etapa 02).
+- Peer warnings ESLint 10 × plugins (E01-2).
+- MFA sem códigos de recuperação (P11); e-mail síncrono (P13); limpeza de rate limit/sessões pendente (P12).

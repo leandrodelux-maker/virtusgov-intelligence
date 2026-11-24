@@ -1,6 +1,12 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 02 concluída
+- Backend: migração 0002 (identidade, RLS FORCE, funções DEFINER), Argon2id, sessões, CSRF, rate limit, MFA TOTP, convites, membros, auditoria, buscas salvas, administração da plataforma, CLI `criar_admin`.
+- Frontend (subagente, revisado): telas de autenticação + painel mínimo; verificado por lint/typecheck/build e **E2E real 13/13** (Next + API + PostgreSQL).
+- Admin dev `admin.dev@virtusgov.local` (senha em `%LOCALAPPDATA%irtusgov-tools\dev-admin.txt`); organização piloto "Fundo Municipal de Saúde de Moiporá" criada no banco dev.
+- Revisão independente Codex pendente (REVISOES.md).
+
 ## 24/11/2026 — Etapa 01 concluída
 - Usuário autorizou PostgreSQL portátil e decidiu seguir sem Docker neste computador (publicação em outro ambiente).
 - `scripts/postgres-portatil.ps1`: clusters `dev` (54317) e `teste` (54318), só loopback, scram-sha-256.

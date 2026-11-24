@@ -12,7 +12,10 @@ Atualizado em 24/11/2026. Fonte única detalhada; STATUS.md resume.
 |---|---|---|
 | P2 | Nova chave CGU (revogar a compartilhada) | integração real CGU (etapa 04+) |
 | P4 | Plano de trabalho da emenda 71100002 | conteúdo real do dossiê piloto (06) |
-| P5 | Biblioteca TOTP | MFA (02) |
+| ~~P5~~ | ~~Biblioteca TOTP~~ — resolvido: `cryptography` (E02-1) | — |
+| P11 | Códigos de recuperação de MFA (hoje a recuperação é pela redefinição por admin da plataforma) | conveniência; antes de produção |
+| P12 | Limpeza periódica de `core.rate_limits`, sessões expiradas e convites vencidos (job agendado) | etapa 03 (scheduler) |
+| P13 | E-mail assíncrono via outbox (hoje síncrono na requisição) | etapa 13 |
 | P6 | Encarregado (DPO), política de privacidade, termos, RIPD | produção |
 | P7 | Tipografia final | 05 |
 | P8 | Domínio, SMTP, projeto Coolify de staging | e-mail (02), deploy (15) |

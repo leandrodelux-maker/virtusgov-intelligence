@@ -65,3 +65,16 @@ docker compose up --build   # postgres → migrate (one-shot) → api/worker →
 - Uma branch por etapa (`etapa-XX`); commits pequenos; sem push/deploy sem autorização.
 - Toda tabela nova em `workspace` exige RLS + teste com papel runtime (etapa 02 em diante).
 - Contrato: mudou rota/modelo → exporte o OpenAPI e regenere o cliente TS (teste e CI falham se divergir).
+
+## Autenticação em desenvolvimento (etapa 02)
+- **Administrador da plataforma** (não há cadastro público): a partir de `apps/api`, com as variáveis do `.env` carregadas,
+  `VIRTUS_ADMIN_SENHA='<senha forte>' uv run python -m virtusgov.scripts.criar_admin --email voce@orgao.gov.br --nome "Seu Nome"`
+  (sem `VIRTUS_ADMIN_SENHA`, a senha é pedida no terminal). Promove um usuário existente sem trocar a senha.
+- Neste computador já existe o admin de desenvolvimento `admin.dev@virtusgov.local`; a senha está em
+  `%LOCALAPPDATA%\virtusgov-tools\dev-admin.txt` (fora do repositório). Uso exclusivo local.
+- **E-mails** (convites e recuperação) em dev: `MAIL_BACKEND=arquivo` grava `.eml` em `MAIL_FILE_DIR`
+  (`%LOCALAPPDATA%\virtusgov-tools\emails`). Os links trazem o token no fragmento (`#token=`).
+- Fluxo inicial: admin da plataforma entra → `POST /api/v1/admin/organizacoes` → convida o administrador da
+  organização (`POST /api/v1/admin/organizacoes/{id}/convites`) → a pessoa aceita em `/convite#token=...`.
+- MFA: obrigatório para admins só em `APP_ENV=staging|production`; em dev é opcional (requer `MFA_ENCRYPTION_KEY`).
+- Cookie de sessão `__Host-virtus_session` é `Secure`: navegadores o aceitam em `http://localhost`; em outros hosts use https.

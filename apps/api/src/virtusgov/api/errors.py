@@ -29,6 +29,44 @@ _TITLES_PT = {
 }
 
 
+_VALIDATION_PT: dict[str, str] = {
+    "missing": "Campo obrigatório.",
+    "string_too_short": "Deve ter ao menos {min_length} caracteres.",
+    "string_too_long": "Deve ter no máximo {max_length} caracteres.",
+    "string_pattern_mismatch": "Formato inválido.",
+    "string_type": "Informe um texto.",
+    "int_parsing": "Informe um número inteiro.",
+    "int_type": "Informe um número inteiro.",
+    "bool_parsing": "Informe verdadeiro ou falso.",
+    "uuid_parsing": "Identificador inválido.",
+    "uuid_type": "Identificador inválido.",
+    "extra_forbidden": "Campo não permitido.",
+    "literal_error": "Valor não permitido.",
+    "enum": "Valor não permitido.",
+    "greater_than_equal": "Deve ser maior ou igual a {ge}.",
+    "less_than_equal": "Deve ser menor ou igual a {le}.",
+    "too_long": "Deve ter no máximo {max_length} itens.",
+    "too_short": "Deve ter ao menos {min_length} itens.",
+    "json_invalid": "JSON inválido.",
+    "dict_type": "Informe um objeto.",
+    "list_type": "Informe uma lista.",
+}
+
+
+def validation_message(err: Mapping[str, Any]) -> str:
+    """Mensagem de validação em PT-BR a partir do tipo de erro do Pydantic."""
+    kind = str(err.get("type", ""))
+    if kind == "value_error":  # validadores próprios já escrevem em PT-BR
+        return str(err.get("msg", "Valor inválido.")).removeprefix("Value error, ")
+    template = _VALIDATION_PT.get(kind)
+    if template is None:
+        return "Valor inválido."
+    try:
+        return template.format(**(err.get("ctx") or {}))
+    except KeyError, IndexError:
+        return template
+
+
 class ApiError(Exception):
     """Erro de negócio/segurança exibível ao usuário, com código estável opcional."""
 
@@ -90,7 +128,7 @@ def install_error_handlers(app: FastAPI) -> None:
         errors = [
             {
                 "campo": ".".join(str(p) for p in err.get("loc", ())),
-                "mensagem": str(err.get("msg", "valor inválido")),
+                "mensagem": validation_message(err),
             }
             for err in exc.errors()
         ]

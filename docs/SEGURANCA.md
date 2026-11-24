@@ -20,7 +20,31 @@ Estado em 24/11/2026 (fim da etapa 01). Itens de banco abaixo foram **validados 
 | Contêineres com usuário não-root; banco sem portas em produção; rede `backend` interna | Dockerfiles, `compose.prod.yaml` | `compose config`; build no ambiente de publicação (P10) |
 | Dependências fixadas por lockfile; auditoria pip-audit e pnpm audit; Actions por SHA | `uv.lock`, `pnpm-lock.yaml`, CI | executado localmente: 0 vulnerabilidades |
 
+## Implementado (etapa 02) — validado em PostgreSQL 17.12 real
+| Controle | Onde |
+|---|---|
+| RLS ENABLE + **FORCE** em `core.organizations, users, memberships, invitations, sessions, password_resets, rate_limits`, `workspace.saved_searches`, `audit.events`; policies `TO virtus_runtime` exigindo membership ativo | migração 0002 |
+| Contexto por transação (`set_config(..., true)`) — sem vazamento no pool | `api/context.py` |
+| Privilégio por coluna: runtime não lê `password_hash`, `mfa_secret_encrypted`, contadores, `token_hash` | migração 0002 |
+| Funções `SECURITY DEFINER` com `search_path = pg_catalog, pg_temp`, nomes qualificados, sem EXECUTE público | migração 0002 |
+| FK composta `(organization_id, created_by)` → membership da mesma organização | `workspace.saved_searches` |
+| Argon2id OWASP + rehash; política 12–128 caracteres, sem e-mail, sem repetição | `security/passwords.py` |
+| Sessão opaca 256 bits, só SHA-256 no banco; ociosa 30 min, absoluta 12 h; revogação; cookie `__Host-virtus_session` HttpOnly/Secure/SameSite=Lax | `api/routes/auth.py`, `core.resolve_session` |
+| CSRF HMAC vinculado à sessão + bloqueio de `Origin`/`Sec-Fetch-Site` cross-site | `api/context.py`, `api/middleware.py` |
+| Rate limit (login 5/15 min por e-mail e 30/15 min por IP; recuperação; MFA; convites) com chaves HMAC; bloqueio de conta 15 min após 10 falhas | `core.hit_rate_limit`, `core.register_login_result` |
+| Respostas sem enumeração (login e recuperação); verificação contra hash fictício | `api/routes/auth.py` |
+| MFA TOTP com segredo cifrado (AES-256-GCM, AAD = id do usuário) e anti-replay por passo; obrigatório para admins em staging/produção | `security/totp.py`, `security/crypto.py`, `core.use_own_mfa_step` |
+| Convites de uso único, 7 dias, conta existente exige login do dono; tokens no fragmento da URL | `core.accept_invitation` |
+| Último administrador protegido (trigger serializado por organização) | `core.guard_last_admin` |
+| RBAC no backend (`require_permission`) **e** no banco (`core.current_has_permission`) | rotas + policies |
+| Admin da plataforma só via CLI com credencial de migração; ações globais auditadas | `scripts/criar_admin.py`, `api/routes/admin.py` |
+| Auditoria de login (sucesso/falha), logout, troca de organização, senha, MFA, convites, membros, buscas e admin | `audit.py` |
+
+### Modelo de ameaça (limites conhecidos)
+- A RLS por GUC protege contra **erros da aplicação** (IDOR, filtro esquecido, contexto errado). Quem obtiver execução arbitrária de SQL como `virtus_runtime` pode alterar GUCs — mitigado por SQL 100% parametrizado, privilégios mínimos e ausência de acesso a colunas secretas.
+- `--forwarded-allow-ips "*"` no Uvicorn confia em `X-Forwarded-For`: em produção a API deve ser acessível **apenas** pelo proxy (rede interna) — revisar na etapa 15.
+- Envio de e-mail síncrono pode revelar existência de conta por tempo de resposta na recuperação (diferença pequena); outbox na etapa 13 elimina.
+
 ## Planejado
-- Etapa 02: autenticação (Argon2id, sessões opacas com hash, cookie `__Host-`), CSRF, rate limit, MFA admin, RLS FORCE em `workspace`, testes A/B de tenant (falha = crítica).
 - Etapa 05: CSP com nonce. Etapa 06: upload seguro (MIME, tamanho, nomes aleatórios, path traversal).
 - Etapa 12: defesa contra prompt injection e SSRF. Etapa 15: checklist de segurança de produção.

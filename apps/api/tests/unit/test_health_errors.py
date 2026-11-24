@@ -104,3 +104,26 @@ def test_validacao_retorna_422_problem_json(settings: Settings) -> None:
     body = resp.json()
     assert body["errors"][0]["campo"].endswith("numero")
     assert resp.headers["content-type"].startswith("application/problem+json")
+
+
+def test_mensagens_de_validacao_em_portugues(settings: Settings) -> None:
+    from pydantic import BaseModel, Field
+
+    app = create_app(settings, engine=_OkEngine())  # type: ignore[arg-type]
+
+    class Corpo(BaseModel):
+        nome: str = Field(min_length=3)
+        codigo: str = Field(pattern=r"^[0-9]{7}$")
+        quantidade: int
+
+    @app.post("/api/v1/_teste/validacao")
+    def _rota(corpo: Corpo) -> dict[str, str]:
+        return {"ok": "sim"}
+
+    client = TestClient(app)
+    resp = client.post("/api/v1/_teste/validacao", json={"nome": "a", "codigo": "x"})
+    assert resp.status_code == 422
+    msgs = {e["campo"].split(".")[-1]: e["mensagem"] for e in resp.json()["errors"]}
+    assert msgs["nome"] == "Deve ter ao menos 3 caracteres."
+    assert msgs["codigo"] == "Formato inválido."
+    assert msgs["quantidade"] == "Campo obrigatório."

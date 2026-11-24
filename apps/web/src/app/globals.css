@@ -19,8 +19,11 @@
   --surface: #ffffff;
   --surface-muted: #e8eef4;
   --border: #d3dce6;
+  /* Borda de controles de formulário: contraste >= 3:1 sobre surface e background (WCAG 1.4.11). */
+  --input: #7b8ca2;
   --muted-foreground: #4a5b70;
   --primary: var(--brand-teal-700);
+  --primary-hover: #066a75;
   --primary-foreground: #ffffff;
   --accent: var(--brand-teal-300);
   --accent-foreground: var(--brand-navy-950);
@@ -39,8 +42,10 @@
   --surface: #111d31;
   --surface-muted: #1a304c;
   --border: #29405f;
+  --input: #5a7598;
   --muted-foreground: #9fb0c4;
   --primary: var(--brand-teal-300);
+  --primary-hover: #5fe0cd;
   --primary-foreground: #0b1424;
   --accent: var(--brand-teal-300);
   --accent-foreground: #0b1424;
@@ -58,8 +63,10 @@
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
+  --color-input: var(--input);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);

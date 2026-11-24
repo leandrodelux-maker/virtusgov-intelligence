@@ -2,10 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { createApiClient } from "@virtusgov/contracts";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
-
-const api = createApiClient();
 
 type Estado = "verificando" | "pronto" | "indisponivel";
 
@@ -13,21 +11,25 @@ export function ApiStatus() {
   const { data, isPending } = useQuery({
     queryKey: ["saude", "pronto"],
     queryFn: async (): Promise<Estado> => {
-      const { response } = await api.GET("/api/v1/saude/pronto");
-      return response.ok ? "pronto" : "indisponivel";
+      try {
+        const { response } = await api.GET("/api/v1/saude/pronto");
+        return response.ok ? "pronto" : "indisponivel";
+      } catch {
+        return "indisponivel"; // falha de rede
+      }
     },
     retry: false,
   });
 
   const estado: Estado = isPending ? "verificando" : (data ?? "indisponivel");
   const rotulo = {
-    verificando: "Verificando serviços…",
-    pronto: "API e banco de dados operacionais",
-    indisponivel: "API ou banco de dados indisponível",
+    verificando: "Verificando disponibilidade do serviço…",
+    pronto: "Serviço disponível",
+    indisponivel: "Serviço indisponível no momento",
   }[estado];
 
   return (
-    <p role="status" aria-live="polite" className="flex items-center gap-2 text-sm">
+    <p role="status" aria-live="polite" className="flex items-center gap-2">
       <span
         aria-hidden="true"
         className={cn(

@@ -48,7 +48,7 @@ A organização ativa é escolhida pelo usuário (`POST /api/v1/sessao/organizac
 | Etapa | Recurso |
 |---|---|
 | 01 | `GET /api/v1/saude/vivo`, `GET /api/v1/saude/pronto` (sem detalhes internos) |
-| 02 | `POST /auth/login`, `POST /auth/logout`, `POST /auth/recuperacao`, `POST /auth/redefinicao`, `GET /sessao`, `POST /sessao/organizacao`, `POST /auth/mfa/*`, `GET/POST /organizacoes/{id}/membros`, `POST /convites` |
+| 02 (**implementado**) | `POST /auth/login`, `POST /auth/logout`, `POST /auth/recuperacao`, `POST /auth/redefinicao`, `POST /auth/senha`, `POST /auth/mfa/{configurar,ativar,verificar}`, `GET /sessao`, `POST /sessao/organizacao`, `GET /organizacao/membros`, `PATCH /organizacao/membros/{usuario_id}`, `GET/POST /organizacao/convites`, `DELETE /organizacao/convites/{id}`, `POST /convites/aceitar`, `GET /organizacao/auditoria`, `GET/POST /buscas-salvas`, `PATCH/DELETE /buscas-salvas/{id}`, `GET/POST /admin/organizacoes`, `POST /admin/organizacoes/{id}/convites`, `PATCH /admin/usuarios/{id}/status`, `POST /admin/usuarios/{id}/mfa/redefinir` — rotas de tenant usam a organização **da sessão** (E02-8) |
 | 03 | `GET /fontes`, `GET /integracoes` (freshness/status), `POST /integracoes/{id}/reprocessar` (restrito), `GET /municipios` |
 | 04 | `GET /emendas`, `GET /emendas/{id}`, `GET /emendas/{id}/documentos`, `GET /documentos-financeiros/{codigo}` |
 | 06 | `/dossies`, `/dossies/{id}/documentos` (upload/versões/download autorizado), `/planos`, `/elegibilidade`, `/lancamentos`, `/conciliacoes` |
