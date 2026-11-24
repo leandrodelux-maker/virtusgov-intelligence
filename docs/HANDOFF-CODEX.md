@@ -1,5 +1,5 @@
-# Handoff para auditoria Codex (preliminar)
-Atualizado ao fim de cada etapa. Estado: **etapas 01 e 02 concluídas** (24/11/2026); revisão Codex pendente para a 02 (REVISOES.md).
+# Handoff para auditoria Codex
+Atualizado em 24/11/2026, ao fim da etapa 15. **Revisões Codex obrigatórias pendentes:** etapas 02, 04, 06, 09, 12 e 15 (REVISOES.md). Commits por etapa em `git log` (branches `etapa-00` … `etapa-15`, lineares).
 
 ## Arquitetura
 Ver `adr/0001-arquitetura.md` e `DECISOES-ARQUITETURA.md`. Serviços: web (Next 16.4), api (FastAPI), worker (mesma imagem), postgres 17.12.
@@ -14,6 +14,23 @@ infra/        Dockerfiles, postgres/roles.sql e init
 ```
 
 ## Pontos críticos para revisar
+### Etapa 15 (operação)
+1. `compose.prod.yaml`: rede interna, ausência de portas do banco, `read_only`/`cap_drop`/`no-new-privileges`, healthchecks, digest; `compose.backup.yaml` e `infra/docker/backup.Dockerfile`.
+2. `scripts/backup.sh` / `scripts/restore.sh`: criptografia obrigatória, `set -euo pipefail`, restauração que nunca sobrescreve, verificação de contagens e hashes (ensaio em `docs/evidencias/2026-11-24-etapa-15-operacao.md`).
+3. `.github/workflows/deploy.yml`: só `workflow_dispatch` + Environment com aprovação; segredos do Coolify; Actions por SHA.
+4. `api/middleware.py` (log de acesso: rota anonimizada, sem query) e migração 0015 (`core.metricas_operacao`, só contagens, só admin da plataforma).
+### Etapa 14 (SaaS)
+1. Migração 0014: trigger `core.verificar_limite_plano` (bloqueio FOR UPDATE do plano, SQLSTATE VG001), funções do portal (`portal_publicar` com quatro olhos, cópia para `public_data`), `portal_organizacao`/`registrar_solicitacao` (contexto anônimo), encerramento sem exclusão; política `events_insert` ampliada para admin da plataforma.
+2. `routes/saas.py`: `_projecao_dossie` (lista branca), exportação ZIP (só RLS da organização), upload de logo, decisão de onboarding (cria organização + convite).
+### Etapa 13 (alertas)
+1. Migração 0012: `ingestion.alertas_gerar/reservar/concluir` (SECURITY DEFINER, worker sem acesso a `workspace`), lease + fencing, marca d'água + advisory lock, resumos por fuso, descadastro por hash de token.
+2. `alertas/deteccao.py` (só fontes ativas; chave por versão do registro) e `alertas/envio.py` (pelo menos uma vez; Message-ID determinístico).
+### Etapa 12 (IA)
+1. `ia/assistente.py`: verificações determinísticas, montagem do prompt (escape de documentos), `_validar` (fonte existente + trecho literal; bloqueio de autorização).
+2. `ia/provedores.py`: host fixo, sem ferramentas, `fallbacks` só em modelos compatíveis; `ia/precos.py` e o teto de custo; `ia/seguranca.py` (heurísticas — não são a única barreira).
+3. Migração 0013: RLS de `ai_requests` (autor/revisores), `workspace.ia_gasto_mes()` restrita à organização do contexto; indexação no upload (`routes/dossies.py`).
+### Etapa 09
+1. `ingestion/cgu_sancoes.py` e `routes/fornecedores.py`: vínculo só por CNPJ com DV, comprovante sem "nada consta".
 ### Etapa 02 (prioridade máxima — isolamento multi-tenant)
 1. `migrations/versions/0002_identidade.py`: policies `TO virtus_runtime` (exigem `core.current_member_role()`), privilégios por coluna, funções `SECURITY DEFINER` (amarração a `core.current_user_id()`, `search_path`), trigger `guard_last_admin`.
 2. `virtusgov/api/context.py`: `resolve_session`, `session_tx` (contexto só da sessão), `check_csrf`, rate limit em transação própria.
@@ -42,8 +59,11 @@ infra/        Dockerfiles, postgres/roles.sql e init
 4. Migração 0001: grants mínimos por papel; trigger append-only em `audit.events`.
 
 ## Testes
-Ver `RELATORIO-TESTES.md`: suíte Python completa executada em PostgreSQL 17.12 real (0 testes pulados).
+Ver `RELATORIO-TESTES.md`: **297 testes Python aprovados** em PostgreSQL 17.12 real (3 pulados por desenho: validação externa com `RUN_EXTERNAL=1`); Playwright E2E real nas telas validadas.
+
+Como rodar: `docs/DESENVOLVIMENTO.md` (PostgreSQL portátil, `.env.test.local`, `uv run pytest`).
 
 ## Problemas conhecidos
+- Lista viva em `PENDENCIAS.md` e `CHECKLIST-SEGURANCA.md` (bloqueantes de produção).
 - Peer warnings ESLint 10 × plugins (E01-2).
 - MFA sem códigos de recuperação (P11); e-mail síncrono (P13); limpeza de rate limit/sessões pendente (P12).
