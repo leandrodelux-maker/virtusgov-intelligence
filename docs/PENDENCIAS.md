@@ -8,6 +8,12 @@ Atualizado em 24/11/2026 (etapa 16). Fonte única detalhada; o STATUS.md resume.
 | 2 | P32 | Staging no Coolify com HTTPS: publicar imagens, smoke test, restauração de teste no destino e medição do RTO | Exige autorização. Artefatos prontos: `compose.prod.yaml`, overlays, workflow de deploy e `GUIA-DEPLOY.md` |
 | 3 | Backup externo | Agendar a cópia dos `.tar.gpg` para fora da VPS e repetir lá a restauração | Script e ensaios prontos (`runbooks/backup-e-restauracao.md`) |
 
+## Para revisão final (opções salvas em 24/11/2026, nada executado)
+Detalhes, evidência e ordem recomendada estão em `docs/REVISAO-FINAL.md`:
+- opções O1–O6 (plano original × sistema entregue);
+- revisão visual do Gemini: REV-01 a REV-23, recebida e ainda não conferida;
+- revisão do Codex, ainda sem relatório.
+
 ## Bloqueios (exigem intervenção humana)
 | ID | Bloqueio | Como resolver |
 |---|---|---|
@@ -26,6 +32,12 @@ Atualizado em 24/11/2026 (etapa 16). Fonte única detalhada; o STATUS.md resume.
 | P33 | Alertador externo (uptime, disco, falha de backup ou manutenção) ligado a `/admin/operacao` e aos logs | Escolha do serviço |
 | P34 | Renovar periodicamente digests e SHAs fixados (postgres, ClamAV, Actions), por exemplo com Dependabot | Remote (B2) |
 | P38 | Transferegov: módulos discricionárias/legais, fundo a fundo e TED ainda não verificados | Etapa futura |
+| P39 | Painel (`/painel`) sem os dados reais já carregados: lê só documentos da API CGU (zerados) e ignora repasses do download CGU, Transferegov, PNCP e SICONFI (opção O1) | Decisão na revisão final |
+| P40 | Conectores FNS, Dados Abertos GO e DOU: só catalogados, sem verificação de contrato (opção O3) | Revisão final |
+| P41 | Base de legislação e portarias para o assistente de IA (opção O4) | P25 e revisão final |
+| P42 | Módulos do plano original não construídos (opção O5):<br>• dependem da chave CGU: recursos recebidos, licitações e contratos federais, benefícios sociais agregados, rastreamento completo de despesas;<br>• não dependem: inteligência parlamentar, ofícios e justificativas, comparativo entre municípios, indicadores do IBGE | P2 (parte) e revisão final |
+| P43 | STATUS.md deve separar "código pronto" de "operando com dados reais" (opção O6) | Revisão final |
+| P44 | Revisão visual do Gemini (REV-01 a REV-23): conferir contra as regras e integrar o que for aprovado | Aprovação humana |
 
 ## Resolvidas
 | ID | Resolução (24/11/2026, salvo indicação) |

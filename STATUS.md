@@ -6,7 +6,14 @@
   - 00–16, com as ressalvas da tabela: chave CGU (P2), provedor de IA real (P25) e envio real pelo WAHA (P19);
   - a 15 e a 16 validadas localmente e em Docker.
 - **Nenhum deploy feito.**
-- Revisões independentes Codex e Gemini pendentes; os pedidos têm adendo da etapa 16.
+- **Revisões independentes:**
+  - Gemini: relatório recebido em 24/11/2026 (`docs/revisoes/relatorio-gemini-2026-11-24.md`, REV-01 a REV-23), ainda não conferido nem integrado;
+  - Codex: pendente.
+- **Revisão final:** opções salvas em `docs/REVISAO-FINAL.md`, nada executado:
+  - O1–O6 (plano original × sistema entregue);
+  - revisão do Gemini.
+
+  Atenção: "Concluída" na tabela abaixo significa código e testes prontos. Vários módulos ainda não operam com dados reais (convênios, sanções e documentos de despesa dependem da chave CGU), e o painel não mostra os dados reais já carregados (P39).
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:**
@@ -21,7 +28,7 @@
   - SMTP e WAHA: validados contra servidores reais locais;
   - IA (Anthropic, OpenAI, Gemini): aguarda chave (P25).
 - **Próxima ação exata:**
-  - integrar os relatórios das revisões (`docs/revisoes/`);
+  - revisão final com o usuário (`docs/REVISAO-FINAL.md`): decidir as opções O1–O6 e aprovar as propostas do Gemini;
   - depois, as **etapas finais**, nesta ordem:
     1. P2: chave CGU nova;
     2. P32: staging no Coolify com HTTPS;
