@@ -1,7 +1,8 @@
 """Worker de sincronização: `python -m virtusgov.worker`.
 
-Usa INGESTION_DATABASE_URL (papel virtus_ingestion). Cada job roda em sua própria
-transação; o handler recebe a conexão e o payload. Encerramento gracioso em SIGTERM/SIGINT.
+Usa INGESTION_DATABASE_URL (papel virtus_ingestion). O handler recebe um JobContext com o
+engine (abre as próprias transações, podendo confirmar progresso parcial) e `heartbeat()`
+para renovar o lease em jobs longos. Encerramento gracioso em SIGTERM/SIGINT.
 """
 
 import os
@@ -9,8 +10,9 @@ import signal
 import socket
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import timedelta
 from types import FrameType
-from typing import Any
 
 from sqlalchemy import Connection, Engine
 
@@ -18,7 +20,27 @@ from virtusgov.db.engine import make_engine
 from virtusgov.logging import configure_logging, get_logger
 from virtusgov.queue import jobs, scheduler
 
-Handler = Callable[[Connection, dict[str, Any]], None]
+LEASE = timedelta(minutes=5)
+
+
+@dataclass(frozen=True, slots=True)
+class JobContext:
+    engine: Engine
+    job: jobs.Job
+    worker_id: str
+
+    def heartbeat(self) -> None:
+        """Renova o lease; levanta LeasePerdido se outro worker assumiu o job."""
+        with self.engine.begin() as conn:
+            if not jobs.extend_lease(conn, self.job.id, self.worker_id, LEASE):
+                raise LeasePerdido(f"lease do job {self.job.id} perdido")
+
+
+class LeasePerdido(RuntimeError):
+    pass
+
+
+Handler = Callable[[JobContext], None]
 HANDLERS: dict[str, Handler] = {}
 SCHEDULES: list[scheduler.Schedule] = []
 
@@ -55,7 +77,7 @@ class Worker:
         types = list(HANDLERS)
         with self.engine.begin() as conn:
             jobs.reap_expired(conn)
-            job = jobs.claim(conn, self.worker_id, types=types)
+            job = jobs.claim(conn, self.worker_id, lease=LEASE, types=types)
         if job is None:
             return False
 
@@ -63,8 +85,8 @@ class Worker:
         try:
             if handler is None:
                 raise LookupError(f"sem handler para o tipo {job.type}")
+            handler(JobContext(engine=self.engine, job=job, worker_id=self.worker_id))
             with self.engine.begin() as conn:
-                handler(conn, job.payload)
                 jobs.complete(conn, job.id, self.worker_id)
             log.info("job_concluido", job_id=str(job.id), job_type=job.type)
         except Exception as exc:  # noqa: BLE001 — falha do handler vira retry/dead letter
@@ -103,7 +125,9 @@ def main() -> None:
     url = os.environ.get("INGESTION_DATABASE_URL")
     if not url:
         raise SystemExit("defina INGESTION_DATABASE_URL (papel virtus_ingestion)")
-    worker = Worker(make_engine(url, pool_size=2))
+    import virtusgov.ingestion.registry  # noqa: F401 — registra handlers e agendamentos
+
+    worker = Worker(make_engine(url, pool_size=3))
 
     def _handle(signum: int, _frame: FrameType | None) -> None:
         log.info("sinal_recebido", signal=signum)

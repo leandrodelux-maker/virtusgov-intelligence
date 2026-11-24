@@ -1,12 +1,12 @@
 # Estado do projeto
-**Atualizado:** 24/11/2026 · **Etapa atual:** 03 · **Branch:** `etapa-02` (concluída) → `etapa-03`
+**Atualizado:** 24/11/2026 · **Etapa atual:** 04 · **Branch:** `etapa-03` (concluída) → `etapa-04`
 
 ## Resumo
-- **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente).
+- **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03.
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
-- **Integrações validadas com fonte real:** nenhuma (ver `docs/INTEGRACOES-VALIDADAS.md`).
-- **Próxima ação exata:** iniciar `prompts/02-seguranca.md` na branch `etapa-02` (a partir de `etapa-01`). Antes, garantir os clusters portáteis no ar: `scripts/postgres-portatil.ps1 -Acao iniciar -Perfil dev|teste`.
+- **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios). CGU: contrato documental validado, integração real pendente de chave (P2).
+- **Próxima ação exata:** executar `prompts/04-emendas.md` na branch `etapa-04` (a partir de `etapa-03`) com os clusters portáteis no ar (`scripts/postgres-portatil.ps1 -Acao iniciar -Perfil dev|teste`). Integração CGU real depende da chave nova (P2); até lá, adaptador, contrato e testes com fixture rotulada.
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -17,7 +17,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 00 | prompts/00-inicio.md | — | Concluída | branch `etapa-00` (commit inicial do repositório) | — | docs/adr/0001-arquitetura.md, docs/roadmap.md, docs/contratos/0001-convencoes-api.md, docs/evidencias/2026-11-24-etapa-00.md |
 | 01 | prompts/01-fundacao.md | 00 | Concluída (imagens/compose no ambiente de publicação — P10) | branch `etapa-01` | — | docs/RELATORIO-TESTES.md: 35 testes (23 unitários + 12 `db` em PG 17.12 real), bootstrap real, fumaça API/worker |
 | 02 | prompts/02-seguranca.md | 01 | Concluída (aguardando revisão Codex) | branch `etapa-02` | Codex — pendente | docs/RELATORIO-TESTES.md: 97 testes Python em PG real (RLS A/B, pool, CSRF, MFA, convites) + E2E real 13/13 |
-| 03 | prompts/03-dados.md | 02 | Pendente | | — | |
+| 03 | prompts/03-dados.md | 02 | Concluída | branch `etapa-03` | — | docs/RELATORIO-TESTES.md: 121 testes + externo IBGE real + sincronização nacional real |
 | 04 | prompts/04-emendas.md | 03 | Pendente | | Codex | |
 | 05 | prompts/05-interface.md | 04 | Pendente | | Gemini | |
 | 06 | prompts/06-dossie.md | 05 | Pendente | | Codex, Gemini | |

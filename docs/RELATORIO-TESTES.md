@@ -1,6 +1,16 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 03 — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python (`uv run pytest -q`) | **121 aprovados**, 1 pulado por desenho (`externo`, executado à parte abaixo) |
+| Cliente HTTP (`test_http_client.py`, 12, transporte simulado) | 429 + Retry-After, 401/403 sem retry, 5xx com backoff, timeout, redirect para host fora da allowlist bloqueado (ex.: 169.254.169.254), redirect no mesmo host seguido, http sem TLS recusado, limite de tamanho, JSON inválido, circuit breaker |
+| Conector IBGE (`test_ibge_ingestao.py`, 7, fixtures **reais** + PG real) | sincronização GO; idempotência; alteração retroativa (versão 2, versão 1 histórica); **reinício retoma do checkpoint** sem refazer UF concluída; fonte inativa sem chamadas; resposta fora do contrato falha sem gravar; worker de ponta a ponta |
+| API de dados (`test_api_dados.py`, 4) | busca com proveniência; 401 sem sessão; central de integrações com status real; sincronização manual só admin, auditada, deduplicada; 409 para fonte inativa |
+| **Externo real** (`RUN_EXTERNAL=1 pytest tests/externo`) | aprovado: API do IBGE ao vivo → banco de testes (GO 246, Moiporá) |
+| **Sincronização nacional real** (CLI `virtusgov.scripts.sincronizar ibge.localidades`, banco dev) | `succeeded`, 5.598 registros (27 UFs + 5.571 municípios), ~30 s; 2ª execução: 5.598 inalterados |
+
 ## Etapa 02 — 24/11/2026 (PostgreSQL 17.12 real, cluster de testes 127.0.0.1:54318)
 | Verificação | Resultado |
 |---|---|

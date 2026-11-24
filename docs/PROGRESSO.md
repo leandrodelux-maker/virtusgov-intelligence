@@ -1,6 +1,12 @@
 # Progresso do desenvolvimento
 Diário de execução para retomada após interrupções. Mais recente primeiro.
 
+## 24/11/2026 — Etapa 03 concluída
+- Migração 0003 (catálogo de 12 fontes, registros brutos versionados, UFs/municípios/beneficiários, execuções, checkpoints).
+- Cliente HTTP resiliente; conector IBGE; worker com JobContext/heartbeat; API `/municipios` e `/integracoes`.
+- **IBGE validado com a fonte real**: banco dev com 27 UFs e 5.571 municípios; idempotente.
+- Contrato CGU documentado a partir do OpenAPI oficial (etapa 04 adiantada na pesquisa).
+
 ## 24/11/2026 — Etapa 02 concluída
 - Backend: migração 0002 (identidade, RLS FORCE, funções DEFINER), Argon2id, sessões, CSRF, rate limit, MFA TOTP, convites, membros, auditoria, buscas salvas, administração da plataforma, CLI `criar_admin`.
 - Frontend (subagente, revisado): telas de autenticação + painel mínimo; verificado por lint/typecheck/build e **E2E real 13/13** (Next + API + PostgreSQL).

@@ -262,6 +262,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/integracoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Central de integrações */
+        get: operations["listar_integracoes_api_v1_integracoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integracoes/{codigo}/execucoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Histórico de execuções */
+        get: operations["listar_execucoes_api_v1_integracoes__codigo__execucoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/integracoes/{codigo}/sincronizar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solicitar sincronização (admin) */
+        post: operations["sincronizar_api_v1_integracoes__codigo__sincronizar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/municipios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buscar municípios */
+        get: operations["listar_municipios_api_v1_municipios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/municipios/{codigo_ibge}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Município */
+        get: operations["obter_municipio_api_v1_municipios__codigo_ibge__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizacao/auditoria": {
         parameters: {
             query?: never;
@@ -547,10 +632,63 @@ export interface components {
             /** Usuario Id */
             usuario_id: string | null;
         };
+        /** ExecucaoOut */
+        ExecucaoOut: {
+            /** Alterados */
+            alterados: number;
+            /** Conjunto */
+            conjunto: string;
+            /** Erro */
+            erro: string | null;
+            /** Finalizada Em */
+            finalizada_em: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Inalterados */
+            inalterados: number;
+            /**
+             * Iniciada Em
+             * Format: date-time
+             */
+            iniciada_em: string;
+            /** Novos */
+            novos: number;
+            /** Status */
+            status: string;
+            /** Vistos */
+            vistos: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** IntegracaoOut */
+        IntegracaoOut: {
+            /** Autenticacao */
+            autenticacao: string;
+            /** Codigo */
+            codigo: string;
+            /** Contrato Verificado Em */
+            contrato_verificado_em: string | null;
+            /** Documentacao */
+            documentacao: string;
+            /** Nome */
+            nome: string;
+            /** Observacoes */
+            observacoes: string | null;
+            /** Orgao */
+            orgao: string;
+            /** Sincronizacao Disponivel */
+            sincronizacao_disponivel: boolean;
+            /** Status */
+            status: string;
+            ultima_execucao: components["schemas"]["ExecucaoOut"] | null;
+            /** Ultima Sincronizacao Sucesso */
+            ultima_sincronizacao_sucesso: string | null;
         };
         /** LoginIn */
         LoginIn: {
@@ -599,6 +737,24 @@ export interface components {
             /** Segredo */
             segredo: string;
         };
+        /** MunicipioOut */
+        MunicipioOut: {
+            /** Codigo Ibge */
+            codigo_ibge: string;
+            /** Microrregiao */
+            microrregiao: string | null;
+            /** Nome */
+            nome: string;
+            proveniencia: components["schemas"]["Proveniencia"];
+            /** Regiao Imediata */
+            regiao_imediata: string | null;
+            /** Regiao Intermediaria */
+            regiao_intermediaria: string | null;
+            /** Uf */
+            uf: string;
+            /** Uf Nome */
+            uf_nome: string;
+        };
         /** OrganizacaoOut */
         OrganizacaoOut: {
             /** Cnpj */
@@ -645,6 +801,17 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Proveniencia */
+        Proveniencia: {
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Fonte */
+            fonte: string;
+            /** Url */
+            url: string | null;
+            /** Versao */
+            versao: number | null;
+        };
         /** RecuperacaoIn */
         RecuperacaoIn: {
             /** Email */
@@ -676,6 +843,20 @@ export interface components {
             /** Permissoes */
             permissoes: string[];
             usuario: components["schemas"]["UsuarioOut"];
+        };
+        /** SincronizacaoOut */
+        SincronizacaoOut: {
+            /** Enfileirado */
+            enfileirado: boolean;
+            /** Job Id */
+            job_id: string | null;
+            /** Mensagem */
+            mensagem: string;
+        };
+        /** SincronizarIn */
+        SincronizarIn: {
+            /** Ufs */
+            ufs?: string[] | null;
         };
         /** StatusUsuarioIn */
         StatusUsuarioIn: {
@@ -1284,6 +1465,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AceiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_integracoes_api_v1_integracoes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegracaoOut"][];
+                };
+            };
+        };
+    };
+    listar_execucoes_api_v1_integracoes__codigo__execucoes_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecucaoOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sincronizar_api_v1_integracoes__codigo__sincronizar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SincronizarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SincronizacaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_municipios_api_v1_municipios_get: {
+        parameters: {
+            query?: {
+                uf?: string | null;
+                busca?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MunicipioOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obter_municipio_api_v1_municipios__codigo_ibge__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                codigo_ibge: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MunicipioOut"];
                 };
             };
             /** @description Validation Error */

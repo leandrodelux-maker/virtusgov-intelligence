@@ -3,10 +3,11 @@
 from fastapi import APIRouter, FastAPI
 from sqlalchemy import Engine
 
+from virtusgov import __version__
 from virtusgov.api import health
 from virtusgov.api.errors import install_error_handlers
 from virtusgov.api.middleware import OriginGuardMiddleware, RequestIdMiddleware
-from virtusgov.api.routes import admin, auth, buscas, organizacao
+from virtusgov.api.routes import admin, auth, buscas, dados, organizacao
 from virtusgov.config import Settings, get_settings
 from virtusgov.db.engine import make_engine
 from virtusgov.logging import configure_logging
@@ -26,7 +27,7 @@ def create_app(
     docs_enabled = not settings.is_production
     app = FastAPI(
         title="VirtusGov Intelligence API",
-        version="0.2.0",
+        version=__version__,
         openapi_url=f"{API_PREFIX}/openapi.json",
         docs_url=f"{API_PREFIX}/docs" if docs_enabled else None,
         redoc_url=None,
@@ -49,6 +50,7 @@ def create_app(
     v1.include_router(auth.router)
     v1.include_router(organizacao.router)
     v1.include_router(buscas.router)
+    v1.include_router(dados.router)
     v1.include_router(admin.router)
     app.include_router(v1)
     return app

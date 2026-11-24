@@ -133,3 +133,7 @@ def admin_engine(migrated: dict[str, URL]) -> Iterator[Engine]:
     engine = _engine(migrated["admin"])
     yield engine
     engine.dispose()
+
+
+# Cenário A/B compartilhado pelos testes de API (fixture `cenario`).
+from tests.db.cenarios import cenario  # noqa: E402, F401

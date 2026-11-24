@@ -26,3 +26,10 @@
 | E02-8 | 24/11/2026 | Tenant das rotas privadas **somente pela sessão** (`/organizacao/...`), nunca por parâmetro | Atualiza o contrato inicial (`/organizacoes/{id}/membros` → `/organizacao/membros`). |
 | E02-9 | 24/11/2026 | Admin da plataforma só pela CLI `virtusgov.scripts.criar_admin` com credencial de migração | Sem cadastro público de administrador (prompt 02). |
 | E02-10 | 24/11/2026 | E-mail com backends `smtp`/`arquivo`/`memoria`/`desativado`; envio síncrono por ora | Outbox assíncrono fica na etapa 13. |
+| E03-1 | 24/11/2026 | UFs, municípios e beneficiários em **`public_data`** (não `core`, como sugeria DADOS.md) | São dados oficiais compartilhados escritos pelo papel `virtus_ingestion`, que por desenho não acessa `core`; vínculo privado organização↔municípios fica em `core.organization_municipalities` com RLS. |
+| E03-2 | 24/11/2026 | Fonte só sincroniza com `status = 'ativo'`, que exige contrato documentado e data de verificação (CHECK no banco) | Catálogo nasce com as 12 fontes do FONTES.md; só o IBGE ativo (contrato validado); demais `nao_verificado`. |
+| E03-3 | 24/11/2026 | Registro bruto versionado por hash canônico (SHA-256 de JSON ordenado) | Idempotência (mesmo payload = nada gravado) e histórico de alterações retroativas. |
+| E03-4 | 24/11/2026 | Cliente HTTP comum: HTTPS + allowlist (inclusive redirects), sem retry em 401/403, `Retry-After` em 429, backoff em 5xx, limite de tamanho, circuit breaker, intervalo mínimo | Anti-SSRF e respeito às fontes. `httpx2` promovido a dependência de execução. |
+| E03-5 | 24/11/2026 | Handlers de job recebem `JobContext` (engine + heartbeat de lease) | Jobs longos confirmam progresso parcial e renovam o lease; checkpoint por job permite retomada. |
+| E03-6 | 24/11/2026 | Testes `externo` (fonte real pela internet) só com `RUN_EXTERNAL=1` | CI não depende de rede externa; validação real registrada em INTEGRACOES-VALIDADAS. |
+| E03-7 | 24/11/2026 | Logs de bibliotecas HTTP em WARNING | Evita URLs completas (com parâmetros) nos logs. |

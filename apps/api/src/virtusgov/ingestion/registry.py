@@ -1,0 +1,41 @@
+"""Registro dos handlers de job e agendamentos dos conectores (importado pelo worker)."""
+
+import uuid
+from datetime import timedelta
+
+from sqlalchemy import Connection
+
+from virtusgov.ingestion import core, ibge
+from virtusgov.queue import jobs
+from virtusgov.queue.scheduler import Schedule
+from virtusgov.worker.__main__ import SCHEDULES, JobContext, register
+
+
+@register(ibge.JOB_TYPE)
+def _ibge_localidades(ctx: JobContext) -> None:
+    with ctx.engine.connect() as conn:
+        fonte = core.get_fonte(conn, ibge.SOURCE_CODE)
+    client = ibge.build_client(fonte)
+    try:
+        solicitante = ctx.job.payload.get("solicitado_por")
+        ufs = ctx.job.payload.get("ufs")
+        ibge.sincronizar(
+            ctx.engine,
+            client,
+            job_id=ctx.job.id,
+            triggered_by=uuid.UUID(solicitante) if solicitante else None,
+            ufs=[str(u) for u in ufs] if ufs else None,
+            heartbeat=ctx.heartbeat,
+        )
+    finally:
+        client.close()
+
+
+def _enfileirar_ibge(conn: Connection) -> None:
+    fonte = core.get_fonte(conn, ibge.SOURCE_CODE)
+    jobs.enqueue(conn, ibge.JOB_TYPE, {}, dedupe_key=ibge.JOB_TYPE, source_id=fonte.id)
+
+
+SCHEDULES.append(
+    Schedule(name="ibge.localidades.mensal", every=timedelta(days=30), enqueue=_enfileirar_ibge)
+)

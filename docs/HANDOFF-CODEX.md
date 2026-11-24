@@ -20,6 +20,11 @@ infra/        Dockerfiles, postgres/roles.sql e init
 3. `virtusgov/api/routes/auth.py`: login (tempo constante, bloqueio, rehash, criação de sessão), MFA (cifra + anti-replay), recuperação/redefinição.
 4. `virtusgov/api/routes/organizacao.py`: convites (token no fragmento, savepoint para conflito), aceite (`core.accept_invitation`), membros, auditoria (keyset).
 5. Modelo de ameaça e limites conhecidos em `SEGURANCA.md` (GUC × execução arbitrária de SQL; `forwarded-allow-ips`).
+### Etapa 03
+1. `virtusgov/ingestion/http.py`: allowlist/HTTPS em toda requisição e redirect, política de retry, limite de bytes, circuit breaker.
+2. `virtusgov/ingestion/core.py`: `upsert_record` (FOR UPDATE da versão corrente, hash canônico), checkpoints.
+3. `virtusgov/ingestion/ibge.py`: validação Pydantic do contrato, consistência UF × código, progresso por UF.
+4. Migração 0003: grants de `virtus_ingestion` (escrita só em public_data/ingestion), CHECK `sources_active_requires_contract`.
 ### Etapa 01
 1. `infra/postgres/roles.sql`: atributos dos papéis, GRANT CONNECT/CREATE, BYPASSRLS só no backup.
 2. `migrations/env.py`: `SET ROLE virtus_owner` em sessão antes das transações por migração.

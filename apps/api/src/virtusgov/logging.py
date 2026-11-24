@@ -53,6 +53,10 @@ def _redact_processor(
 
 def configure_logging(level: str = "INFO") -> None:
     logging.basicConfig(format="%(message)s", stream=sys.stdout, level=level)
+    # Bibliotecas HTTP registram URLs completas em INFO; URLs podem carregar parâmetros
+    # sensíveis de outras fontes. Os conectores registram o que é necessário, já redigido.
+    for noisy in ("httpx2", "httpcore", "httpcore2"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,

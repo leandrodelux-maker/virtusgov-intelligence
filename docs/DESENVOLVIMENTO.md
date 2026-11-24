@@ -78,3 +78,10 @@ docker compose up --build   # postgres → migrate (one-shot) → api/worker →
   organização (`POST /api/v1/admin/organizacoes/{id}/convites`) → a pessoa aceita em `/convite#token=...`.
 - MFA: obrigatório para admins só em `APP_ENV=staging|production`; em dev é opcional (requer `MFA_ENCRYPTION_KEY`).
 - Cookie de sessão `__Host-virtus_session` é `Secure`: navegadores o aceitam em `http://localhost`; em outros hosts use https.
+
+## Dados públicos e integrações (etapa 03)
+- Sincronizar agora (mesmo caminho da fila/worker), a partir de `apps/api` com o `.env` carregado:
+  `uv run python -m virtusgov.scripts.sincronizar ibge.localidades [--uf 52]`
+- Worker contínuo: `uv run python -m virtusgov.worker` (agenda o IBGE mensalmente).
+- Validação real das fontes (internet): `RUN_EXTERNAL=1 uv run pytest tests/externo -q`.
+- Fontes sem contrato verificado ficam `nao_verificado` no catálogo e não sincronizam.

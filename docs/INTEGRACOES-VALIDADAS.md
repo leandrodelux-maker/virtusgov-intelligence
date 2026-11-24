@@ -4,8 +4,8 @@ documentado em `docs/integrations/<fonte>.md`. Testes com mocks/fixtures **não*
 
 | Fonte | Contrato documentado | Teste com fonte real | Status |
 |---|---|---|---|
-| CGU Portal da Transparência | não | não | pendente (etapa 04; exige chave nova — P2) |
-| IBGE | não | não | pendente (etapa 03) |
+| CGU Portal da Transparência | **sim** — `integrations/cgu.md` (OpenAPI oficial v3 arquivado) | não (sem chave nova — P2) | contrato documental validado; integração real **pendente** |
+| **IBGE Localidades** | **sim** — `integrations/ibge.md` | **sim (24/11/2026)**: teste `externo` (GO: 27 UFs + 246 municípios) e sincronização nacional no banco dev: 27 UFs + **5.571 municípios**; reexecução 100% inalterada (idempotente); Moiporá = 5213400 | **VALIDADA** |
 | PNCP | não | não | pendente (etapa 08) |
 | SICONFI | não | não | pendente (etapa 10) |
 | Transferegov | não | não | pendente (etapa 07) |

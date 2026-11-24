@@ -237,3 +237,18 @@ def _bury(conn: Connection, job_id: uuid.UUID, message: str) -> None:
         ),
         {"id": job_id, "error": message, "dl_id": new_id()},
     )
+
+
+def extend_lease(conn: Connection, job_id: uuid.UUID, worker_id: str, lease: timedelta) -> bool:
+    """Renova o lease de um job em execução (heartbeat). False = o job não é mais deste worker."""
+    result = conn.execute(
+        text(
+            """
+            UPDATE ingestion.jobs
+               SET lease_until = now() + make_interval(secs => :lease), updated_at = now()
+             WHERE id = :id AND status = 'running' AND locked_by = :worker_id
+            """
+        ),
+        {"id": job_id, "worker_id": worker_id, "lease": lease.total_seconds()},
+    )
+    return result.rowcount == 1
