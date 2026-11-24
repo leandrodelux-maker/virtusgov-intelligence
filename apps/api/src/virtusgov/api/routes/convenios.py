@@ -16,6 +16,7 @@ from sqlalchemy import Row, text
 
 from virtusgov.api.context import SessionInfo, auth, session_tx
 from virtusgov.api.errors import ApiError
+from virtusgov.documentos import PADRAO_CNPJ
 
 router = APIRouter(prefix="/convenios", tags=["convênios"])
 Sessao = Annotated[SessionInfo, Depends(auth())]
@@ -107,7 +108,7 @@ def listar(
     request: Request,
     info: Sessao,
     municipio_ibge: Annotated[str | None, Query(pattern=r"^[0-9]{7}$")] = None,
-    cnpj: Annotated[str | None, Query(pattern=r"^[0-9]{14}$")] = None,
+    cnpj: Annotated[str | None, Query(pattern=PADRAO_CNPJ)] = None,
     situacao: Annotated[str | None, Query(max_length=80)] = None,
     vigentes: bool = False,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,

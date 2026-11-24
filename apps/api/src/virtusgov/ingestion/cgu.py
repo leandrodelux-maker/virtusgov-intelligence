@@ -18,6 +18,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import Connection, Engine, text
 
+from virtusgov.documentos import extrair_cnpj
 from virtusgov.ingestion import core
 from virtusgov.ingestion.http import ErroFonte, RespostaInvalida, SourceClient
 
@@ -342,7 +343,10 @@ def _gravar_documento(
         run_id=run_id,
     )
     contagem.registrar(outcome)
-    favorecido = re.sub(r"\D", "", dto.codigoFavorecido or "") or dto.codigoFavorecido
+    cnpj_favorecido = extrair_cnpj(dto.codigoFavorecido)
+    favorecido = cnpj_favorecido or (
+        re.sub(r"\D", "", dto.codigoFavorecido or "") or dto.codigoFavorecido
+    )
     conn.execute(
         text(
             """
@@ -397,7 +401,7 @@ def _gravar_documento(
             "src": record_id,
         },
     )
-    if favorecido and re.fullmatch(r"\d{14}", favorecido) and dto.nomeFavorecido:
+    if cnpj_favorecido and dto.nomeFavorecido:
         conn.execute(
             text(
                 """

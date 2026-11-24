@@ -722,6 +722,73 @@
         "title": "CodigoIn",
         "type": "object"
       },
+      "CodigoRecuperacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "maxLength": 16,
+            "minLength": 10,
+            "title": "Codigo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo"
+        ],
+        "title": "CodigoRecuperacaoIn",
+        "type": "object"
+      },
+      "CodigosRecuperacaoOut": {
+        "additionalProperties": false,
+        "properties": {
+          "codigos": {
+            "description": "Exibidos UMA vez; só o HMAC fica guardado.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Codigos",
+            "type": "array"
+          },
+          "gerados_em": {
+            "format": "date-time",
+            "title": "Gerados Em",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigos",
+          "gerados_em"
+        ],
+        "title": "CodigosRecuperacaoOut",
+        "type": "object"
+      },
+      "CodigosRecuperacaoStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "gerados_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gerados Em"
+          },
+          "restantes": {
+            "title": "Restantes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "restantes",
+          "gerados_em"
+        ],
+        "title": "CodigosRecuperacaoStatus",
+        "type": "object"
+      },
       "Comprovante": {
         "properties": {
           "cadastros_consultados": {
@@ -2147,7 +2214,7 @@
           "cnpj_favorecido": {
             "anyOf": [
               {
-                "pattern": "^[0-9]{14}$",
+                "pattern": "^[0-9A-Z]{12}[0-9]{2}$",
                 "type": "string"
               },
               {
@@ -3481,6 +3548,22 @@
         "title": "Fontes",
         "type": "object"
       },
+      "GerarCodigosIn": {
+        "additionalProperties": false,
+        "properties": {
+          "senha_atual": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Senha Atual",
+            "type": "string"
+          }
+        },
+        "required": [
+          "senha_atual"
+        ],
+        "title": "GerarCodigosIn",
+        "type": "object"
+      },
       "Grupo": {
         "properties": {
           "alertas": {
@@ -4537,7 +4620,7 @@
           "cnpj": {
             "anyOf": [
               {
-                "pattern": "^[0-9]{14}$",
+                "pattern": "^[0-9A-Z]{12}[0-9]{2}$",
                 "type": "string"
               },
               {
@@ -4768,6 +4851,11 @@
             "title": "Papel",
             "type": "string"
           },
+          "slug": {
+            "description": "Endereço do portal público: /portal/{slug}",
+            "title": "Slug",
+            "type": "string"
+          },
           "tipo": {
             "title": "Tipo",
             "type": "string"
@@ -4776,6 +4864,7 @@
         "required": [
           "id",
           "nome",
+          "slug",
           "tipo",
           "papel"
         ],
@@ -5303,6 +5392,30 @@
         "title": "PortalOrganizacao",
         "type": "object"
       },
+      "PortalResumo": {
+        "properties": {
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "nome",
+          "atualizado_em"
+        ],
+        "title": "PortalResumo",
+        "type": "object"
+      },
       "ProvenienciaFinanceira": {
         "properties": {
           "coletado_em": {
@@ -5445,6 +5558,23 @@
             ],
             "title": "Nota Revisao"
           },
+          "preparada_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nome de quem preparou (quatro olhos)",
+            "title": "Preparada Por"
+          },
+          "preparada_por_id": {
+            "format": "uuid",
+            "title": "Preparada Por Id",
+            "type": "string"
+          },
           "projecao": {
             "additionalProperties": true,
             "title": "Projecao",
@@ -5486,6 +5616,17 @@
             ],
             "title": "Revisada Em"
           },
+          "revisada_por": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisada Por"
+          },
           "sha256": {
             "title": "Sha256",
             "type": "string"
@@ -5516,7 +5657,10 @@
           "revisada_em",
           "nota_revisao",
           "publicada_em",
-          "retirada_em"
+          "retirada_em",
+          "preparada_por_id",
+          "preparada_por",
+          "revisada_por"
         ],
         "title": "Publicacao",
         "type": "object"
@@ -6951,6 +7095,69 @@
         "title": "UsuarioOut",
         "type": "object"
       },
+      "UsuarioPlataformaOut": {
+        "properties": {
+          "admin_plataforma": {
+            "title": "Admin Plataforma",
+            "type": "boolean"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mfa_ativo": {
+            "title": "Mfa Ativo",
+            "type": "boolean"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "organizacoes_ativas": {
+            "title": "Organizacoes Ativas",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ultimo_acesso": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimo Acesso"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "nome",
+          "status",
+          "admin_plataforma",
+          "mfa_ativo",
+          "ultimo_acesso",
+          "criado_em",
+          "organizacoes_ativas"
+        ],
+        "title": "UsuarioPlataformaOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -7602,6 +7809,51 @@
       }
     },
     "/api/v1/admin/organizacoes/{organizacao_id}/faturas": {
+      "get": {
+        "operationId": "faturas_da_organizacao_api_v1_admin_organizacoes__organizacao_id__faturas_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Organizacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Fatura"
+                  },
+                  "title": "Response Faturas Da Organizacao Api V1 Admin Organizacoes  Organizacao Id  Faturas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Faturas de uma organização",
+        "tags": [
+          "administração SaaS"
+        ]
+      },
       "post": {
         "operationId": "lancar_fatura_api_v1_admin_organizacoes__organizacao_id__faturas_post",
         "parameters": [
@@ -7912,6 +8164,90 @@
         "summary": "Aprovar (cria organização + convite do admin) ou rejeitar",
         "tags": [
           "administração SaaS"
+        ]
+      }
+    },
+    "/api/v1/admin/usuarios": {
+      "get": {
+        "operationId": "listar_usuarios_api_v1_admin_usuarios_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "busca",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Busca"
+            }
+          },
+          {
+            "in": "query",
+            "name": "apos",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 320,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Apos"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limite",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UsuarioPlataformaOut"
+                  },
+                  "title": "Response Listar Usuarios Api V1 Admin Usuarios Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listar usuários (paginação por e-mail: passe `apos` = último e-mail recebido)",
+        "tags": [
+          "administração da plataforma"
         ]
       }
     },
@@ -8467,6 +8803,66 @@
         ]
       }
     },
+    "/api/v1/auth/mfa/codigos-recuperacao": {
+      "get": {
+        "operationId": "status_codigos_recuperacao_api_v1_auth_mfa_codigos_recuperacao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodigosRecuperacaoStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Quantos códigos de recuperação restam",
+        "tags": [
+          "autenticação"
+        ]
+      },
+      "post": {
+        "operationId": "gerar_codigos_recuperacao_api_v1_auth_mfa_codigos_recuperacao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GerarCodigosIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodigosRecuperacaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Gerar novos códigos de recuperação (invalida os anteriores)",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
     "/api/v1/auth/mfa/configurar": {
       "post": {
         "operationId": "configurar_mfa_api_v1_auth_mfa_configurar_post",
@@ -8483,6 +8879,47 @@
           }
         },
         "summary": "Iniciar configuração de MFA",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/recuperar": {
+      "post": {
+        "operationId": "recuperar_mfa_api_v1_auth_mfa_recuperar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodigoRecuperacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Concluir o login com um código de recuperação (uso único)",
         "tags": [
           "autenticação"
         ]
@@ -8929,7 +9366,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "pattern": "^[0-9]{14}$",
+                  "pattern": "^[0-9A-Z]{12}[0-9]{2}$",
                   "type": "string"
                 },
                 {
@@ -9829,7 +10266,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "pattern": "^[0-9]{14}$",
+                  "pattern": "^[0-9A-Z]{12}[0-9]{2}$",
                   "type": "string"
                 },
                 {
@@ -9994,7 +10431,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "pattern": "^[0-9]{14}$",
+                  "pattern": "^[0-9A-Z]{12}[0-9]{2}$",
                   "type": "string"
                 },
                 {
@@ -11574,6 +12011,22 @@
       }
     },
     "/api/v1/organizacao/marca/logo": {
+      "get": {
+        "operationId": "logo_da_organizacao_api_v1_organizacao_marca_logo_get",
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {},
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Logo da organização (membros; não depende do portal público)",
+        "tags": [
+          "organização (conta)"
+        ]
+      },
       "put": {
         "operationId": "enviar_logo_api_v1_organizacao_marca_logo_put",
         "requestBody": {
@@ -12223,6 +12676,31 @@
         "summary": "Retirar do ar",
         "tags": [
           "portal público (gestão)"
+        ]
+      }
+    },
+    "/api/v1/publico/portais": {
+      "get": {
+        "operationId": "portais_publicados_api_v1_publico_portais_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PortalResumo"
+                  },
+                  "title": "Response Portais Publicados Api V1 Publico Portais Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Portais com publicações no ar (para o mapa do site e buscadores)",
+        "tags": [
+          "portal público"
         ]
       }
     },

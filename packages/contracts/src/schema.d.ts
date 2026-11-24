@@ -114,7 +114,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Faturas de uma organização */
+        get: operations["faturas_da_organizacao_api_v1_admin_organizacoes__organizacao_id__faturas_get"];
         put?: never;
         /** Lançar fatura manual */
         post: operations["lancar_fatura_api_v1_admin_organizacoes__organizacao_id__faturas_post"];
@@ -220,6 +221,23 @@ export interface paths {
         put?: never;
         /** Aprovar (cria organização + convite do admin) ou rejeitar */
         post: operations["decidir_solicitacao_api_v1_admin_solicitacoes__solicitacao_id__decisao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/usuarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar usuários (paginação por e-mail: passe `apos` = último e-mail recebido) */
+        get: operations["listar_usuarios_api_v1_admin_usuarios_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -421,6 +439,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/mfa/codigos-recuperacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quantos códigos de recuperação restam */
+        get: operations["status_codigos_recuperacao_api_v1_auth_mfa_codigos_recuperacao_get"];
+        put?: never;
+        /** Gerar novos códigos de recuperação (invalida os anteriores) */
+        post: operations["gerar_codigos_recuperacao_api_v1_auth_mfa_codigos_recuperacao_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/mfa/configurar": {
         parameters: {
             query?: never;
@@ -432,6 +468,23 @@ export interface paths {
         put?: never;
         /** Iniciar configuração de MFA */
         post: operations["configurar_mfa_api_v1_auth_mfa_configurar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/recuperar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Concluir o login com um código de recuperação (uso único) */
+        post: operations["recuperar_mfa_api_v1_auth_mfa_recuperar_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1391,7 +1444,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Logo da organização (membros; não depende do portal público) */
+        get: operations["logo_da_organizacao_api_v1_organizacao_marca_logo_get"];
         /** Enviar logo (PNG ou JPEG, até 256 KB; corpo binário) */
         put: operations["enviar_logo_api_v1_organizacao_marca_logo_put"];
         post?: never;
@@ -1549,6 +1603,23 @@ export interface paths {
         put?: never;
         /** Retirar do ar */
         post: operations["retirar_api_v1_publicacoes__publicacao_id__retirar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publico/portais": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Portais com publicações no ar (para o mapa do site e buscadores) */
+        get: operations["portais_publicados_api_v1_publico_portais_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1947,6 +2018,31 @@ export interface components {
         CodigoIn: {
             /** Codigo */
             codigo: string;
+        };
+        /** CodigoRecuperacaoIn */
+        CodigoRecuperacaoIn: {
+            /** Codigo */
+            codigo: string;
+        };
+        /** CodigosRecuperacaoOut */
+        CodigosRecuperacaoOut: {
+            /**
+             * Codigos
+             * @description Exibidos UMA vez; só o HMAC fica guardado.
+             */
+            codigos: string[];
+            /**
+             * Gerados Em
+             * Format: date-time
+             */
+            gerados_em: string;
+        };
+        /** CodigosRecuperacaoStatus */
+        CodigosRecuperacaoStatus: {
+            /** Gerados Em */
+            gerados_em: string | null;
+            /** Restantes */
+            restantes: number;
         };
         /** Comprovante */
         Comprovante: {
@@ -2753,6 +2849,11 @@ export interface components {
             /** Ultima Sincronizacao */
             ultima_sincronizacao: string | null;
         };
+        /** GerarCodigosIn */
+        GerarCodigosIn: {
+            /** Senha Atual */
+            senha_atual: string;
+        };
         /** Grupo */
         Grupo: {
             /** Alertas */
@@ -3161,6 +3262,11 @@ export interface components {
             nome: string;
             /** Papel */
             papel: string;
+            /**
+             * Slug
+             * @description Endereço do portal público: /portal/{slug}
+             */
+            slug: string;
             /** Tipo */
             tipo: string;
         };
@@ -3323,6 +3429,18 @@ export interface components {
             /** Tipo */
             tipo: string;
         };
+        /** PortalResumo */
+        PortalResumo: {
+            /**
+             * Atualizado Em
+             * Format: date-time
+             */
+            atualizado_em: string;
+            /** Nome */
+            nome: string;
+            /** Slug */
+            slug: string;
+        };
         /** ProvenienciaFinanceira */
         ProvenienciaFinanceira: {
             /** Coletado Em */
@@ -3361,6 +3479,16 @@ export interface components {
             id: string;
             /** Nota Revisao */
             nota_revisao: string | null;
+            /**
+             * Preparada Por
+             * @description Nome de quem preparou (quatro olhos)
+             */
+            preparada_por: string | null;
+            /**
+             * Preparada Por Id
+             * Format: uuid
+             */
+            preparada_por_id: string;
             /** Projecao */
             projecao: {
                 [key: string]: unknown;
@@ -3371,6 +3499,8 @@ export interface components {
             retirada_em: string | null;
             /** Revisada Em */
             revisada_em: string | null;
+            /** Revisada Por */
+            revisada_por: string | null;
             /** Sha256 */
             sha256: string;
             /** Status */
@@ -3851,6 +3981,33 @@ export interface components {
             /** Nome */
             nome: string;
         };
+        /** UsuarioPlataformaOut */
+        UsuarioPlataformaOut: {
+            /** Admin Plataforma */
+            admin_plataforma: boolean;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Email */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mfa Ativo */
+            mfa_ativo: boolean;
+            /** Nome */
+            nome: string;
+            /** Organizacoes Ativas */
+            organizacoes_ativas: number;
+            /** Status */
+            status: string;
+            /** Ultimo Acesso */
+            ultimo_acesso: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -4180,6 +4337,37 @@ export interface operations {
             };
         };
     };
+    faturas_da_organizacao_api_v1_admin_organizacoes__organizacao_id__faturas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organizacao_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fatura"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lancar_fatura_api_v1_admin_organizacoes__organizacao_id__faturas_post: {
         parameters: {
             query?: never;
@@ -4382,6 +4570,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SolicitacaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_usuarios_api_v1_admin_usuarios_get: {
+        parameters: {
+            query?: {
+                busca?: string | null;
+                apos?: string | null;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsuarioPlataformaOut"][];
                 };
             };
             /** @description Validation Error */
@@ -4776,6 +4997,59 @@ export interface operations {
             };
         };
     };
+    status_codigos_recuperacao_api_v1_auth_mfa_codigos_recuperacao_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodigosRecuperacaoStatus"];
+                };
+            };
+        };
+    };
+    gerar_codigos_recuperacao_api_v1_auth_mfa_codigos_recuperacao_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GerarCodigosIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodigosRecuperacaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     configurar_mfa_api_v1_auth_mfa_configurar_post: {
         parameters: {
             query?: never;
@@ -4792,6 +5066,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MfaConfiguracaoOut"];
+                };
+            };
+        };
+    };
+    recuperar_mfa_api_v1_auth_mfa_recuperar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodigoRecuperacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6724,6 +7031,27 @@ export interface operations {
             };
         };
     };
+    logo_da_organizacao_api_v1_organizacao_marca_logo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                };
+            };
+        };
+    };
     enviar_logo_api_v1_organizacao_marca_logo_put: {
         parameters: {
             query?: never;
@@ -7056,6 +7384,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    portais_publicados_api_v1_publico_portais_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalResumo"][];
                 };
             };
         };

@@ -1,6 +1,7 @@
 """Fluxos de autenticação, autorização e isolamento pela API, com PostgreSQL 17 real."""
 
 import base64
+import re
 import secrets
 import time
 import uuid
@@ -390,3 +391,60 @@ def test_auditoria_lista_apenas_eventos_da_organizacao_com_paginacao(cenario: Ce
             ).scalars()
         )
     assert orgs == {cenario.org_a}
+
+
+def test_mfa_codigos_de_recuperacao_uso_unico_e_regeneracao(cenario: Cenario) -> None:
+    """P11: 10 códigos exibidos uma vez, guardados só como HMAC, uso único, regenerar invalida."""
+    client = cenario.client()
+    entrar(client, cenario.admin_a.email)
+    sem_mfa = client.post("/api/v1/auth/mfa/codigos-recuperacao", json={"senha_atual": SENHA})
+    assert sem_mfa.status_code == 409 and sem_mfa.json()["codigo"] == "mfa_inativo"
+    segredo = client.post("/api/v1/auth/mfa/configurar").json()["segredo"]
+    assert client.post("/api/v1/auth/mfa/ativar", json={"codigo": _codigo(segredo)}).is_success
+
+    errada = client.post(
+        "/api/v1/auth/mfa/codigos-recuperacao", json={"senha_atual": "senha errada demais"}
+    )
+    assert errada.status_code == 400
+    gerados = client.post("/api/v1/auth/mfa/codigos-recuperacao", json={"senha_atual": SENHA})
+    assert gerados.status_code == 200
+    codigos = gerados.json()["codigos"]
+    assert len(codigos) == 10 and len(set(codigos)) == 10
+    assert all(re.fullmatch(r"[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}", c) for c in codigos)
+    assert client.get("/api/v1/auth/mfa/codigos-recuperacao").json()["restantes"] == 10
+    with cenario.admin_engine.connect() as c:
+        hashes = (
+            c.execute(
+                text("SELECT code_hash FROM core.mfa_recovery_codes WHERE user_id = :u"),
+                {"u": cenario.admin_a.id},
+            )
+            .scalars()
+            .all()
+        )
+    assert len(hashes) == 10 and all(len(h) == 32 for h in hashes)
+    assert not any(cod.replace("-", "").encode() in bytes(h) for h in hashes for cod in codigos)
+    client.post("/api/v1/auth/logout")
+
+    novo = cenario.client()
+    assert entrar(novo, cenario.admin_a.email)["mfa_pendente"] is True
+    digitado = codigos[0].replace("-", "").lower()  # sem hífen e em minúsculas
+    ok = novo.post("/api/v1/auth/mfa/recuperar", json={"codigo": digitado})
+    assert ok.status_code == 200 and ok.json()["mfa_pendente"] is False
+    assert novo.get("/api/v1/auth/mfa/codigos-recuperacao").json()["restantes"] == 9
+
+    outro = cenario.client()
+    entrar(outro, cenario.admin_a.email)
+    reuso = outro.post("/api/v1/auth/mfa/recuperar", json={"codigo": codigos[0]})
+    assert reuso.status_code == 400, "código de recuperação é de uso único"
+
+    novos = novo.post("/api/v1/auth/mfa/codigos-recuperacao", json={"senha_atual": SENHA})
+    assert novos.status_code == 200
+    antigo = outro.post("/api/v1/auth/mfa/recuperar", json={"codigo": codigos[1]})
+    assert antigo.status_code == 400, "regenerar invalida os códigos anteriores"
+    valido = outro.post("/api/v1/auth/mfa/recuperar", json={"codigo": novos.json()["codigos"][0]})
+    assert valido.status_code == 200
+
+    # O código de um usuário não serve para outro (HMAC inclui o id do usuário).
+    leitor = cenario.client()
+    entrar(leitor, cenario.leitor_a.email)
+    assert leitor.post("/api/v1/auth/mfa/recuperar", json={"codigo": codigos[2]}).status_code == 409

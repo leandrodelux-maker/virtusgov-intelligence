@@ -18,6 +18,7 @@ from sqlalchemy import Row, text
 from virtusgov.api.context import SessionInfo, auth, session_tx
 from virtusgov.api.errors import ApiError
 from virtusgov.api.pagination import decode_cursor, encode_cursor
+from virtusgov.documentos import PADRAO_CNPJ
 from virtusgov.exports import csv_bytes
 from virtusgov.ingestion.cgu import link_oficial
 
@@ -187,7 +188,7 @@ EXPORT_MAX = 10_000
 class FiltrosEmendas(BaseModel):
     ano: Annotated[int | None, Field(ge=1990, le=2100)] = None
     autor: Annotated[str | None, Field(min_length=2, max_length=120)] = None
-    cnpj: Annotated[str | None, Field(pattern=r"^[0-9]{14}$")] = None
+    cnpj: Annotated[str | None, Field(pattern=PADRAO_CNPJ)] = None
     uf: Annotated[str | None, Field(pattern=r"^[A-Za-z]{2}$")] = None
     municipio_ibge: Annotated[str | None, Field(pattern=r"^[0-9]{7}$")] = None
     acao: Annotated[str | None, Field(pattern=r"^[0-9A-Z]{4}$")] = None

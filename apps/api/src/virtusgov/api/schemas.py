@@ -39,6 +39,7 @@ class UsuarioOut(BaseModel):
 class OrganizacaoResumo(BaseModel):
     id: uuid.UUID
     nome: str
+    slug: str = Field(description="Endereço do portal público: /portal/{slug}")
     tipo: str
     papel: str
 

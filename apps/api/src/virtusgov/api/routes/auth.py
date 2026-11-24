@@ -37,7 +37,7 @@ from virtusgov.api.schemas import (
 from virtusgov.config import Settings
 from virtusgov.ids import new_id
 from virtusgov.mail import Mailer, Message
-from virtusgov.security import crypto, passwords, tokens, totp
+from virtusgov.security import crypto, passwords, recuperacao, tokens, totp
 
 router = APIRouter(tags=["autenticação"])
 
@@ -80,6 +80,24 @@ class CodigoIn(Entrada):
 class MfaConfiguracaoOut(Entrada):
     otpauth_uri: str
     segredo: str
+
+
+class GerarCodigosIn(Entrada):
+    senha_atual: SenhaEntrada
+
+
+class CodigoRecuperacaoIn(Entrada):
+    codigo: Annotated[str, Field(min_length=10, max_length=16)]
+
+
+class CodigosRecuperacaoOut(Entrada):
+    codigos: list[str] = Field(description="Exibidos UMA vez; só o HMAC fica guardado.")
+    gerados_em: datetime
+
+
+class CodigosRecuperacaoStatus(Entrada):
+    restantes: int
+    gerados_em: datetime | None
 
 
 # ------------------------------------------------------------------ utilitários
@@ -125,7 +143,7 @@ def _organizacoes(conn: Connection, user_id: uuid.UUID) -> list[OrganizacaoResum
     rows = conn.execute(
         text(
             """
-            SELECT o.id, o.name, o.type, m.role
+            SELECT o.id, o.name, o.slug, o.type, m.role
               FROM core.memberships m
               JOIN core.organizations o ON o.id = m.organization_id
              WHERE m.user_id = :u AND m.status = 'ativo' AND o.status = 'ativa'
@@ -134,7 +152,10 @@ def _organizacoes(conn: Connection, user_id: uuid.UUID) -> list[OrganizacaoResum
         ),
         {"u": user_id},
     ).all()
-    return [OrganizacaoResumo(id=r.id, nome=r.name, tipo=r.type, papel=r.role) for r in rows]
+    return [
+        OrganizacaoResumo(id=r.id, nome=r.name, slug=r.slug, tipo=r.type, papel=r.role)
+        for r in rows
+    ]
 
 
 def build_sessao(conn: Connection, info: SessionInfo, settings: Settings) -> SessaoOut:
@@ -533,6 +554,100 @@ def verificar_mfa(
             object_type="sessao",
             object_id=info.session_id,
             request_id=_request_id(request),
+        )
+        updated = replace(info, mfa_verified=True)
+        return build_sessao(conn, updated, settings_of(request))
+
+
+# ------------------------------------------------------------------ MFA: códigos de recuperação
+
+
+@router.get(
+    "/auth/mfa/codigos-recuperacao",
+    response_model=CodigosRecuperacaoStatus,
+    summary="Quantos códigos de recuperação restam",
+)
+def status_codigos_recuperacao(
+    request: Request, info: Annotated[SessionInfo, Depends(auth())]
+) -> CodigosRecuperacaoStatus:
+    with session_tx(request, info) as conn:
+        row = conn.execute(text("SELECT * FROM core.own_recovery_codes_status()")).one()
+    return CodigosRecuperacaoStatus(restantes=row.restantes, gerados_em=row.gerados_em)
+
+
+@router.post(
+    "/auth/mfa/codigos-recuperacao",
+    response_model=CodigosRecuperacaoOut,
+    summary="Gerar novos códigos de recuperação (invalida os anteriores)",
+)
+def gerar_codigos_recuperacao(
+    body: GerarCodigosIn, request: Request, info: Annotated[SessionInfo, Depends(auth())]
+) -> CodigosRecuperacaoOut:
+    if not info.mfa_enabled:
+        raise ApiError(409, "Ative a verificação em duas etapas primeiro.", code="mfa_inativo")
+    key = _mfa_key(settings_of(request))
+    enforce_rate_limit(request, "senha.usuario", str(info.user_id), limit=5, window_seconds=900)
+    with anonymous_tx(request) as conn:
+        cred = conn.execute(
+            text("SELECT * FROM core.auth_credentials(:e)"), {"e": info.email}
+        ).first()
+    if cred is None or not passwords.verify_password(cred.password_hash, body.senha_atual):
+        raise ApiError(400, "Senha atual incorreta.", code="senha_atual_incorreta")
+    codigos = recuperacao.gerar()
+    hashes = [recuperacao.hash_codigo(key, info.user_id, c.replace("-", "")) for c in codigos]
+    with session_tx(request, info) as conn:
+        gravados = conn.execute(
+            text("SELECT core.set_own_recovery_codes(:h)"), {"h": hashes}
+        ).scalar()
+        if not gravados:
+            raise ApiError(409, "Ative a verificação em duas etapas primeiro.", code="mfa_inativo")
+        audit.record(
+            conn,
+            "auth.mfa_codigos_gerados",
+            actor=info.user_id,
+            object_type="usuario",
+            object_id=info.user_id,
+            request_id=_request_id(request),
+            metadata={"quantidade": len(codigos)},
+        )
+    return CodigosRecuperacaoOut(codigos=codigos, gerados_em=datetime.now(UTC))
+
+
+@router.post(
+    "/auth/mfa/recuperar",
+    response_model=SessaoOut,
+    summary="Concluir o login com um código de recuperação (uso único)",
+)
+def recuperar_mfa(
+    body: CodigoRecuperacaoIn,
+    request: Request,
+    info: Annotated[SessionInfo, Depends(auth(allow_mfa_pending=True, allow_mfa_setup=True))],
+) -> SessaoOut:
+    if not info.mfa_enabled:
+        raise ApiError(409, "A verificação em duas etapas não está ativa.")
+    enforce_rate_limit(request, "mfa.usuario", str(info.user_id), limit=5, window_seconds=300)
+    key = _mfa_key(settings_of(request))
+    codigo = recuperacao.normalizar(body.codigo)
+    with session_tx(request, info) as conn:
+        usado = (
+            codigo is not None
+            and conn.execute(
+                text("SELECT core.use_own_recovery_code(:h)"),
+                {"h": recuperacao.hash_codigo(key, info.user_id, codigo)},
+            ).scalar()
+        )
+        if not usado:
+            raise ApiError(400, "Código inválido ou já utilizado.", code="codigo_invalido")
+        conn.execute(text("SELECT core.mark_session_mfa_verified(:s)"), {"s": info.session_id})
+        restantes = conn.execute(text("SELECT restantes FROM core.own_recovery_codes_status()"))
+        audit.record(
+            conn,
+            "auth.mfa_recuperacao_usada",
+            actor=info.user_id,
+            object_type="sessao",
+            object_id=info.session_id,
+            request_id=_request_id(request),
+            metadata={"restantes": restantes.scalar()},
         )
         updated = replace(info, mfa_verified=True)
         return build_sessao(conn, updated, settings_of(request))

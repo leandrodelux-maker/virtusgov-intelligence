@@ -8,6 +8,7 @@ from typing import Any
 import httpx2
 import pytest
 from sqlalchemy import Engine, text
+from sqlalchemy.exc import IntegrityError
 
 from tests.db.cenarios import Cenario, entrar
 from tests.db.conftest import limpar_dados_publicos
@@ -33,7 +34,7 @@ def _sancao(i: int, doc: str, fim: str, **extra: Any) -> dict[str, Any]:
     }
 
 
-def _cliente(status: int = 200) -> Any:
+def _cliente(status: int = 200, cnpj: str = CNPJ, formatado: str = CNPJ) -> Any:
     def handler(req: httpx2.Request) -> httpx2.Response:
         if status != 200:
             return httpx2.Response(status)
@@ -41,14 +42,14 @@ def _cliente(status: int = 200) -> Any:
             return httpx2.Response(200, json=[])
         corpo: list[dict[str, Any]] = []
         if req.url.path.endswith("/ceis"):
-            assert req.url.params["codigoSancionado"] == CNPJ
+            assert req.url.params["codigoSancionado"] == cnpj
             corpo = [
-                _sancao(1, CNPJ, FUTURO),
-                _sancao(2, CNPJ, "31/12/2024"),
+                _sancao(1, formatado, FUTURO),
+                _sancao(2, formatado, "31/12/2024"),
                 _sancao(3, HOMONIMO, FUTURO),
             ]  # homônimo com outro CNPJ
         elif req.url.path.endswith("/cnep"):
-            corpo = [_sancao(4, CNPJ, FUTURO, valorMulta=12500.5)]
+            corpo = [_sancao(4, formatado, FUTURO, valorMulta=12500.5)]
         return httpx2.Response(200, content=json.dumps(corpo).encode())
 
     fonte = core.Fonte(
@@ -136,3 +137,41 @@ def test_cnpj_invalido_e_fonte_inativa(cenario: Cenario) -> None:
     assert inativa.status_code == 409 and inativa.json()["codigo"] == "fonte_inativa"
     csv = client.get(f"/api/v1/fornecedores/{CNPJ}/sancoes.csv")
     assert csv.status_code == 200 and "Ressalva" in csv.content.decode("utf-8-sig")
+
+
+def test_cnpj_alfanumerico_de_ponta_a_ponta(
+    cgu_ativa_sancoes: Engine, cenario: Cenario, admin_engine: Engine
+) -> None:
+    """IN RFB 2.229/2024: CNPJ alfanumérico (exemplo oficial 12.ABC.345/01DE-35, SINTÉTICO aqui)
+    passa pela ingestão (fonte formatada), pela restrição do banco e pela rota (minúsculas
+    normalizadas)."""
+    alfa = "12ABC34501DE35"
+    cgu_sancoes.consultar(
+        cgu_ativa_sancoes,
+        _cliente(cnpj=alfa, formatado="12.ABC.345/01DE-35"),
+        cnpj="12abc34501de35",
+    )
+    client = cenario.client()
+    entrar(client, cenario.leitor_a.email)
+    c = client.get("/api/v1/fornecedores/12abc34501de35/sancoes").json()
+    assert c["cnpj"] == alfa
+    assert len(c["sancoes"]) == 3 and all(HOMONIMO not in json.dumps(s) for s in c["sancoes"])
+    assert client.get("/api/v1/fornecedores/12ABC34501DE36/sancoes").status_code == 422
+    with admin_engine.begin() as conn:
+        conn.execute(
+            text("UPDATE core.organizations SET cnpj = :c WHERE id = :o"),
+            {"c": alfa, "o": cenario.org_a},
+        )
+    with pytest.raises(IntegrityError), admin_engine.begin() as conn:
+        conn.execute(
+            text("UPDATE core.organizations SET cnpj = '12abc34501de35' WHERE id = :o"),
+            {"o": cenario.org_a},
+        )
+    # O downgrade da 0016 recusa (corretamente) CNPJ alfanumérico gravado: não deixar resíduo.
+    with admin_engine.begin() as conn:
+        conn.execute(
+            text("UPDATE core.organizations SET cnpj = NULL WHERE id = :o"), {"o": cenario.org_a}
+        )
+        conn.execute(
+            text("DELETE FROM public_data.sanctions WHERE subject_document = :c"), {"c": alfa}
+        )

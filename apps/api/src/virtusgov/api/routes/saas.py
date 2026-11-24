@@ -233,6 +233,15 @@ class Publicacao(BaseModel):
     nota_revisao: str | None
     publicada_em: datetime | None
     retirada_em: datetime | None
+    preparada_por_id: uuid.UUID
+    preparada_por: str | None = Field(description="Nome de quem preparou (quatro olhos)")
+    revisada_por: str | None
+
+
+class PortalResumo(BaseModel):
+    slug: str
+    nome: str
+    atualizado_em: datetime
 
 
 class PublicacaoPublica(BaseModel):
@@ -376,7 +385,16 @@ def _solicitacao(r: Any) -> SolicitacaoOut:
     )
 
 
-def _publicacao(r: Any) -> Publicacao:
+def _nomes(conn: Connection, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
+    if not ids:
+        return {}
+    rows = conn.execute(
+        text("SELECT id, display_name FROM core.users WHERE id = ANY(:i)"), {"i": list(ids)}
+    ).all()
+    return {r.id: r.display_name for r in rows}
+
+
+def _publicacao(r: Any, nomes: dict[uuid.UUID, str]) -> Publicacao:
     return Publicacao(
         id=r.id,
         dossie_id=r.dossier_id,
@@ -391,7 +409,16 @@ def _publicacao(r: Any) -> Publicacao:
         nota_revisao=r.review_note,
         publicada_em=r.published_at,
         retirada_em=r.withdrawn_at,
+        preparada_por_id=r.created_by,
+        preparada_por=nomes.get(r.created_by),
+        revisada_por=nomes.get(r.reviewed_by) if r.reviewed_by else None,
     )
+
+
+def _publicacoes(conn: Connection, rows: list[Any]) -> list[Publicacao]:
+    ids = {r.created_by for r in rows} | {r.reviewed_by for r in rows if r.reviewed_by}
+    nomes = _nomes(conn, ids)
+    return [_publicacao(r, nomes) for r in rows]
 
 
 def _projecao_dossie(conn: Connection, dossie_id: uuid.UUID, titulo: str) -> dict[str, Any]:
@@ -635,6 +662,25 @@ def lancar_fatura(
     return _fatura(r)
 
 
+@admin_router.get(
+    "/organizacoes/{organizacao_id}/faturas",
+    response_model=list[Fatura],
+    summary="Faturas de uma organização",
+)
+def faturas_da_organizacao(
+    organizacao_id: uuid.UUID, request: Request, info: AdminSessao
+) -> list[Fatura]:
+    with session_tx(request, info, platform_admin=True) as conn:
+        rows = conn.execute(
+            text(
+                "SELECT * FROM core.invoices WHERE organization_id = :o "
+                "ORDER BY reference_month DESC LIMIT 120"
+            ),
+            {"o": organizacao_id},
+        ).all()
+    return [_fatura(r) for r in rows]
+
+
 @admin_router.patch("/faturas/{fatura_id}", response_model=Fatura, summary="Baixar/cancelar")
 def atualizar_fatura(
     fatura_id: uuid.UUID, body: FaturaPatch, request: Request, info: AdminSessao
@@ -862,6 +908,34 @@ def salvar_marca(body: MarcaIn, request: Request, info: OrgSessao) -> Marca:
             request_id=_rid(request),
         )
     return obter_marca(request, info)
+
+
+@org_router.get(
+    "/marca/logo",
+    response_class=Response,
+    summary="Logo da organização (membros; não depende do portal público)",
+    responses={200: {"content": {"image/png": {}, "image/jpeg": {}}}},
+)
+def logo_da_organizacao(request: Request, info: OrgSessao) -> Response:
+    if info.organization_id is None:
+        raise ApiError(403, "Selecione uma organização.")
+    with session_tx(request, info) as conn:
+        r = conn.execute(
+            text(
+                "SELECT logo_storage_key, logo_mime, logo_sha256 FROM core.organization_branding "
+                "WHERE organization_id = core.current_org_id()"
+            )
+        ).first()
+    if r is None or r.logo_storage_key is None:
+        raise ApiError(404, "A organização não tem logo.")
+    data = _storage(request).read(info.organization_id, r.logo_storage_key)
+    if hashlib.sha256(data).digest() != bytes(r.logo_sha256):
+        raise ApiError(500, "Integridade da logo não confirmada.")
+    return Response(
+        data,
+        media_type=r.logo_mime,
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=300"},
+    )
 
 
 @org_router.put(
@@ -1124,7 +1198,7 @@ def listar_publicacoes(request: Request, info: OrgSessao) -> list[Publicacao]:
         rows = conn.execute(
             text("SELECT * FROM workspace.publications ORDER BY created_at DESC LIMIT 200")
         ).all()
-    return [_publicacao(r) for r in rows]
+        return _publicacoes(conn, list(rows))
 
 
 @pub_router.post(
@@ -1160,7 +1234,7 @@ def criar_publicacao(body: PublicacaoIn, request: Request, info: OrgSessao) -> P
                 "h": _hash(projecao),
             },
         ).one()
-    return _publicacao(r)
+        return _publicacoes(conn, [r])[0]
 
 
 @pub_router.post("/{publicacao_id}/enviar", response_model=Publicacao, summary="Enviar à revisão")
@@ -1176,7 +1250,7 @@ def enviar_revisao(publicacao_id: uuid.UUID, request: Request, info: OrgSessao) 
         ).first()
         if r is None:
             raise ApiError(409, "Publicação inexistente ou fora do estado de rascunho.")
-    return _publicacao(r)
+        return _publicacoes(conn, [r])[0]
 
 
 def _revisar(
@@ -1201,7 +1275,7 @@ def _revisar(
         r = conn.execute(
             text("SELECT * FROM workspace.publications WHERE id = :i"), {"i": publicacao_id}
         ).one()
-    return _publicacao(r)
+        return _publicacoes(conn, [r])[0]
 
 
 @pub_router.post(
@@ -1226,6 +1300,17 @@ def retirar(publicacao_id: uuid.UUID, request: Request, info: OrgSessao) -> Publ
 
 
 # ================================================================== portal (sem login)
+
+
+@publico_router.get(
+    "/portais",
+    response_model=list[PortalResumo],
+    summary="Portais com publicações no ar (para o mapa do site e buscadores)",
+)
+def portais_publicados(request: Request) -> list[PortalResumo]:
+    with anonymous_tx(request) as conn:
+        rows = conn.execute(text("SELECT * FROM core.portais_publicados()")).all()
+    return [PortalResumo(slug=r.slug, nome=r.nome, atualizado_em=r.atualizado_em) for r in rows]
 
 
 @publico_router.get(

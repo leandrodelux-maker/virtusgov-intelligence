@@ -22,6 +22,7 @@ from virtusgov import audit
 from virtusgov.api.context import SessionInfo, auth, require_permission, session_tx, settings_of
 from virtusgov.api.errors import ApiError
 from virtusgov.api.schemas import Entrada
+from virtusgov.documentos import PADRAO_CNPJ
 from virtusgov.exports import csv_bytes
 from virtusgov.ia import indexacao
 from virtusgov.ids import new_id
@@ -93,7 +94,7 @@ class DossieIn(Entrada):
     titulo: Annotated[str, Field(min_length=3, max_length=200)]
     emenda_id: uuid.UUID | None = None
     ano: Annotated[int | None, Field(ge=1990, le=2100)] = None
-    cnpj_favorecido: Annotated[str | None, Field(pattern=r"^[0-9]{14}$")] = None
+    cnpj_favorecido: Annotated[str | None, Field(pattern=PADRAO_CNPJ)] = None
 
 
 class DossieOut(BaseModel):

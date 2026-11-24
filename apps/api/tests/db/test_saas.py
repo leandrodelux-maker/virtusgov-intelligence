@@ -188,6 +188,23 @@ def test_privilegios_cobranca_e_suspensao(cenario: Cenario, tmp_path: Path) -> N
         == 409
     )
     assert [f["id"] for f in admin_a.get("/api/v1/organizacao/faturas").json()] == [fid]
+    # P35: a plataforma lista as faturas de uma organização; admin da organização não.
+    assert [f["id"] for f in plataforma.get(url).json()] == [fid]
+    assert admin_a.get(url).status_code == 403
+    assert plataforma.get(f"/api/v1/admin/organizacoes/{cenario.org_b}/faturas").json() == []
+    # P35: lista de usuários da plataforma, com busca e paginação por e-mail.
+    usuarios = plataforma.get("/api/v1/admin/usuarios", params={"busca": cenario.admin_a.email})
+    assert usuarios.status_code == 200
+    achado = usuarios.json()
+    assert [u["email"] for u in achado] == [cenario.admin_a.email]
+    assert achado[0]["organizacoes_ativas"] == 1 and achado[0]["mfa_ativo"] is False
+    assert "password_hash" not in usuarios.text
+    pagina = plataforma.get("/api/v1/admin/usuarios", params={"limite": 2}).json()
+    seguinte = plataforma.get(
+        "/api/v1/admin/usuarios", params={"limite": 2, "apos": pagina[-1]["email"]}
+    ).json()
+    assert len(pagina) == 2 and all(u["email"] > pagina[-1]["email"] for u in seguinte)
+    assert admin_a.get("/api/v1/admin/usuarios").status_code == 403
     assert admin_b.get("/api/v1/organizacao/faturas").json() == [], "isolamento entre orgs"
     # Suspensão bloqueia o acesso da organização; reativação devolve.
     status_url = f"/api/v1/admin/organizacoes/{cenario.org_a}/status"
@@ -245,6 +262,15 @@ def test_publicacao_sem_vazamento_de_documento_privado(
     assert proprio.status_code == 403 and proprio.json()["codigo"] == "aprovacao_pelo_autor"
     aprovada = revisor.post(f"/api/v1/publicacoes/{pid}/aprovar", json={"nota": "Conferido"})
     assert aprovada.status_code == 200 and aprovada.json()["status"] == "publicada"
+    # P35: quem preparou e quem revisou ficam visíveis para a organização (quatro olhos).
+    assert aprovada.json()["preparada_por_id"] == str(cenario.admin_a.id)
+    assert aprovada.json()["preparada_por"] == "Admin A"
+    assert aprovada.json()["revisada_por"] == "Membro Teste"
+    # P36: o portal com publicação no ar entra na lista pública (mapa do site).
+    portais = anonimo.get("/api/v1/publico/portais")
+    assert portais.status_code == 200
+    assert slug in {p["slug"] for p in portais.json()}
+    assert _slug(cenario, cenario.org_b) not in {p["slug"] for p in portais.json()}
     # Mudança no dossiê depois da publicação não vaza: a projeção é congelada.
     novo = admin.post(
         f"/api/v1/dossies/{dossie}/documentos", json={"tipo": "outro", "titulo": "NOVO-SIGILO"}
@@ -275,6 +301,7 @@ def test_publicacao_sem_vazamento_de_documento_privado(
     retirada = revisor.post(f"/api/v1/publicacoes/{pid}/retirar")
     assert retirada.status_code == 200 and retirada.json()["status"] == "retirada"
     assert anonimo.get(f"/api/v1/publico/{slug}").json()["publicacoes"] == []
+    assert slug not in {p["slug"] for p in anonimo.get("/api/v1/publico/portais").json()}
 
 
 def test_onboarding_por_solicitacao(cenario: Cenario, tmp_path: Path) -> None:
@@ -333,7 +360,17 @@ def test_marca_logo_publica(cenario: Cenario, tmp_path: Path) -> None:
     )
     assert marca.status_code == 200 and marca.json()["cor_primaria"] == "#087E8B"
     corpo = {"content": PNG_1X1, "headers": {"Content-Type": "application/octet-stream"}}
+    assert admin.get("/api/v1/organizacao/marca/logo").status_code == 404
     assert admin.put("/api/v1/organizacao/marca/logo", **corpo).json()["tem_logo"] is True
+    # P35: membros leem a logo sem depender do portal público.
+    leitor = _cliente(cenario, cenario.leitor_a.email, tmp_path)
+    propria = leitor.get("/api/v1/organizacao/marca/logo")
+    assert propria.status_code == 200 and propria.content == PNG_1X1
+    assert propria.headers["cache-control"].startswith("private")
+    outra = _cliente(cenario, cenario.admin_b.email, tmp_path)
+    assert outra.get("/api/v1/organizacao/marca/logo").status_code == 404, "isolamento"
+    sessao = leitor.get("/api/v1/sessao").json()
+    assert sessao["organizacoes"][0]["slug"] == _slug(cenario, cenario.org_a)
     assert (
         admin.put(
             "/api/v1/organizacao/marca/logo",

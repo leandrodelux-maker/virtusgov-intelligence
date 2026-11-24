@@ -4,7 +4,6 @@ Consulta SOMENTE por CNPJ normalizado (nunca por nome: homônimos). Cada consult
 execução (`sync_runs`, dataset `sancoes`, escopo = CNPJ) — base do comprovante de consulta.
 """
 
-import re
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -14,7 +13,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Engine, text
 
-from virtusgov.documentos import normalizar_cnpj
+from virtusgov.documentos import extrair_cnpj, normalizar_cnpj
 from virtusgov.ingestion import core
 from virtusgov.ingestion.cgu import SOURCE_CODE, _paginas, parse_data
 from virtusgov.ingestion.http import SourceClient
@@ -69,10 +68,9 @@ class Sancao(_Dto):
 
 def _documento_do_registro(s: Sancao) -> str | None:
     for fonte in (s.pessoaJuridica, s.pessoa, s.sancionado):
-        bruto = (fonte.cnpjFormatado or fonte.codigoFormatado) if fonte else None
-        digitos = re.sub(r"\D", "", bruto or "")
-        if len(digitos) == 14:
-            return digitos
+        cnpj = extrair_cnpj((fonte.cnpjFormatado or fonte.codigoFormatado) if fonte else None)
+        if cnpj:
+            return cnpj
     return None
 
 

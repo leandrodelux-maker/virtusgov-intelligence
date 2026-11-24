@@ -14,6 +14,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Engine, text
 
+from virtusgov.documentos import extrair_cnpj
 from virtusgov.ingestion import core
 from virtusgov.ingestion.cgu import SOURCE_CODE, _paginas, _validar, parse_data
 from virtusgov.ingestion.http import RespostaInvalida, SourceClient
@@ -99,12 +100,9 @@ def _dinheiro(valor: Decimal | None) -> Decimal | None:
 
 
 def _documento(pessoa: Pessoa | None) -> str | None:
-    """Só CNPJ (14 dígitos) é armazenado. CPF — inclusive mascarado pela fonte, como
-    "***.123.456-**" — nunca é guardado nem parcialmente (minimização, LGPD)."""
-    if pessoa is None or not pessoa.cnpjFormatado:
-        return None
-    digitos = "".join(ch for ch in pessoa.cnpjFormatado if ch.isdigit())
-    return digitos if len(digitos) == 14 else None
+    """Só CNPJ (numérico ou alfanumérico) é armazenado. CPF — inclusive mascarado pela fonte,
+    como "***.123.456-**" — nunca é guardado nem parcialmente (minimização, LGPD)."""
+    return extrair_cnpj(pessoa.cnpjFormatado) if pessoa else None
 
 
 def _municipio_valido(conn: Any, codigo: str | None) -> str | None:

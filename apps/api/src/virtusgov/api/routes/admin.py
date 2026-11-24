@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -14,6 +14,7 @@ from virtusgov.api.context import SessionInfo, auth, session_tx
 from virtusgov.api.errors import ApiError
 from virtusgov.api.routes.organizacao import ConviteIn, ConviteOut, criar_convite
 from virtusgov.api.schemas import Entrada, TipoOrganizacao
+from virtusgov.documentos import PADRAO_CNPJ
 from virtusgov.ids import new_id
 
 router = APIRouter(prefix="/admin", tags=["administração da plataforma"])
@@ -29,7 +30,7 @@ class NovaOrganizacaoIn(Entrada):
     nome: Annotated[str, Field(min_length=3, max_length=200)]
     tipo: TipoOrganizacao
     slug: Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=80)]
-    cnpj: Annotated[str | None, Field(pattern=r"^[0-9]{14}$")] = None
+    cnpj: Annotated[str | None, Field(pattern=PADRAO_CNPJ)] = None
     municipio_ibge: Annotated[str | None, Field(pattern=r"^[0-9]{7}$")] = None
 
 
@@ -46,6 +47,18 @@ class OrganizacaoOut(BaseModel):
 
 class StatusUsuarioIn(Entrada):
     status: Literal["ativo", "bloqueado"]
+
+
+class UsuarioPlataformaOut(BaseModel):
+    id: uuid.UUID
+    email: str
+    nome: str
+    status: str
+    admin_plataforma: bool
+    mfa_ativo: bool
+    ultimo_acesso: datetime | None
+    criado_em: datetime
+    organizacoes_ativas: int
 
 
 @router.get("/organizacoes", response_model=list[OrganizacaoOut], summary="Listar organizações")
@@ -157,6 +170,53 @@ def convidar(
             metadata={"organizacao_id": str(organizacao_id), "papel": body.papel},
         )
     return out
+
+
+@router.get(
+    "/usuarios",
+    response_model=list[UsuarioPlataformaOut],
+    summary="Listar usuários (paginação por e-mail: passe `apos` = último e-mail recebido)",
+)
+def listar_usuarios(
+    request: Request,
+    info: AdminSession,
+    busca: Annotated[str | None, Query(min_length=2, max_length=120)] = None,
+    apos: Annotated[str | None, Query(max_length=320)] = None,
+    limite: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[UsuarioPlataformaOut]:
+    with session_tx(request, info, platform_admin=True) as conn:
+        rows = conn.execute(
+            text(
+                """
+                SELECT u.id, u.email_normalized, u.display_name, u.status, u.is_platform_admin,
+                       u.mfa_enabled_at IS NOT NULL AS mfa_ativo, u.last_login_at, u.created_at,
+                       (SELECT count(*) FROM core.memberships m
+                         WHERE m.user_id = u.id AND m.status = 'ativo') AS organizacoes
+                  FROM core.users u
+                 WHERE (CAST(:b AS text) IS NULL
+                        OR strpos(u.email_normalized, lower(:b)) > 0
+                        OR strpos(lower(u.display_name), lower(:b)) > 0)
+                   AND (CAST(:apos AS text) IS NULL OR u.email_normalized > :apos)
+                 ORDER BY u.email_normalized
+                 LIMIT :l
+                """
+            ),
+            {"b": busca, "apos": apos, "l": limite},
+        ).all()
+    return [
+        UsuarioPlataformaOut(
+            id=r.id,
+            email=r.email_normalized,
+            nome=r.display_name,
+            status=r.status,
+            admin_plataforma=r.is_platform_admin,
+            mfa_ativo=r.mfa_ativo,
+            ultimo_acesso=r.last_login_at,
+            criado_em=r.created_at,
+            organizacoes_ativas=r.organizacoes,
+        )
+        for r in rows
+    ]
 
 
 @router.patch(

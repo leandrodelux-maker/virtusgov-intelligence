@@ -18,6 +18,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Connection, Engine, text
 
+from virtusgov.documentos import extrair_cnpj
 from virtusgov.ingestion import core
 from virtusgov.ingestion.http import RespostaInvalida, SourceClient
 
@@ -197,6 +198,13 @@ def sincronizar_modalidades(
     return modalidades
 
 
+def _cnpj_orgao(c: Contratacao) -> str:
+    cnpj = extrair_cnpj(c.orgaoEntidade.cnpj)
+    if cnpj is None:
+        raise RespostaInvalida("contratação sem CNPJ válido do órgão")
+    return cnpj
+
+
 def _gravar_contratacao(
     conn: Connection, fonte: core.Fonte, c: Contratacao, run_id: uuid.UUID, contagem: core.Contagem
 ) -> None:
@@ -249,7 +257,7 @@ def _gravar_contratacao(
             "seq": c.sequencialCompra,
             "num": c.numeroCompra,
             "proc": c.processo,
-            "cnpj": re.sub(r"\D", "", c.orgaoEntidade.cnpj),
+            "cnpj": _cnpj_orgao(c),
             "orgn": c.orgaoEntidade.razaoSocial,
             "uc": unidade.codigoUnidade if unidade else None,
             "un": unidade.nomeUnidade if unidade else None,
@@ -348,7 +356,7 @@ def _contratacoes(client: SourceClient, params: dict[str, Any]) -> list[Contrata
 
 
 def _itens(client: SourceClient, c: Contratacao) -> list[Item]:
-    cnpj = re.sub(r"\D", "", c.orgaoEntidade.cnpj)
+    cnpj = _cnpj_orgao(c)
     itens: list[Item] = []
     for pagina in range(1, MAX_PAGINAS + 1):
         bruto = client.get_json(
