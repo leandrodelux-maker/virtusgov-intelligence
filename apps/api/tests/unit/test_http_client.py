@@ -164,3 +164,8 @@ def test_numeros_decimais_viram_decimal_sem_float() -> None:
     assert data["valor"] == Decimal("227282.10") and isinstance(data["valor"], Decimal)
     assert data["qtd"] == 3 and isinstance(data["qtd"], int)
     assert data["x"] + Decimal("0.2") == Decimal("0.3")
+
+
+def test_204_sem_conteudo_retorna_none() -> None:
+    client, _ = make_client(lambda req: httpx2.Response(204))
+    assert client.get_json("/x") is None

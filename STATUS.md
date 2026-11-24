@@ -5,7 +5,7 @@
 - **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03, 04 (integração CGU real pendente de chave — P2; revisão Codex pendente), 05 (revisão Gemini pendente).
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
-- **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios). CGU: contrato documental validado, integração real pendente de chave (P2).
+- **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens). CGU: contrato documental validado, integração real pendente de chave (P2).
 - **Próxima ação exata:** concluir telas de dossiês e convênios (subagente) e validar com E2E real; em paralelo, etapa 08 (PNCP — API pública, validação real possível).
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
@@ -22,7 +22,7 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 05 | prompts/05-interface.md | 04 | Concluída (revisão Gemini pendente) | branch `etapa-05` | Gemini — pendente | Playwright E2E real 42/42 (+1 pulado por desenho); axe sem violações graves |
 | 06 | prompts/06-dossie.md | 05 | Em andamento — backend concluído e testado; telas em implementação | branch `etapa-06` | Codex, Gemini — pendentes | testes de API do dossiê (piloto, versionamento, acesso cruzado, upload inválido, Decimal) |
 | 07 | prompts/07-transferencias.md | 04, 06 | Em andamento — backend de convênios concluído; telas pendentes; Transferegov não verificado | branch `etapa-06` | — | `test_convenios.py`; CGU real pendente (P2) |
-| 08 | prompts/08-compras.md | 03, 05 | Pendente | | Gemini | |
+| 08 | prompts/08-compras.md | 03, 05 | Em andamento — backend concluído; **PNCP validado com fonte real**; telas pendentes | branch `etapa-06` | Gemini — pendente | `test_pncp_precos.py`, externo PNCP, sincronização real |
 | 09 | prompts/09-compliance.md | 04 | Pendente | | Codex | |
 | 10 | prompts/10-fiscal.md | 03 | Pendente | | — | |
 | 11 | prompts/11-estadual.md | 03, 06 | Pendente | | — | |

@@ -245,6 +245,23 @@ export interface paths {
         patch: operations["alterar_api_v1_buscas_salvas__busca_id__patch"];
         trace?: never;
     };
+    "/api/v1/contratacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contratações (PNCP) */
+        get: operations["contratacoes_api_v1_contratacoes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/convenios": {
         parameters: {
             query?: never;
@@ -740,6 +757,40 @@ export interface paths {
         patch: operations["alterar_membro_api_v1_organizacao_membros__usuario_id__patch"];
         trace?: never;
     };
+    "/api/v1/precos/pesquisa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pesquisa de preços (subsídio) */
+        get: operations["pesquisar_api_v1_precos_pesquisa_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/precos/pesquisa.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exportar pesquisa de preços (CSV reproduzível) */
+        get: operations["exportar_api_v1_precos_pesquisa_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saude/pronto": {
         parameters: {
             query?: never;
@@ -915,6 +966,35 @@ export interface components {
              * @enum {string}
              */
             status: "conciliado" | "divergente";
+        };
+        /** ContratacaoOut */
+        ContratacaoOut: {
+            /** Ano */
+            ano: number;
+            /** Itens */
+            itens: number;
+            /** Modalidade */
+            modalidade: string | null;
+            /** Municipio Ibge */
+            municipio_ibge: string | null;
+            /** Numero */
+            numero: string | null;
+            /** Numero Controle Pncp */
+            numero_controle_pncp: string;
+            /** Objeto */
+            objeto: string | null;
+            /** Orgao */
+            orgao: string | null;
+            /** Publicado Em */
+            publicado_em: string | null;
+            /** Situacao */
+            situacao: string | null;
+            /** Uf */
+            uf: string | null;
+            /** Valor Estimado */
+            valor_estimado: string | null;
+            /** Valor Homologado */
+            valor_homologado: string | null;
         };
         /** ConvenioDetalhe */
         ConvenioDetalhe: {
@@ -1266,6 +1346,23 @@ export interface components {
             /** Pago */
             pago: string | null;
         };
+        /** Estatisticas */
+        Estatisticas: {
+            /** Maximo */
+            maximo: string;
+            /** Media */
+            media: string;
+            /** Mediana */
+            mediana: string;
+            /** Minimo */
+            minimo: string;
+            /** N */
+            n: number;
+            /** Q1 */
+            q1: string;
+            /** Q3 */
+            q3: string;
+        };
         /** EventoOut */
         EventoOut: {
             /** Acao */
@@ -1331,6 +1428,22 @@ export interface components {
             /** Ultima Sincronizacao */
             ultima_sincronizacao: string | null;
         };
+        /** Grupo */
+        Grupo: {
+            /** Alertas */
+            alertas: string[];
+            /** Amostra */
+            amostra: components["schemas"]["ItemAmostra"][];
+            estatisticas: components["schemas"]["Estatisticas"] | null;
+            /** Mantidos */
+            mantidos: number;
+            /** Suficiente */
+            suficiente: boolean;
+            /** Total */
+            total: number;
+            /** Unidade */
+            unidade: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1359,6 +1472,33 @@ export interface components {
             ultima_execucao: components["schemas"]["ExecucaoOut"] | null;
             /** Ultima Sincronizacao Sucesso */
             ultima_sincronizacao_sucesso: string | null;
+        };
+        /** ItemAmostra */
+        ItemAmostra: {
+            /** Descricao */
+            descricao: string;
+            /** Item */
+            item: number;
+            /** Modalidade */
+            modalidade: string | null;
+            /** Municipio Ibge */
+            municipio_ibge: string | null;
+            /** Numero Controle Pncp */
+            numero_controle_pncp: string;
+            /** Orgao */
+            orgao: string | null;
+            /** Outlier */
+            outlier: string | null;
+            /** Publicado Em */
+            publicado_em: string | null;
+            /** Quantidade */
+            quantidade: string | null;
+            /** Uf */
+            uf: string | null;
+            /** Unidade Original */
+            unidade_original: string | null;
+            /** Valor Unitario */
+            valor_unitario: string;
         };
         /** ItemIn */
         ItemIn: {
@@ -1583,6 +1723,21 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Pesquisa */
+        Pesquisa: {
+            /** Dados Ate */
+            dados_ate: string | null;
+            /** Grupos */
+            grupos: components["schemas"]["Grupo"][];
+            /** Metodologia */
+            metodologia: string;
+            /** Parametros */
+            parametros: {
+                [key: string]: unknown;
+            };
+            /** Ressalvas */
+            ressalvas: string[];
+        };
         /** PlanoIn */
         PlanoIn: {
             /** Documento Evidencia Id */
@@ -1694,6 +1849,12 @@ export interface components {
             ano?: number | null;
             /** Codigo Emenda */
             codigo_emenda?: string | null;
+            /** Data Final */
+            data_final?: string | null;
+            /** Data Inicial */
+            data_inicial?: string | null;
+            /** Municipio Ibge */
+            municipio_ibge?: string | null;
             /** Ufs */
             ufs?: string[] | null;
         };
@@ -2328,6 +2489,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BuscaOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    contratacoes_api_v1_contratacoes_get: {
+        parameters: {
+            query?: {
+                municipio_ibge?: string | null;
+                uf?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContratacaoOut"][];
                 };
             };
             /** @description Validation Error */
@@ -3312,6 +3506,78 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MembroOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pesquisar_api_v1_precos_pesquisa_get: {
+        parameters: {
+            query: {
+                termo: string;
+                unidade?: string | null;
+                uf?: string | null;
+                municipio_ibge?: string | null;
+                desde?: string | null;
+                ate?: string | null;
+                modalidade?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pesquisa"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportar_api_v1_precos_pesquisa_csv_get: {
+        parameters: {
+            query: {
+                termo: string;
+                unidade?: string | null;
+                uf?: string | null;
+                municipio_ibge?: string | null;
+                desde?: string | null;
+                ate?: string | null;
+                modalidade?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

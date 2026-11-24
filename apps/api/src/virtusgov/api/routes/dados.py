@@ -6,7 +6,7 @@ deduplicada na fila.
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, Query, Request, status
@@ -17,7 +17,7 @@ from virtusgov import audit
 from virtusgov.api.context import SessionInfo, auth, session_tx
 from virtusgov.api.errors import ApiError
 from virtusgov.api.schemas import Entrada
-from virtusgov.ingestion import cgu, ibge
+from virtusgov.ingestion import cgu, ibge, pncp
 from virtusgov.ingestion.ibge import normalize_name
 from virtusgov.queue import jobs
 
@@ -26,7 +26,11 @@ Sessao = Annotated[SessionInfo, Depends(auth())]
 AdminSessao = Annotated[SessionInfo, Depends(auth(platform_admin=True))]
 
 # Fontes com sincronização disponível nesta versão (tipo de job por código de fonte).
-JOB_POR_FONTE = {ibge.SOURCE_CODE: ibge.JOB_TYPE, cgu.SOURCE_CODE: cgu.JOB_TYPE}
+JOB_POR_FONTE = {
+    ibge.SOURCE_CODE: ibge.JOB_TYPE,
+    cgu.SOURCE_CODE: cgu.JOB_TYPE,
+    pncp.SOURCE_CODE: pncp.JOB_TYPE,
+}
 
 
 class ProvenienciaTerritorio(BaseModel):
@@ -80,6 +84,9 @@ class SincronizarIn(Entrada):
     )
     ano: Annotated[int | None, Field(ge=1990, le=2100)] = None
     codigo_emenda: Annotated[str | None, Field(pattern=r"^[0-9A-Za-z]{1,40}$")] = None
+    municipio_ibge: Annotated[str | None, Field(pattern=r"^[0-9]{7}$")] = None
+    data_inicial: date | None = None
+    data_final: date | None = None
 
 
 class SincronizacaoOut(BaseModel):
@@ -266,6 +273,16 @@ def sincronizar(
         payload: dict[str, object] = {"solicitado_por": str(info.user_id)}
         if body.ufs:
             payload["ufs"] = sorted(set(body.ufs))
+        if codigo == pncp.SOURCE_CODE:
+            if not (body.municipio_ibge and body.data_inicial and body.data_final):
+                raise ApiError(422, "Informe município IBGE e período para sincronizar o PNCP.")
+            if not 0 <= (body.data_final - body.data_inicial).days <= 31:
+                raise ApiError(422, "O período do PNCP deve ter no máximo 31 dias.")
+            payload.update(
+                municipio_ibge=body.municipio_ibge,
+                data_inicial=body.data_inicial.isoformat(),
+                data_final=body.data_final.isoformat(),
+            )
         if codigo == cgu.SOURCE_CODE:
             if body.ano is None:
                 raise ApiError(422, "Informe o ano para sincronizar emendas.")

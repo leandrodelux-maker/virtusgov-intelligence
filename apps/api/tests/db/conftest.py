@@ -142,6 +142,9 @@ def limpar_dados_publicos(admin_engine: Engine) -> None:
             "UPDATE core.organizations SET municipality_code_ibge = NULL",
             "DELETE FROM core.organization_municipalities",
             "DELETE FROM workspace.dossiers",  # dossiês de teste referenciam emendas
+            "DELETE FROM public_data.procurement_items",
+            "DELETE FROM public_data.procurement_notices",
+            "DELETE FROM public_data.procurement_modalities",
             "DELETE FROM public_data.agreement_matches",
             "DELETE FROM public_data.agreements",
             "DELETE FROM public_data.document_links",

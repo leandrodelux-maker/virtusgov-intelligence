@@ -1,6 +1,15 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 08 (backend) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | **206 aprovados**, 2 pulados por desenho (`externo`, executados à parte) |
+| Estatística de preços (`test_precos.py`, 5) | quartis/mediana em Decimal; outlier excluído com justificativa; amostra pequena sem exclusão e com alerta; amostra vazia; normalização de unidades/texto |
+| PNCP + preços (`test_pncp_precos.py`, 3; dados **sintéticos** + transporte simulado + PG real) | 204 tratado; item sigiloso sem valor; unidades `UN`/`Unidade` → unidade e `CX` → caixa; valores Decimal; pesquisa com grupos por unidade, outlier 9,90 excluído, amostra pequena alertada, sigiloso fora; CSV idêntico em duas exportações |
+| **Externo real PNCP** | aprovado (Goiânia, 03/11/2025, Dispensa, com itens) |
+| **Sincronização real no banco dev** | `succeeded`: 571 registros (Goiânia, 03/11/2025, todas as modalidades ativas) |
+
 ## Etapa 07 (backend) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

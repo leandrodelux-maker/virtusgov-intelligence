@@ -2,11 +2,11 @@
 
 import os
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import Connection
 
-from virtusgov.ingestion import cgu, cgu_convenios, core, ibge
+from virtusgov.ingestion import cgu, cgu_convenios, core, ibge, pncp
 from virtusgov.queue import jobs
 from virtusgov.queue.scheduler import Schedule
 from virtusgov.worker.__main__ import SCHEDULES, JobContext, register
@@ -64,6 +64,29 @@ def _cgu_convenios(ctx: JobContext) -> None:
             ctx.engine,
             client,
             codigo_ibge=str(ctx.job.payload["codigo_ibge"]),
+            job_id=ctx.job.id,
+            triggered_by=uuid.UUID(solicitante) if solicitante else None,
+            heartbeat=ctx.heartbeat,
+        )
+    finally:
+        client.close()
+
+
+@register(pncp.JOB_TYPE)
+def _pncp_contratacoes(ctx: JobContext) -> None:
+    with ctx.engine.connect() as conn:
+        fonte = core.get_fonte(conn, pncp.SOURCE_CODE)
+    client = pncp.build_client(fonte)
+    try:
+        p = ctx.job.payload
+        solicitante = p.get("solicitado_por")
+        pncp.sincronizar(
+            ctx.engine,
+            client,
+            municipio_ibge=str(p["municipio_ibge"]),
+            data_inicial=date.fromisoformat(p["data_inicial"]),
+            data_final=date.fromisoformat(p["data_final"]),
+            modalidades=[int(m) for m in p["modalidades"]] if p.get("modalidades") else None,
             job_id=ctx.job.id,
             triggered_by=uuid.UUID(solicitante) if solicitante else None,
             heartbeat=ctx.heartbeat,

@@ -224,6 +224,150 @@
         "title": "ConciliacaoIn",
         "type": "object"
       },
+      "ContratacaoOut": {
+        "properties": {
+          "ano": {
+            "title": "Ano",
+            "type": "integer"
+          },
+          "itens": {
+            "title": "Itens",
+            "type": "integer"
+          },
+          "modalidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidade"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "numero": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero"
+          },
+          "numero_controle_pncp": {
+            "title": "Numero Controle Pncp",
+            "type": "string"
+          },
+          "objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto"
+          },
+          "orgao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orgao"
+          },
+          "publicado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publicado Em"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "valor_estimado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Estimado"
+          },
+          "valor_homologado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Homologado"
+          }
+        },
+        "required": [
+          "numero_controle_pncp",
+          "ano",
+          "numero",
+          "orgao",
+          "municipio_ibge",
+          "uf",
+          "modalidade",
+          "situacao",
+          "objeto",
+          "valor_estimado",
+          "valor_homologado",
+          "publicado_em",
+          "itens"
+        ],
+        "title": "ContratacaoOut",
+        "type": "object"
+      },
       "ConvenioDetalhe": {
         "properties": {
           "coletado_em": {
@@ -1601,6 +1745,49 @@
         "title": "EmendasDaOrganizacao",
         "type": "object"
       },
+      "Estatisticas": {
+        "properties": {
+          "maximo": {
+            "title": "Maximo",
+            "type": "string"
+          },
+          "media": {
+            "title": "Media",
+            "type": "string"
+          },
+          "mediana": {
+            "title": "Mediana",
+            "type": "string"
+          },
+          "minimo": {
+            "title": "Minimo",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "q1": {
+            "title": "Q1",
+            "type": "string"
+          },
+          "q3": {
+            "title": "Q3",
+            "type": "string"
+          }
+        },
+        "required": [
+          "n",
+          "minimo",
+          "maximo",
+          "media",
+          "mediana",
+          "q1",
+          "q3"
+        ],
+        "title": "Estatisticas",
+        "type": "object"
+      },
       "EventoOut": {
         "properties": {
           "acao": {
@@ -1780,6 +1967,68 @@
         "title": "Fontes",
         "type": "object"
       },
+      "Grupo": {
+        "properties": {
+          "alertas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alertas",
+            "type": "array"
+          },
+          "amostra": {
+            "items": {
+              "$ref": "#/components/schemas/ItemAmostra"
+            },
+            "title": "Amostra",
+            "type": "array"
+          },
+          "estatisticas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Estatisticas"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mantidos": {
+            "title": "Mantidos",
+            "type": "integer"
+          },
+          "suficiente": {
+            "title": "Suficiente",
+            "type": "boolean"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade"
+          }
+        },
+        "required": [
+          "unidade",
+          "total",
+          "mantidos",
+          "suficiente",
+          "estatisticas",
+          "alertas",
+          "amostra"
+        ],
+        "title": "Grupo",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1883,6 +2132,131 @@
           "observacoes"
         ],
         "title": "IntegracaoOut",
+        "type": "object"
+      },
+      "ItemAmostra": {
+        "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "item": {
+            "title": "Item",
+            "type": "integer"
+          },
+          "modalidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modalidade"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "numero_controle_pncp": {
+            "title": "Numero Controle Pncp",
+            "type": "string"
+          },
+          "orgao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orgao"
+          },
+          "outlier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outlier"
+          },
+          "publicado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publicado Em"
+          },
+          "quantidade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantidade"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "unidade_original": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade Original"
+          },
+          "valor_unitario": {
+            "title": "Valor Unitario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "numero_controle_pncp",
+          "item",
+          "descricao",
+          "unidade_original",
+          "quantidade",
+          "valor_unitario",
+          "orgao",
+          "municipio_ibge",
+          "uf",
+          "modalidade",
+          "publicado_em",
+          "outlier"
+        ],
+        "title": "ItemAmostra",
         "type": "object"
       },
       "ItemIn": {
@@ -2570,6 +2944,54 @@
         "title": "PaginaEventos",
         "type": "object"
       },
+      "Pesquisa": {
+        "properties": {
+          "dados_ate": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dados Ate"
+          },
+          "grupos": {
+            "items": {
+              "$ref": "#/components/schemas/Grupo"
+            },
+            "title": "Grupos",
+            "type": "array"
+          },
+          "metodologia": {
+            "title": "Metodologia",
+            "type": "string"
+          },
+          "parametros": {
+            "additionalProperties": true,
+            "title": "Parametros",
+            "type": "object"
+          },
+          "ressalvas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ressalvas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parametros",
+          "metodologia",
+          "ressalvas",
+          "dados_ate",
+          "grupos"
+        ],
+        "title": "Pesquisa",
+        "type": "object"
+      },
       "PlanoIn": {
         "additionalProperties": false,
         "properties": {
@@ -2995,6 +3417,42 @@
               }
             ],
             "title": "Codigo Emenda"
+          },
+          "data_final": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Final"
+          },
+          "data_inicial": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Inicial"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{7}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
           },
           "ufs": {
             "anyOf": [
@@ -4059,6 +4517,89 @@
         "summary": "Alterar busca salva",
         "tags": [
           "buscas salvas"
+        ]
+      }
+    },
+    "/api/v1/contratacoes": {
+      "get": {
+        "operationId": "contratacoes_api_v1_contratacoes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{7}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Municipio Ibge"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContratacaoOut"
+                  },
+                  "title": "Response Contratacoes Api V1 Contratacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Contratações (PNCP)",
+        "tags": [
+          "compras e preços"
         ]
       }
     },
@@ -5782,6 +6323,293 @@
         "summary": "Alterar membro",
         "tags": [
           "organização"
+        ]
+      }
+    },
+    "/api/v1/precos/pesquisa": {
+      "get": {
+        "operationId": "pesquisar_api_v1_precos_pesquisa_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "termo",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 3,
+              "title": "Termo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unidade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unidade"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{7}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Municipio Ibge"
+            }
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ate"
+            }
+          },
+          {
+            "in": "query",
+            "name": "modalidade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 999,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Modalidade"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pesquisa"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pesquisa de preços (subsídio)",
+        "tags": [
+          "compras e preços"
+        ]
+      }
+    },
+    "/api/v1/precos/pesquisa.csv": {
+      "get": {
+        "operationId": "exportar_api_v1_precos_pesquisa_csv_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "termo",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 3,
+              "title": "Termo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "unidade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unidade"
+            }
+          },
+          {
+            "in": "query",
+            "name": "uf",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Uf"
+            }
+          },
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{7}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Municipio Ibge"
+            }
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ate",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ate"
+            }
+          },
+          {
+            "in": "query",
+            "name": "modalidade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 999,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Modalidade"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Exportar pesquisa de preços (CSV reproduzível)",
+        "tags": [
+          "compras e preços"
         ]
       }
     },

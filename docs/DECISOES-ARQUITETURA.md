@@ -54,3 +54,6 @@
 | E07-3 | 24/11/2026 | Sem CHECK de coerência de datas em dados oficiais; inconsistência sinalizada na API (`datas_inconsistentes`) | Dado da fonte é preservado, nunca descartado. |
 | E07-4 | 24/11/2026 | Identidade de convênio = (fonte, id externo); vínculo entre fontes só explícito (`agreement_matches`) | "Deduplicação entre fontes sem fusão indevida". |
 | E07-5 | 24/11/2026 | Nomes de modelos únicos no OpenAPI (teste impede `modulo__Modelo`) | Colisões geravam nomes instáveis consumidos pelo frontend. |
+| E08-1 | 24/11/2026 | Modalidades do PNCP sincronizadas da tabela de domínio oficial (`/pncp/v1/modalidades`) | Códigos não são fixados: a tabela mudou em 2026 (20 modalidades, inclusive internacionais). |
+| E08-2 | 24/11/2026 | HTTP 204 tratado como "sem conteúdo" no cliente comum | Comportamento real do PNCP para recorte sem resultados. |
+| E08-3 | 24/11/2026 | Banco de preços: grupos por unidade normalizada (nunca misturadas), IQR 1,5 com justificativa (≥ 4 valores), amostra < 3 insuficiente, CSV reproduzível (sem carimbo de "agora"; usa `dados_ate`) | Critérios de aceite da etapa 08 e transparência metodológica. |

@@ -180,6 +180,9 @@ class SourceClient:
                     continue
                 self._register(False)
                 raise FonteIndisponivel(f"fonte indisponível ({last_error})")
+            if status == 204:  # sem conteúdo (ex.: PNCP sem resultados no recorte)
+                self._register(True)
+                return None
             if not 200 <= status < 300:
                 self._register(True)
                 raise RespostaInvalida(f"resposta inesperada (HTTP {status})")
