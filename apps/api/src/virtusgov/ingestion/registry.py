@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from sqlalchemy import Connection
 
-from virtusgov.ingestion import cgu, core, ibge
+from virtusgov.ingestion import cgu, cgu_convenios, core, ibge
 from virtusgov.queue import jobs
 from virtusgov.queue.scheduler import Schedule
 from virtusgov.worker.__main__ import SCHEDULES, JobContext, register
@@ -45,6 +45,25 @@ def _cgu_emendas(ctx: JobContext) -> None:
             client,
             ano=int(ctx.job.payload["ano"]),
             codigo_emenda=ctx.job.payload.get("codigo_emenda"),
+            job_id=ctx.job.id,
+            triggered_by=uuid.UUID(solicitante) if solicitante else None,
+            heartbeat=ctx.heartbeat,
+        )
+    finally:
+        client.close()
+
+
+@register(cgu_convenios.JOB_TYPE)
+def _cgu_convenios(ctx: JobContext) -> None:
+    with ctx.engine.connect() as conn:
+        fonte = core.get_fonte(conn, cgu.SOURCE_CODE)
+    client = cgu.build_client(fonte, os.environ.get("CGU_API_KEY"))
+    try:
+        solicitante = ctx.job.payload.get("solicitado_por")
+        cgu_convenios.sincronizar_convenios(
+            ctx.engine,
+            client,
+            codigo_ibge=str(ctx.job.payload["codigo_ibge"]),
             job_id=ctx.job.id,
             triggered_by=uuid.UUID(solicitante) if solicitante else None,
             heartbeat=ctx.heartbeat,

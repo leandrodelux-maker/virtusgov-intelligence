@@ -176,6 +176,575 @@
         "title": "CodigoIn",
         "type": "object"
       },
+      "ConciliacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "documento_financeiro": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z]{10,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento Financeiro"
+          },
+          "lancamento_id": {
+            "format": "uuid",
+            "title": "Lancamento Id",
+            "type": "string"
+          },
+          "nota": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota"
+          },
+          "status": {
+            "enum": [
+              "conciliado",
+              "divergente"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lancamento_id",
+          "status"
+        ],
+        "title": "ConciliacaoIn",
+        "type": "object"
+      },
+      "ConvenioDetalhe": {
+        "properties": {
+          "coletado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          },
+          "convenente_documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Convenente Documento"
+          },
+          "convenente_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Convenente Nome"
+          },
+          "datas_inconsistentes": {
+            "title": "Datas Inconsistentes",
+            "type": "boolean"
+          },
+          "dias_para_fim_vigencia": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Para Fim Vigencia"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "funcao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funcao"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "id_externo": {
+            "title": "Id Externo",
+            "type": "string"
+          },
+          "marcos": {
+            "items": {
+              "$ref": "#/components/schemas/Marco"
+            },
+            "title": "Marcos",
+            "type": "array"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "numero": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero"
+          },
+          "objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto"
+          },
+          "observacao": {
+            "default": "Valor liberado refere-se a repasses da União registrados pela fonte; a execução local é acompanhada no dossiê da organização.",
+            "title": "Observacao",
+            "type": "string"
+          },
+          "orgao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orgao"
+          },
+          "processo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processo"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao"
+          },
+          "subfuncao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subfuncao"
+          },
+          "tipo_instrumento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Instrumento"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "ultima_liberacao_valor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultima Liberacao Valor"
+          },
+          "unidade_gestora": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unidade Gestora"
+          },
+          "valor_contrapartida": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Contrapartida"
+          },
+          "valor_liberado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Liberado"
+          },
+          "valor_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Total"
+          },
+          "vigencia_fim": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Fim"
+          },
+          "vigencia_inicio": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Inicio"
+          }
+        },
+        "required": [
+          "id",
+          "fonte",
+          "id_externo",
+          "numero",
+          "objeto",
+          "situacao",
+          "tipo_instrumento",
+          "convenente_documento",
+          "convenente_nome",
+          "municipio_ibge",
+          "uf",
+          "orgao",
+          "vigencia_inicio",
+          "vigencia_fim",
+          "dias_para_fim_vigencia",
+          "datas_inconsistentes",
+          "valor_total",
+          "valor_liberado",
+          "valor_contrapartida",
+          "coletado_em",
+          "processo",
+          "unidade_gestora",
+          "funcao",
+          "subfuncao",
+          "ultima_liberacao_valor",
+          "marcos"
+        ],
+        "title": "ConvenioDetalhe",
+        "type": "object"
+      },
+      "ConvenioOut": {
+        "properties": {
+          "coletado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          },
+          "convenente_documento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Convenente Documento"
+          },
+          "convenente_nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Convenente Nome"
+          },
+          "datas_inconsistentes": {
+            "title": "Datas Inconsistentes",
+            "type": "boolean"
+          },
+          "dias_para_fim_vigencia": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dias Para Fim Vigencia"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "id_externo": {
+            "title": "Id Externo",
+            "type": "string"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "numero": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numero"
+          },
+          "objeto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto"
+          },
+          "orgao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orgao"
+          },
+          "situacao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situacao"
+          },
+          "tipo_instrumento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tipo Instrumento"
+          },
+          "uf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uf"
+          },
+          "valor_contrapartida": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Contrapartida"
+          },
+          "valor_liberado": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Liberado"
+          },
+          "valor_total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Total"
+          },
+          "vigencia_fim": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Fim"
+          },
+          "vigencia_inicio": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Inicio"
+          }
+        },
+        "required": [
+          "id",
+          "fonte",
+          "id_externo",
+          "numero",
+          "objeto",
+          "situacao",
+          "tipo_instrumento",
+          "convenente_documento",
+          "convenente_nome",
+          "municipio_ibge",
+          "uf",
+          "orgao",
+          "vigencia_inicio",
+          "vigencia_fim",
+          "dias_para_fim_vigencia",
+          "datas_inconsistentes",
+          "valor_total",
+          "valor_liberado",
+          "valor_contrapartida",
+          "coletado_em"
+        ],
+        "title": "ConvenioOut",
+        "type": "object"
+      },
       "ConviteIn": {
         "additionalProperties": false,
         "properties": {
@@ -239,6 +808,20 @@
         "title": "ConviteOut",
         "type": "object"
       },
+      "Criado": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Criado",
+        "type": "object"
+      },
       "DadosPublicos": {
         "properties": {
           "documentos_financeiros": {
@@ -267,7 +850,57 @@
         "title": "DadosPublicos",
         "type": "object"
       },
-      "DocumentoOut": {
+      "DocumentoDossieOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "retencao_ate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retencao Ate"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          },
+          "versao_atual": {
+            "title": "Versao Atual",
+            "type": "integer"
+          },
+          "versoes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VersaoOut"
+            },
+            "title": "Versoes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "titulo",
+          "versao_atual",
+          "retencao_ate"
+        ],
+        "title": "DocumentoDossieOut",
+        "type": "object"
+      },
+      "DocumentoFinanceiroOut": {
         "properties": {
           "acao": {
             "anyOf": [
@@ -371,7 +1004,7 @@
             "title": "Processo"
           },
           "proveniencia": {
-            "$ref": "#/components/schemas/virtusgov__api__routes__emendas__Proveniencia"
+            "$ref": "#/components/schemas/ProvenienciaFinanceira"
           },
           "unidade_gestora": {
             "anyOf": [
@@ -412,7 +1045,243 @@
           "link_oficial",
           "proveniencia"
         ],
-        "title": "DocumentoOut",
+        "title": "DocumentoFinanceiroOut",
+        "type": "object"
+      },
+      "DocumentoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "retencao_ate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retencao Ate"
+          },
+          "tipo": {
+            "enum": [
+              "proposta",
+              "plano_trabalho",
+              "parecer",
+              "portaria",
+              "cib",
+              "extrato_bancario",
+              "comprovante",
+              "contrato",
+              "relatorio",
+              "norma",
+              "outro"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "titulo": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "titulo"
+        ],
+        "title": "DocumentoIn",
+        "type": "object"
+      },
+      "DossieIn": {
+        "additionalProperties": false,
+        "properties": {
+          "ano": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 1990.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano"
+          },
+          "cnpj_favorecido": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{14}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj Favorecido"
+          },
+          "emenda_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emenda Id"
+          },
+          "titulo": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "titulo"
+        ],
+        "title": "DossieIn",
+        "type": "object"
+      },
+      "DossieOut": {
+        "properties": {
+          "ano": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ano"
+          },
+          "cnpj_favorecido": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj Favorecido"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "emenda_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emenda Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "emenda_id",
+          "ano",
+          "cnpj_favorecido",
+          "status",
+          "criado_em"
+        ],
+        "title": "DossieOut",
+        "type": "object"
+      },
+      "ElegibilidadeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "despesa": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Despesa",
+            "type": "string"
+          },
+          "documento_evidencia_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento Evidencia Id"
+          },
+          "elemento": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elemento"
+          },
+          "justificativa": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "title": "Justificativa",
+            "type": "string"
+          },
+          "referencia": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencia"
+          },
+          "status": {
+            "enum": [
+              "confirmado_documentalmente",
+              "condicionado",
+              "incompativel",
+              "nao_verificado"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "despesa",
+          "status",
+          "justificativa"
+        ],
+        "title": "ElegibilidadeIn",
         "type": "object"
       },
       "EmendaDetalhe": {
@@ -438,7 +1307,7 @@
           },
           "documentos": {
             "items": {
-              "$ref": "#/components/schemas/DocumentoOut"
+              "$ref": "#/components/schemas/DocumentoFinanceiroOut"
             },
             "title": "Documentos",
             "type": "array"
@@ -482,7 +1351,7 @@
             "title": "Numero"
           },
           "proveniencia": {
-            "$ref": "#/components/schemas/virtusgov__api__routes__emendas__Proveniencia"
+            "$ref": "#/components/schemas/ProvenienciaFinanceira"
           },
           "saldo": {
             "$ref": "#/components/schemas/Saldo"
@@ -606,7 +1475,7 @@
             "title": "Numero"
           },
           "proveniencia": {
-            "$ref": "#/components/schemas/virtusgov__api__routes__emendas__Proveniencia"
+            "$ref": "#/components/schemas/ProvenienciaFinanceira"
           },
           "subfuncao": {
             "anyOf": [
@@ -1016,6 +1885,151 @@
         "title": "IntegracaoOut",
         "type": "object"
       },
+      "ItemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "descricao": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "elemento": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]([.][0-9]{1,2}){0,4}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elemento"
+          },
+          "valor_autorizado": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor Autorizado"
+          }
+        },
+        "required": [
+          "descricao"
+        ],
+        "title": "ItemIn",
+        "type": "object"
+      },
+      "ItemMatriz": {
+        "properties": {
+          "despesa": {
+            "title": "Despesa",
+            "type": "string"
+          },
+          "elemento": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elemento"
+          },
+          "justificativa": {
+            "title": "Justificativa",
+            "type": "string"
+          },
+          "revisado_em": {
+            "format": "date-time",
+            "title": "Revisado Em",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tem_evidencia": {
+            "title": "Tem Evidencia",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "despesa",
+          "elemento",
+          "status",
+          "justificativa",
+          "tem_evidencia",
+          "revisado_em"
+        ],
+        "title": "ItemMatriz",
+        "type": "object"
+      },
+      "LancamentoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "format": "date",
+            "title": "Data",
+            "type": "string"
+          },
+          "descricao": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "documento_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento Id"
+          },
+          "tipo": {
+            "enum": [
+              "credito",
+              "debito"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor"
+          }
+        },
+        "required": [
+          "data",
+          "descricao",
+          "tipo",
+          "valor"
+        ],
+        "title": "LancamentoIn",
+        "type": "object"
+      },
       "LoginIn": {
         "additionalProperties": false,
         "properties": {
@@ -1036,6 +2050,25 @@
           "senha"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "Marco": {
+        "properties": {
+          "data": {
+            "format": "date",
+            "title": "Data",
+            "type": "string"
+          },
+          "evento": {
+            "title": "Evento",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evento",
+          "data"
+        ],
+        "title": "Marco",
         "type": "object"
       },
       "MembroOut": {
@@ -1131,6 +2164,46 @@
         "title": "Mensagem",
         "type": "object"
       },
+      "MetaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "descricao": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "indicador": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indicador"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta"
+          }
+        },
+        "required": [
+          "descricao"
+        ],
+        "title": "MetaIn",
+        "type": "object"
+      },
       "MfaConfiguracaoOut": {
         "additionalProperties": false,
         "properties": {
@@ -1172,7 +2245,7 @@
             "type": "string"
           },
           "proveniencia": {
-            "$ref": "#/components/schemas/virtusgov__api__routes__dados__Proveniencia"
+            "$ref": "#/components/schemas/ProvenienciaTerritorio"
           },
           "regiao_imediata": {
             "anyOf": [
@@ -1239,6 +2312,66 @@
           "uf"
         ],
         "title": "MunicipioRef",
+        "type": "object"
+      },
+      "NovaOrganizacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{14}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{7}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "nome": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Nome",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "prefeitura",
+              "fundo",
+              "secretaria",
+              "camara",
+              "consorcio",
+              "outro"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo",
+          "slug"
+        ],
+        "title": "NovaOrganizacaoIn",
         "type": "object"
       },
       "OrganizacaoOut": {
@@ -1437,6 +2570,177 @@
         "title": "PaginaEventos",
         "type": "object"
       },
+      "PlanoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "documento_evidencia_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documento Evidencia Id"
+          },
+          "estrategias": {
+            "anyOf": [
+              {
+                "maxLength": 8000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estrategias"
+          },
+          "objeto": {
+            "maxLength": 4000,
+            "minLength": 3,
+            "title": "Objeto",
+            "type": "string"
+          },
+          "status_aprovacao": {
+            "default": "nao_informado",
+            "enum": [
+              "nao_informado",
+              "em_elaboracao",
+              "submetido",
+              "aprovado",
+              "rejeitado"
+            ],
+            "title": "Status Aprovacao",
+            "type": "string"
+          },
+          "vigencia_fim": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Fim"
+          },
+          "vigencia_inicio": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigencia Inicio"
+          }
+        },
+        "required": [
+          "objeto"
+        ],
+        "title": "PlanoIn",
+        "type": "object"
+      },
+      "ProvenienciaFinanceira": {
+        "properties": {
+          "coletado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          },
+          "fonte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fonte"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          }
+        },
+        "required": [
+          "fonte",
+          "coletado_em",
+          "versao"
+        ],
+        "title": "ProvenienciaFinanceira",
+        "type": "object"
+      },
+      "ProvenienciaTerritorio": {
+        "properties": {
+          "coletado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coletado Em"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "versao": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versao"
+          }
+        },
+        "required": [
+          "fonte",
+          "url",
+          "coletado_em",
+          "versao"
+        ],
+        "title": "ProvenienciaTerritorio",
+        "type": "object"
+      },
       "RecuperacaoIn": {
         "additionalProperties": false,
         "properties": {
@@ -1473,6 +2777,51 @@
           "nova_senha"
         ],
         "title": "RedefinicaoIn",
+        "type": "object"
+      },
+      "Relatorio": {
+        "properties": {
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentoDossieOut"
+            },
+            "title": "Documentos",
+            "type": "array"
+          },
+          "dossie": {
+            "$ref": "#/components/schemas/DossieOut"
+          },
+          "matriz": {
+            "items": {
+              "$ref": "#/components/schemas/ItemMatriz"
+            },
+            "title": "Matriz",
+            "type": "array"
+          },
+          "plano_status": {
+            "title": "Plano Status",
+            "type": "string"
+          },
+          "ressalvas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ressalvas",
+            "type": "array"
+          },
+          "valores": {
+            "$ref": "#/components/schemas/Valores"
+          }
+        },
+        "required": [
+          "dossie",
+          "plano_status",
+          "documentos",
+          "matriz",
+          "valores",
+          "ressalvas"
+        ],
+        "title": "Relatorio",
         "type": "object"
       },
       "Saldo": {
@@ -1685,6 +3034,21 @@
         "title": "StatusUsuarioIn",
         "type": "object"
       },
+      "TrocaOrganizacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "organizacao_id": {
+            "format": "uuid",
+            "title": "Organizacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organizacao_id"
+        ],
+        "title": "TrocaOrganizacaoIn",
+        "type": "object"
+      },
       "TrocaSenhaIn": {
         "additionalProperties": false,
         "properties": {
@@ -1780,6 +3144,67 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "Valores": {
+        "properties": {
+          "creditos_conciliados": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creditos Conciliados"
+          },
+          "creditos_registrados": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creditos Registrados"
+          },
+          "debitos_registrados": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debitos Registrados"
+          },
+          "observacao": {
+            "default": "Valores independentes: pagamento federal (CGU), créditos conciliados e lançamentos locais não são somados nem usados para inferir saldo.",
+            "title": "Observacao",
+            "type": "string"
+          },
+          "pagamento_federal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pagamento Federal"
+          }
+        },
+        "required": [
+          "pagamento_federal",
+          "creditos_conciliados",
+          "creditos_registrados",
+          "debitos_registrados"
+        ],
+        "title": "Valores",
         "type": "object"
       },
       "ValoresCgu": {
@@ -1913,6 +3338,45 @@
         "title": "ValoresPorFase",
         "type": "object"
       },
+      "VersaoOut": {
+        "properties": {
+          "enviado_em": {
+            "format": "date-time",
+            "title": "Enviado Em",
+            "type": "string"
+          },
+          "nome_original": {
+            "title": "Nome Original",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "tamanho_bytes": {
+            "title": "Tamanho Bytes",
+            "type": "integer"
+          },
+          "tipo_mime": {
+            "title": "Tipo Mime",
+            "type": "string"
+          },
+          "versao": {
+            "title": "Versao",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "versao",
+          "nome_original",
+          "tipo_mime",
+          "tamanho_bytes",
+          "sha256",
+          "enviado_em"
+        ],
+        "title": "VersaoOut",
+        "type": "object"
+      },
       "VisaoGeral": {
         "properties": {
           "dados_publicos": {
@@ -1942,176 +3406,6 @@
           "emendas_da_organizacao"
         ],
         "title": "VisaoGeral",
-        "type": "object"
-      },
-      "virtusgov__api__routes__admin__OrganizacaoIn": {
-        "additionalProperties": false,
-        "properties": {
-          "cnpj": {
-            "anyOf": [
-              {
-                "pattern": "^[0-9]{14}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cnpj"
-          },
-          "municipio_ibge": {
-            "anyOf": [
-              {
-                "pattern": "^[0-9]{7}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Municipio Ibge"
-          },
-          "nome": {
-            "maxLength": 200,
-            "minLength": 3,
-            "title": "Nome",
-            "type": "string"
-          },
-          "slug": {
-            "maxLength": 80,
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-            "title": "Slug",
-            "type": "string"
-          },
-          "tipo": {
-            "enum": [
-              "prefeitura",
-              "fundo",
-              "secretaria",
-              "camara",
-              "consorcio",
-              "outro"
-            ],
-            "title": "Tipo",
-            "type": "string"
-          }
-        },
-        "required": [
-          "nome",
-          "tipo",
-          "slug"
-        ],
-        "title": "OrganizacaoIn",
-        "type": "object"
-      },
-      "virtusgov__api__routes__auth__OrganizacaoIn": {
-        "additionalProperties": false,
-        "properties": {
-          "organizacao_id": {
-            "format": "uuid",
-            "title": "Organizacao Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "organizacao_id"
-        ],
-        "title": "OrganizacaoIn",
-        "type": "object"
-      },
-      "virtusgov__api__routes__dados__Proveniencia": {
-        "properties": {
-          "coletado_em": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Coletado Em"
-          },
-          "fonte": {
-            "title": "Fonte",
-            "type": "string"
-          },
-          "url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Url"
-          },
-          "versao": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Versao"
-          }
-        },
-        "required": [
-          "fonte",
-          "url",
-          "coletado_em",
-          "versao"
-        ],
-        "title": "Proveniencia",
-        "type": "object"
-      },
-      "virtusgov__api__routes__emendas__Proveniencia": {
-        "properties": {
-          "coletado_em": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Coletado Em"
-          },
-          "fonte": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fonte"
-          },
-          "versao": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Versao"
-          }
-        },
-        "required": [
-          "fonte",
-          "coletado_em",
-          "versao"
-        ],
-        "title": "Proveniencia",
         "type": "object"
       }
     }
@@ -2152,7 +3446,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/virtusgov__api__routes__admin__OrganizacaoIn"
+                "$ref": "#/components/schemas/NovaOrganizacaoIn"
               }
             }
           },
@@ -2768,6 +4062,159 @@
         ]
       }
     },
+    "/api/v1/convenios": {
+      "get": {
+        "operationId": "listar_api_v1_convenios_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "municipio_ibge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{7}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Municipio Ibge"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cnpj",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{14}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cnpj"
+            }
+          },
+          {
+            "in": "query",
+            "name": "situacao",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Situacao"
+            }
+          },
+          {
+            "in": "query",
+            "name": "vigentes",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Vigentes",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConvenioOut"
+                  },
+                  "title": "Response Listar Api V1 Convenios Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Convênios e instrumentos",
+        "tags": [
+          "convênios"
+        ]
+      }
+    },
+    "/api/v1/convenios/{convenio_id}": {
+      "get": {
+        "operationId": "detalhar_api_v1_convenios__convenio_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "convenio_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Convenio Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConvenioDetalhe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detalhe do convênio",
+        "tags": [
+          "convênios"
+        ]
+      }
+    },
     "/api/v1/convites/aceitar": {
       "post": {
         "operationId": "aceitar_convite_api_v1_convites_aceitar_post",
@@ -2829,7 +4276,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentoOut"
+                  "$ref": "#/components/schemas/DocumentoFinanceiroOut"
                 }
               }
             },
@@ -2849,6 +4296,650 @@
         "summary": "Documento financeiro (empenho, liquidação ou pagamento)",
         "tags": [
           "emendas"
+        ]
+      }
+    },
+    "/api/v1/dossies": {
+      "get": {
+        "operationId": "listar_dossies_api_v1_dossies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DossieOut"
+                  },
+                  "title": "Response Listar Dossies Api V1 Dossies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar dossiês",
+        "tags": [
+          "dossiês"
+        ]
+      },
+      "post": {
+        "operationId": "criar_dossie_api_v1_dossies_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DossieIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DossieOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Criar dossiê",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}": {
+      "get": {
+        "operationId": "obter_dossie_api_v1_dossies__dossie_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Relatorio"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dossiê completo",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/conciliacoes": {
+      "post": {
+        "operationId": "conciliar_api_v1_dossies__dossie_id__conciliacoes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConciliacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Criado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Conciliar lançamento (manual)",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/documentos": {
+      "post": {
+        "operationId": "criar_documento_api_v1_dossies__dossie_id__documentos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentoDossieOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registrar documento",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/documentos/{documento_id}/versoes": {
+      "post": {
+        "operationId": "enviar_versao_api_v1_dossies__dossie_id__documentos__documento_id__versoes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "documento_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Documento Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nome",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Nome",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Enviar nova versão (corpo binário)",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/documentos/{documento_id}/versoes/{versao}/arquivo": {
+      "get": {
+        "operationId": "baixar_versao_api_v1_dossies__dossie_id__documentos__documento_id__versoes__versao__arquivo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "documento_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Documento Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "versao",
+            "required": true,
+            "schema": {
+              "title": "Versao",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Baixar versão (autorizado)",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/elegibilidade": {
+      "post": {
+        "operationId": "revisar_elegibilidade_api_v1_dossies__dossie_id__elegibilidade_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElegibilidadeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Criado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registrar revisão de elegibilidade",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/lancamentos": {
+      "post": {
+        "operationId": "lancar_api_v1_dossies__dossie_id__lancamentos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LancamentoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Criado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registrar lançamento local",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/plano": {
+      "put": {
+        "operationId": "salvar_plano_api_v1_dossies__dossie_id__plano_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Criado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Registrar plano de trabalho",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/plano/itens": {
+      "post": {
+        "operationId": "adicionar_item_api_v1_dossies__dossie_id__plano_itens_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Criado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Adicionar elemento de despesa",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/plano/metas": {
+      "post": {
+        "operationId": "adicionar_meta_api_v1_dossies__dossie_id__plano_metas_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Criado"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Adicionar meta",
+        "tags": [
+          "dossiês"
+        ]
+      }
+    },
+    "/api/v1/dossies/{dossie_id}/relatorio.csv": {
+      "get": {
+        "operationId": "relatorio_csv_api_v1_dossies__dossie_id__relatorio_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dossie_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dossie Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Relatório com ressalvas (CSV)",
+        "tags": [
+          "dossiês"
         ]
       }
     },
@@ -3769,7 +5860,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/virtusgov__api__routes__auth__OrganizacaoIn"
+                "$ref": "#/components/schemas/TrocaOrganizacaoIn"
               }
             }
           },

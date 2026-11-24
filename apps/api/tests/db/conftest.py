@@ -135,16 +135,15 @@ def admin_engine(migrated: dict[str, URL]) -> Iterator[Engine]:
     engine.dispose()
 
 
-# Cenário A/B compartilhado pelos testes de API (fixture `cenario`).
-from tests.db.cenarios import cenario  # noqa: E402, F401
-
-
 def limpar_dados_publicos(admin_engine: Engine) -> None:
     """Remove dados públicos de testes anteriores respeitando as dependências (FKs)."""
     with admin_engine.begin() as c:
         for stmt in (
             "UPDATE core.organizations SET municipality_code_ibge = NULL",
             "DELETE FROM core.organization_municipalities",
+            "DELETE FROM workspace.dossiers",  # dossiês de teste referenciam emendas
+            "DELETE FROM public_data.agreement_matches",
+            "DELETE FROM public_data.agreements",
             "DELETE FROM public_data.document_links",
             "DELETE FROM public_data.amendment_documents",
             "DELETE FROM public_data.amendments",
@@ -157,3 +156,8 @@ def limpar_dados_publicos(admin_engine: Engine) -> None:
             "DELETE FROM ingestion.checkpoints",
         ):
             c.execute(text(stmt))
+
+
+# Cenário A/B compartilhado pelos testes de API (fixture `cenario`).
+from tests.db.cenarios import cenario  # noqa: E402, F401
+from tests.db.test_api_emendas import com_piloto  # noqa: E402, F401

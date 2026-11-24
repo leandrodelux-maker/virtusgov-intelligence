@@ -34,3 +34,6 @@ next-env.d.ts
 *.tsbuildinfo
 .mypy_cache/
 .ruff_cache/
+
+# Arquivos privados de desenvolvimento (STORAGE_ROOT padrão)
+.dados/

@@ -32,3 +32,20 @@ Respostas de erro documentadas: 400, 401 e 500.
 
 ## Caso piloto (fixture com proveniência "resposta fornecida pelo usuário")
 Documento `257001000012025OB070620` (FONTES.md): pagamento em 04/12/2025, R$ 227.282,00, emenda 71100002 (Bancada de Goiás), proposta 36000706769202500, processo 25000209909202519, ação 2E89, favorecido FMS Moiporá, CNPJ 11804208000180. Não é dado em tempo real. O plano de trabalho não foi fornecido.
+
+## Convênios (etapa 07)
+| Método e caminho | Parâmetros (documentados) | Resposta 200 |
+|---|---|---|
+| `GET /api-de-dados/convenios` | `pagina` (**obrigatório**), `codigoIBGE`, `uf`, `convenente`, `tipoConvenente`, `numero`, `situacao` (código), `tipoInstrumento` (código), datas de referência, de vigência e de liberação (DD/MM/AAAA), faixas de valor | array de `ConvenioDTO` |
+| `GET /api-de-dados/convenios/id` | `id` (**obrigatório**) | `ConvenioDTO` |
+
+Descrição oficial do endpoint: *"Filtros mínimos: Página (padrão = 1); Período de no máximo 1 dia"*. **A confirmar com chamada real:** se a consulta por `codigoIBGE` sem período é aceita. Hoje o conector consulta por `codigoIBGE` e itera `pagina` até receber uma página vazia.
+
+**ConvenioDTO:** `id` (int), datas no formato `date` (ISO): `dataReferencia`, `dataInicioVigencia`, `dataFinalVigencia`, `dataPublicacao`, `dataUltimaLiberacao`, `dataConclusao`. Também: `dimConvenio {codigo, objeto, numero}`, `situacao`, `convenente {cpfFormatado, cnpjFormatado, nome, tipo, …}`, `municipioConvenente {codigoIBGE, nomeIBGE, uf {sigla, nome}}`, `orgao {codigoSIAFI, nome, …}`, `unidadeGestora {codigo, nome, …}`, `subfuncao {descricaoSubfuncap, funcao {descricaoFuncao}}` (com a grafia oficial), `tipoInstrumento {descricao}` e `numeroProcesso`. Os campos `valor`, `valorLiberado`, `valorContrapartida` e `valorDaUltimaLiberacao` são do tipo **`number`**: o cliente os lê como `Decimal`, nunca como float.
+
+**Regras do conector:**
+- O documento do convenente só é armazenado quando é CNPJ (14 dígitos). **CPF, mesmo mascarado, nunca é guardado** (LGPD).
+- Datas incoerentes da fonte são preservadas e sinalizadas (`datas_inconsistentes`).
+- A identidade é `(fonte, id externo)`: registros de fontes diferentes nunca são fundidos.
+
+**Transferegov:** a API oficial ainda não foi verificada. A fonte continua `nao_verificado` no catálogo, sem conector.

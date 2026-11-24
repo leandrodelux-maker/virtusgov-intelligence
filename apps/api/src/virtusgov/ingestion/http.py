@@ -11,6 +11,7 @@ import random
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from decimal import Decimal
 from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urljoin
@@ -183,7 +184,7 @@ class SourceClient:
                 self._register(True)
                 raise RespostaInvalida(f"resposta inesperada (HTTP {status})")
             try:
-                data = json.loads(body)
+                data = json.loads(body, parse_float=Decimal)  # nunca float para valores
             except ValueError as exc:
                 raise RespostaInvalida("resposta não é JSON válido") from exc
             self._register(True)

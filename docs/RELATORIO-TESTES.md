@@ -1,6 +1,15 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Etapa 07 (backend) — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| Suíte Python | **197 aprovados**, 1 pulado por desenho (`externo`) |
+| Cliente HTTP | números JSON decimais → `Decimal` (0,1 + 0,2 = 0,3) |
+| Convênios (`test_convenios.py`, 3; fixture **sintética** rotulada + transporte simulado + PG real) | valores `number` → Decimal 2 casas; datas ISO; repetido entre páginas gravado 1 vez; **CPF mascarado não armazenado** (defeito encontrado e corrigido); datas incoerentes preservadas e sinalizadas; mesmo id externo em fontes diferentes não é fundido; API com filtro de vigência, prazo em dias (fuso de Brasília) e marcos ordenados; 401 sem sessão |
+| Contrato | nomes de esquema únicos (novo teste); frontend ajustado; `pnpm typecheck/lint/build` aprovados |
+| Integração real CGU (convênios) | **não executada** — sem chave (P2) |
+
 ## Etapa 05 (interface) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

@@ -25,7 +25,7 @@ def _rid(request: Request) -> str | None:
     return rid
 
 
-class OrganizacaoIn(Entrada):
+class NovaOrganizacaoIn(Entrada):
     nome: Annotated[str, Field(min_length=3, max_length=200)]
     tipo: TipoOrganizacao
     slug: Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=80)]
@@ -78,7 +78,7 @@ def listar(request: Request, info: AdminSession) -> list[OrganizacaoOut]:
     status_code=status.HTTP_201_CREATED,
     summary="Cadastrar organização",
 )
-def criar(body: OrganizacaoIn, request: Request, info: AdminSession) -> OrganizacaoOut:
+def criar(body: NovaOrganizacaoIn, request: Request, info: AdminSession) -> OrganizacaoOut:
     try:
         with session_tx(request, info, platform_admin=True) as conn:
             row = conn.execute(

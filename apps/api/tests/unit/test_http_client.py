@@ -152,3 +152,15 @@ def test_retry_after_em_data_http_e_limitado() -> None:
     assert http.parse_retry_after("99999") == http.MAX_RETRY_AFTER
     assert http.parse_retry_after("lixo") is None
     assert http.parse_retry_after("Wed, 21 Oct 2015 07:28:00 GMT") == 0
+
+
+def test_numeros_decimais_viram_decimal_sem_float() -> None:
+    from decimal import Decimal
+
+    client, _ = make_client(
+        lambda req: httpx2.Response(200, content=b'{"valor": 227282.10, "qtd": 3, "x": 0.1}')
+    )
+    data = client.get_json("/x")
+    assert data["valor"] == Decimal("227282.10") and isinstance(data["valor"], Decimal)
+    assert data["qtd"] == 3 and isinstance(data["qtd"], int)
+    assert data["x"] + Decimal("0.2") == Decimal("0.3")

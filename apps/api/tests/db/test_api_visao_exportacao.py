@@ -5,10 +5,10 @@ import uuid
 from sqlalchemy import text
 
 from tests.db.cenarios import Cenario, entrar
-from tests.db.test_api_emendas import CNPJ_FMS, com_piloto  # noqa: F401 — fixture
+from tests.db.test_api_emendas import CNPJ_FMS
 
 
-def test_visao_geral_com_cnpj_da_organizacao(com_piloto: Cenario) -> None:  # noqa: F811
+def test_visao_geral_com_cnpj_da_organizacao(com_piloto: Cenario) -> None:
     with com_piloto.admin_engine.begin() as c:
         c.execute(
             text("UPDATE core.organizations SET cnpj = :c WHERE id = :o"),
@@ -41,7 +41,7 @@ def test_visao_geral_com_cnpj_da_organizacao(com_piloto: Cenario) -> None:  # no
     assert v["fontes"]["total"] == 12
 
 
-def test_visao_geral_sem_cnpj_e_honesta(com_piloto: Cenario) -> None:  # noqa: F811
+def test_visao_geral_sem_cnpj_e_honesta(com_piloto: Cenario) -> None:
     client = com_piloto.client()
     entrar(client, com_piloto.admin_b.email)
     org = client.get("/api/v1/visao-geral").json()["emendas_da_organizacao"]
@@ -49,7 +49,7 @@ def test_visao_geral_sem_cnpj_e_honesta(com_piloto: Cenario) -> None:  # noqa: F
     assert org["pago"] is None
 
 
-def test_exportacao_csv_protegida_e_em_pt_br(com_piloto: Cenario) -> None:  # noqa: F811
+def test_exportacao_csv_protegida_e_em_pt_br(com_piloto: Cenario) -> None:
     with com_piloto.admin_engine.begin() as c:
         c.execute(
             text(

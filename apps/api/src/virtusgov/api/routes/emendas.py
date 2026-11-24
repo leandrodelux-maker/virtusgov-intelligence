@@ -30,7 +30,7 @@ NOTA_SALDO = (
 )
 
 
-class Proveniencia(BaseModel):
+class ProvenienciaFinanceira(BaseModel):
     fonte: str | None
     coletado_em: datetime | None
     versao: int | None
@@ -68,7 +68,7 @@ class EmendaResumo(BaseModel):
     subfuncao: str | None
     valores_cgu: ValoresCgu
     valores_do_favorecido: ValoresPorFase | None
-    proveniencia: Proveniencia
+    proveniencia: ProvenienciaFinanceira
 
 
 class PaginaEmendas(BaseModel):
@@ -76,7 +76,7 @@ class PaginaEmendas(BaseModel):
     next_cursor: str | None
 
 
-class DocumentoOut(BaseModel):
+class DocumentoFinanceiroOut(BaseModel):
     codigo: str
     codigo_resumido: str | None
     fase: str
@@ -90,7 +90,7 @@ class DocumentoOut(BaseModel):
     unidade_gestora: str | None
     detalhe_disponivel: bool
     link_oficial: str | None
-    proveniencia: Proveniencia
+    proveniencia: ProvenienciaFinanceira
 
 
 class Saldo(BaseModel):
@@ -100,13 +100,13 @@ class Saldo(BaseModel):
 
 
 class EmendaDetalhe(EmendaResumo):
-    documentos: list[DocumentoOut]
+    documentos: list[DocumentoFinanceiroOut]
     valores_por_fase: ValoresPorFase
     saldo: Saldo
 
 
-def _prov(r: Row[Any]) -> Proveniencia:
-    return Proveniencia(fonte=r.fonte, coletado_em=r.fetched_at, versao=r.version)
+def _prov(r: Row[Any]) -> ProvenienciaFinanceira:
+    return ProvenienciaFinanceira(fonte=r.fonte, coletado_em=r.fetched_at, versao=r.version)
 
 
 _EMENDA_SQL = """
@@ -299,9 +299,9 @@ def exportar_emendas(
     )
 
 
-def _documento(r: Row[Any]) -> DocumentoOut:
+def _documento(r: Row[Any]) -> DocumentoFinanceiroOut:
     fase = r.phase or r.link_phase
-    return DocumentoOut(
+    return DocumentoFinanceiroOut(
         codigo=r.document_code,
         codigo_resumido=r.short_code,
         fase=fase,
@@ -356,12 +356,12 @@ def detalhar_emenda(emenda_id: uuid.UUID, request: Request, info: Sessao) -> Eme
 
 @router.get(
     "/documentos-financeiros/{codigo}",
-    response_model=DocumentoOut,
+    response_model=DocumentoFinanceiroOut,
     summary="Documento financeiro (empenho, liquidação ou pagamento)",
 )
 def obter_documento(
     codigo: Annotated[str, Path(pattern=r"^[0-9A-Za-z]{10,40}$")], request: Request, info: Sessao
-) -> DocumentoOut:
+) -> DocumentoFinanceiroOut:
     with session_tx(request, info) as conn:
         r = conn.execute(
             text(

@@ -245,6 +245,40 @@ export interface paths {
         patch: operations["alterar_api_v1_buscas_salvas__busca_id__patch"];
         trace?: never;
     };
+    "/api/v1/convenios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Convênios e instrumentos */
+        get: operations["listar_api_v1_convenios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/convenios/{convenio_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalhe do convênio */
+        get: operations["detalhar_api_v1_convenios__convenio_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/convites/aceitar": {
         parameters: {
             query?: never;
@@ -271,6 +305,211 @@ export interface paths {
         };
         /** Documento financeiro (empenho, liquidação ou pagamento) */
         get: operations["obter_documento_api_v1_documentos_financeiros__codigo__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar dossiês */
+        get: operations["listar_dossies_api_v1_dossies_get"];
+        put?: never;
+        /** Criar dossiê */
+        post: operations["criar_dossie_api_v1_dossies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dossiê completo */
+        get: operations["obter_dossie_api_v1_dossies__dossie_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/conciliacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conciliar lançamento (manual) */
+        post: operations["conciliar_api_v1_dossies__dossie_id__conciliacoes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/documentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar documento */
+        post: operations["criar_documento_api_v1_dossies__dossie_id__documentos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/documentos/{documento_id}/versoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enviar nova versão (corpo binário) */
+        post: operations["enviar_versao_api_v1_dossies__dossie_id__documentos__documento_id__versoes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/documentos/{documento_id}/versoes/{versao}/arquivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baixar versão (autorizado) */
+        get: operations["baixar_versao_api_v1_dossies__dossie_id__documentos__documento_id__versoes__versao__arquivo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/elegibilidade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar revisão de elegibilidade */
+        post: operations["revisar_elegibilidade_api_v1_dossies__dossie_id__elegibilidade_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/lancamentos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar lançamento local */
+        post: operations["lancar_api_v1_dossies__dossie_id__lancamentos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/plano": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Registrar plano de trabalho */
+        put: operations["salvar_plano_api_v1_dossies__dossie_id__plano_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/plano/itens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adicionar elemento de despesa */
+        post: operations["adicionar_item_api_v1_dossies__dossie_id__plano_itens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/plano/metas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adicionar meta */
+        post: operations["adicionar_meta_api_v1_dossies__dossie_id__plano_metas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dossies/{dossie_id}/relatorio.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Relatório com ressalvas (CSV) */
+        get: operations["relatorio_csv_api_v1_dossies__dossie_id__relatorio_csv_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -660,6 +899,132 @@ export interface components {
             /** Codigo */
             codigo: string;
         };
+        /** ConciliacaoIn */
+        ConciliacaoIn: {
+            /** Documento Financeiro */
+            documento_financeiro?: string | null;
+            /**
+             * Lancamento Id
+             * Format: uuid
+             */
+            lancamento_id: string;
+            /** Nota */
+            nota?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "conciliado" | "divergente";
+        };
+        /** ConvenioDetalhe */
+        ConvenioDetalhe: {
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Convenente Documento */
+            convenente_documento: string | null;
+            /** Convenente Nome */
+            convenente_nome: string | null;
+            /** Datas Inconsistentes */
+            datas_inconsistentes: boolean;
+            /** Dias Para Fim Vigencia */
+            dias_para_fim_vigencia: number | null;
+            /** Fonte */
+            fonte: string;
+            /** Funcao */
+            funcao: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Id Externo */
+            id_externo: string;
+            /** Marcos */
+            marcos: components["schemas"]["Marco"][];
+            /** Municipio Ibge */
+            municipio_ibge: string | null;
+            /** Numero */
+            numero: string | null;
+            /** Objeto */
+            objeto: string | null;
+            /**
+             * Observacao
+             * @default Valor liberado refere-se a repasses da União registrados pela fonte; a execução local é acompanhada no dossiê da organização.
+             */
+            observacao: string;
+            /** Orgao */
+            orgao: string | null;
+            /** Processo */
+            processo: string | null;
+            /** Situacao */
+            situacao: string | null;
+            /** Subfuncao */
+            subfuncao: string | null;
+            /** Tipo Instrumento */
+            tipo_instrumento: string | null;
+            /** Uf */
+            uf: string | null;
+            /** Ultima Liberacao Valor */
+            ultima_liberacao_valor: string | null;
+            /** Unidade Gestora */
+            unidade_gestora: string | null;
+            /** Valor Contrapartida */
+            valor_contrapartida: string | null;
+            /** Valor Liberado */
+            valor_liberado: string | null;
+            /** Valor Total */
+            valor_total: string | null;
+            /** Vigencia Fim */
+            vigencia_fim: string | null;
+            /** Vigencia Inicio */
+            vigencia_inicio: string | null;
+        };
+        /** ConvenioOut */
+        ConvenioOut: {
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Convenente Documento */
+            convenente_documento: string | null;
+            /** Convenente Nome */
+            convenente_nome: string | null;
+            /** Datas Inconsistentes */
+            datas_inconsistentes: boolean;
+            /** Dias Para Fim Vigencia */
+            dias_para_fim_vigencia: number | null;
+            /** Fonte */
+            fonte: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Id Externo */
+            id_externo: string;
+            /** Municipio Ibge */
+            municipio_ibge: string | null;
+            /** Numero */
+            numero: string | null;
+            /** Objeto */
+            objeto: string | null;
+            /** Orgao */
+            orgao: string | null;
+            /** Situacao */
+            situacao: string | null;
+            /** Tipo Instrumento */
+            tipo_instrumento: string | null;
+            /** Uf */
+            uf: string | null;
+            /** Valor Contrapartida */
+            valor_contrapartida: string | null;
+            /** Valor Liberado */
+            valor_liberado: string | null;
+            /** Valor Total */
+            valor_total: string | null;
+            /** Vigencia Fim */
+            vigencia_fim: string | null;
+            /** Vigencia Inicio */
+            vigencia_inicio: string | null;
+        };
         /** ConviteIn */
         ConviteIn: {
             /** Email */
@@ -692,6 +1057,14 @@ export interface components {
             /** Papel */
             papel: string;
         };
+        /** Criado */
+        Criado: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
         /** DadosPublicos */
         DadosPublicos: {
             /** Documentos Financeiros */
@@ -703,8 +1076,29 @@ export interface components {
             /** Ufs */
             ufs: number;
         };
-        /** DocumentoOut */
-        DocumentoOut: {
+        /** DocumentoDossieOut */
+        DocumentoDossieOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Retencao Ate */
+            retencao_ate: string | null;
+            /** Tipo */
+            tipo: string;
+            /** Titulo */
+            titulo: string;
+            /** Versao Atual */
+            versao_atual: number;
+            /**
+             * Versoes
+             * @default []
+             */
+            versoes: components["schemas"]["VersaoOut"][];
+        };
+        /** DocumentoFinanceiroOut */
+        DocumentoFinanceiroOut: {
             /** Acao */
             acao: string | null;
             /** Codigo */
@@ -727,11 +1121,75 @@ export interface components {
             orgao: string | null;
             /** Processo */
             processo: string | null;
-            proveniencia: components["schemas"]["virtusgov__api__routes__emendas__Proveniencia"];
+            proveniencia: components["schemas"]["ProvenienciaFinanceira"];
             /** Unidade Gestora */
             unidade_gestora: string | null;
             /** Valor */
             valor: string | null;
+        };
+        /** DocumentoIn */
+        DocumentoIn: {
+            /** Retencao Ate */
+            retencao_ate?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "proposta" | "plano_trabalho" | "parecer" | "portaria" | "cib" | "extrato_bancario" | "comprovante" | "contrato" | "relatorio" | "norma" | "outro";
+            /** Titulo */
+            titulo: string;
+        };
+        /** DossieIn */
+        DossieIn: {
+            /** Ano */
+            ano?: number | null;
+            /** Cnpj Favorecido */
+            cnpj_favorecido?: string | null;
+            /** Emenda Id */
+            emenda_id?: string | null;
+            /** Titulo */
+            titulo: string;
+        };
+        /** DossieOut */
+        DossieOut: {
+            /** Ano */
+            ano: number | null;
+            /** Cnpj Favorecido */
+            cnpj_favorecido: string | null;
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Emenda Id */
+            emenda_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Titulo */
+            titulo: string;
+        };
+        /** ElegibilidadeIn */
+        ElegibilidadeIn: {
+            /** Despesa */
+            despesa: string;
+            /** Documento Evidencia Id */
+            documento_evidencia_id?: string | null;
+            /** Elemento */
+            elemento?: string | null;
+            /** Justificativa */
+            justificativa: string;
+            /** Referencia */
+            referencia?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "confirmado_documentalmente" | "condicionado" | "incompativel" | "nao_verificado";
         };
         /** EmendaDetalhe */
         EmendaDetalhe: {
@@ -742,7 +1200,7 @@ export interface components {
             /** Codigo */
             codigo: string;
             /** Documentos */
-            documentos: components["schemas"]["DocumentoOut"][];
+            documentos: components["schemas"]["DocumentoFinanceiroOut"][];
             /** Funcao */
             funcao: string | null;
             /**
@@ -754,7 +1212,7 @@ export interface components {
             localidade_do_gasto: string | null;
             /** Numero */
             numero: string | null;
-            proveniencia: components["schemas"]["virtusgov__api__routes__emendas__Proveniencia"];
+            proveniencia: components["schemas"]["ProvenienciaFinanceira"];
             saldo: components["schemas"]["Saldo"];
             /** Subfuncao */
             subfuncao: string | null;
@@ -783,7 +1241,7 @@ export interface components {
             localidade_do_gasto: string | null;
             /** Numero */
             numero: string | null;
-            proveniencia: components["schemas"]["virtusgov__api__routes__emendas__Proveniencia"];
+            proveniencia: components["schemas"]["ProvenienciaFinanceira"];
             /** Subfuncao */
             subfuncao: string | null;
             /** Tipo */
@@ -902,12 +1360,68 @@ export interface components {
             /** Ultima Sincronizacao Sucesso */
             ultima_sincronizacao_sucesso: string | null;
         };
+        /** ItemIn */
+        ItemIn: {
+            /** Descricao */
+            descricao: string;
+            /** Elemento */
+            elemento?: string | null;
+            /** Valor Autorizado */
+            valor_autorizado?: number | string | null;
+        };
+        /** ItemMatriz */
+        ItemMatriz: {
+            /** Despesa */
+            despesa: string;
+            /** Elemento */
+            elemento: string | null;
+            /** Justificativa */
+            justificativa: string;
+            /**
+             * Revisado Em
+             * Format: date-time
+             */
+            revisado_em: string;
+            /** Status */
+            status: string;
+            /** Tem Evidencia */
+            tem_evidencia: boolean;
+        };
+        /** LancamentoIn */
+        LancamentoIn: {
+            /**
+             * Data
+             * Format: date
+             */
+            data: string;
+            /** Descricao */
+            descricao: string;
+            /** Documento Id */
+            documento_id?: string | null;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "credito" | "debito";
+            /** Valor */
+            valor: number | string;
+        };
         /** LoginIn */
         LoginIn: {
             /** Email */
             email: string;
             /** Senha */
             senha: string;
+        };
+        /** Marco */
+        Marco: {
+            /**
+             * Data
+             * Format: date
+             */
+            data: string;
+            /** Evento */
+            evento: string;
         };
         /** MembroOut */
         MembroOut: {
@@ -942,6 +1456,15 @@ export interface components {
             /** Mensagem */
             mensagem: string;
         };
+        /** MetaIn */
+        MetaIn: {
+            /** Descricao */
+            descricao: string;
+            /** Indicador */
+            indicador?: string | null;
+            /** Meta */
+            meta?: string | null;
+        };
         /** MfaConfiguracaoOut */
         MfaConfiguracaoOut: {
             /** Otpauth Uri */
@@ -957,7 +1480,7 @@ export interface components {
             microrregiao: string | null;
             /** Nome */
             nome: string;
-            proveniencia: components["schemas"]["virtusgov__api__routes__dados__Proveniencia"];
+            proveniencia: components["schemas"]["ProvenienciaTerritorio"];
             /** Regiao Imediata */
             regiao_imediata: string | null;
             /** Regiao Intermediaria */
@@ -975,6 +1498,22 @@ export interface components {
             nome: string;
             /** Uf */
             uf: string;
+        };
+        /** NovaOrganizacaoIn */
+        NovaOrganizacaoIn: {
+            /** Cnpj */
+            cnpj?: string | null;
+            /** Municipio Ibge */
+            municipio_ibge?: string | null;
+            /** Nome */
+            nome: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "prefeitura" | "fundo" | "secretaria" | "camara" | "consorcio" | "outro";
         };
         /** OrganizacaoOut */
         OrganizacaoOut: {
@@ -1044,6 +1583,45 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** PlanoIn */
+        PlanoIn: {
+            /** Documento Evidencia Id */
+            documento_evidencia_id?: string | null;
+            /** Estrategias */
+            estrategias?: string | null;
+            /** Objeto */
+            objeto: string;
+            /**
+             * Status Aprovacao
+             * @default nao_informado
+             * @enum {string}
+             */
+            status_aprovacao: "nao_informado" | "em_elaboracao" | "submetido" | "aprovado" | "rejeitado";
+            /** Vigencia Fim */
+            vigencia_fim?: string | null;
+            /** Vigencia Inicio */
+            vigencia_inicio?: string | null;
+        };
+        /** ProvenienciaFinanceira */
+        ProvenienciaFinanceira: {
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Fonte */
+            fonte: string | null;
+            /** Versao */
+            versao: number | null;
+        };
+        /** ProvenienciaTerritorio */
+        ProvenienciaTerritorio: {
+            /** Coletado Em */
+            coletado_em: string | null;
+            /** Fonte */
+            fonte: string;
+            /** Url */
+            url: string | null;
+            /** Versao */
+            versao: number | null;
+        };
         /** RecuperacaoIn */
         RecuperacaoIn: {
             /** Email */
@@ -1055,6 +1633,19 @@ export interface components {
             nova_senha: string;
             /** Token */
             token: string;
+        };
+        /** Relatorio */
+        Relatorio: {
+            /** Documentos */
+            documentos: components["schemas"]["DocumentoDossieOut"][];
+            dossie: components["schemas"]["DossieOut"];
+            /** Matriz */
+            matriz: components["schemas"]["ItemMatriz"][];
+            /** Plano Status */
+            plano_status: string;
+            /** Ressalvas */
+            ressalvas: string[];
+            valores: components["schemas"]["Valores"];
         };
         /** Saldo */
         Saldo: {
@@ -1114,6 +1705,14 @@ export interface components {
              */
             status: "ativo" | "bloqueado";
         };
+        /** TrocaOrganizacaoIn */
+        TrocaOrganizacaoIn: {
+            /**
+             * Organizacao Id
+             * Format: uuid
+             */
+            organizacao_id: string;
+        };
         /** TrocaSenhaIn */
         TrocaSenhaIn: {
             /** Nova Senha */
@@ -1150,6 +1749,22 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** Valores */
+        Valores: {
+            /** Creditos Conciliados */
+            creditos_conciliados: string | null;
+            /** Creditos Registrados */
+            creditos_registrados: string | null;
+            /** Debitos Registrados */
+            debitos_registrados: string | null;
+            /**
+             * Observacao
+             * @default Valores independentes: pagamento federal (CGU), créditos conciliados e lançamentos locais não são somados nem usados para inferir saldo.
+             */
+            observacao: string;
+            /** Pagamento Federal */
+            pagamento_federal: string | null;
+        };
         /**
          * ValoresCgu
          * @description Totais informados pela CGU para a emenda (todas as localidades/favorecidos).
@@ -1182,56 +1797,30 @@ export interface components {
             /** Pagamento */
             pagamento: string | null;
         };
+        /** VersaoOut */
+        VersaoOut: {
+            /**
+             * Enviado Em
+             * Format: date-time
+             */
+            enviado_em: string;
+            /** Nome Original */
+            nome_original: string;
+            /** Sha256 */
+            sha256: string;
+            /** Tamanho Bytes */
+            tamanho_bytes: number;
+            /** Tipo Mime */
+            tipo_mime: string;
+            /** Versao */
+            versao: number;
+        };
         /** VisaoGeral */
         VisaoGeral: {
             dados_publicos: components["schemas"]["DadosPublicos"];
             emendas_da_organizacao: components["schemas"]["EmendasDaOrganizacao"];
             fontes: components["schemas"]["Fontes"];
             organizacao: components["schemas"]["OrganizacaoResumoGeral"] | null;
-        };
-        /** OrganizacaoIn */
-        virtusgov__api__routes__admin__OrganizacaoIn: {
-            /** Cnpj */
-            cnpj?: string | null;
-            /** Municipio Ibge */
-            municipio_ibge?: string | null;
-            /** Nome */
-            nome: string;
-            /** Slug */
-            slug: string;
-            /**
-             * Tipo
-             * @enum {string}
-             */
-            tipo: "prefeitura" | "fundo" | "secretaria" | "camara" | "consorcio" | "outro";
-        };
-        /** OrganizacaoIn */
-        virtusgov__api__routes__auth__OrganizacaoIn: {
-            /**
-             * Organizacao Id
-             * Format: uuid
-             */
-            organizacao_id: string;
-        };
-        /** Proveniencia */
-        virtusgov__api__routes__dados__Proveniencia: {
-            /** Coletado Em */
-            coletado_em: string | null;
-            /** Fonte */
-            fonte: string;
-            /** Url */
-            url: string | null;
-            /** Versao */
-            versao: number | null;
-        };
-        /** Proveniencia */
-        virtusgov__api__routes__emendas__Proveniencia: {
-            /** Coletado Em */
-            coletado_em: string | null;
-            /** Fonte */
-            fonte: string | null;
-            /** Versao */
-            versao: number | null;
         };
     };
     responses: never;
@@ -1271,7 +1860,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["virtusgov__api__routes__admin__OrganizacaoIn"];
+                "application/json": components["schemas"]["NovaOrganizacaoIn"];
             };
         };
         responses: {
@@ -1752,6 +2341,72 @@ export interface operations {
             };
         };
     };
+    listar_api_v1_convenios_get: {
+        parameters: {
+            query?: {
+                municipio_ibge?: string | null;
+                cnpj?: string | null;
+                situacao?: string | null;
+                vigentes?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvenioOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    detalhar_api_v1_convenios__convenio_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                convenio_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvenioDetalhe"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     aceitar_convite_api_v1_convites_aceitar_post: {
         parameters: {
             query?: never;
@@ -1802,8 +2457,435 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DocumentoOut"];
+                    "application/json": components["schemas"]["DocumentoFinanceiroOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listar_dossies_api_v1_dossies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DossieOut"][];
+                };
+            };
+        };
+    };
+    criar_dossie_api_v1_dossies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DossieIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DossieOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    obter_dossie_api_v1_dossies__dossie_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relatorio"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conciliar_api_v1_dossies__dossie_id__conciliacoes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConciliacaoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Criado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    criar_documento_api_v1_dossies__dossie_id__documentos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentoDossieOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enviar_versao_api_v1_dossies__dossie_id__documentos__documento_id__versoes_post: {
+        parameters: {
+            query: {
+                nome: string;
+            };
+            header?: never;
+            path: {
+                dossie_id: string;
+                documento_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersaoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    baixar_versao_api_v1_dossies__dossie_id__documentos__documento_id__versoes__versao__arquivo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+                documento_id: string;
+                versao: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revisar_elegibilidade_api_v1_dossies__dossie_id__elegibilidade_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ElegibilidadeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Criado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lancar_api_v1_dossies__dossie_id__lancamentos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LancamentoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Criado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    salvar_plano_api_v1_dossies__dossie_id__plano_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Criado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adicionar_item_api_v1_dossies__dossie_id__plano_itens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Criado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adicionar_meta_api_v1_dossies__dossie_id__plano_metas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Criado"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    relatorio_csv_api_v1_dossies__dossie_id__relatorio_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dossie_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -2320,7 +3402,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["virtusgov__api__routes__auth__OrganizacaoIn"];
+                "application/json": components["schemas"]["TrocaOrganizacaoIn"];
             };
         };
         responses: {

@@ -22,15 +22,15 @@ type Esquemas = components["schemas"];
 export type VisaoGeral = Esquemas["VisaoGeral"];
 export type EmendaResumo = Esquemas["EmendaResumo"];
 export type EmendaDetalhe = Esquemas["EmendaDetalhe"];
-export type DocumentoFinanceiro = Esquemas["DocumentoOut"];
+export type DocumentoFinanceiro = Esquemas["DocumentoFinanceiroOut"];
 export type ValoresPorFase = Esquemas["ValoresPorFase"];
 export type Municipio = Esquemas["MunicipioOut"];
 export type Integracao = Esquemas["IntegracaoOut"];
 export type Execucao = Esquemas["ExecucaoOut"];
 export type BuscaSalva = Esquemas["BuscaOut"];
 export type Sincronizacao = Esquemas["SincronizacaoOut"];
-export type ProvenienciaEmenda = Esquemas["virtusgov__api__routes__emendas__Proveniencia"];
-export type ProvenienciaDados = Esquemas["virtusgov__api__routes__dados__Proveniencia"];
+export type ProvenienciaEmenda = Esquemas["ProvenienciaFinanceira"];
+export type ProvenienciaDados = Esquemas["ProvenienciaTerritorio"];
 
 /** Código da fonte CGU no catálogo (public_data.sources). */
 export const FONTE_CGU = "cgu.api";

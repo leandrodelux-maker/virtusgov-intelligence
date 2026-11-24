@@ -45,6 +45,15 @@ Estado em 24/11/2026 (fim da etapa 01). Itens de banco abaixo foram **validados 
 - `--forwarded-allow-ips "*"` no Uvicorn confia em `X-Forwarded-For`: em produção a API deve ser acessível **apenas** pelo proxy (rede interna) — revisar na etapa 15.
 - Envio de e-mail síncrono pode revelar existência de conta por tempo de resposta na recuperação (diferença pequena); outbox na etapa 13 elimina.
 
+## Implementado (etapas 05–06)
+| Controle | Onde |
+|---|---|
+| Upload: limite de tamanho em fluxo, tipo por assinatura, extensão coerente, zip bomb, nome sanitizado | `security/uploads.py`, `routes/dossies.py` |
+| Armazenamento privado por organização com chave aleatória; SHA-256 verificado no download; `nosniff` + `attachment` + `no-store` | `storage.py`, `routes/dossies.py` |
+| Tabelas `workspace.*` do dossiê com RLS FORCE, FKs compostas e escrita só por papéis com permissão | migração 0005 |
+| Download e envio de versões auditados | `audit.events` |
+| CSV com neutralização de fórmulas | `exports.py` |
+
 ## Planejado
 - Etapa 05: CSP com nonce. Etapa 06: upload seguro (MIME, tamanho, nomes aleatórios, path traversal).
 - Etapa 12: defesa contra prompt injection e SSRF. Etapa 15: checklist de segurança de produção.

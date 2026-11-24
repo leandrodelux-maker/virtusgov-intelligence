@@ -8,7 +8,7 @@ documentado em `docs/integrations/<fonte>.md`. Testes com mocks/fixtures **não*
 | **IBGE Localidades** | **sim** — `integrations/ibge.md` | **sim (24/11/2026)**: teste `externo` (GO: 27 UFs + 246 municípios) e sincronização nacional no banco dev: 27 UFs + **5.571 municípios**; reexecução 100% inalterada (idempotente); Moiporá = 5213400 | **VALIDADA** |
 | PNCP | não | não | pendente (etapa 08) |
 | SICONFI | não | não | pendente (etapa 10) |
-| Transferegov | não | não | pendente (etapa 07) |
+| Transferegov | não (API oficial não verificada) | não | catálogo `nao_verificado`, sem conector |
 | FNS / InvestSUS / Goiás / SISLOG / DOU | não | não | pendente (etapa 11) |
 
 Etapa 00 verificou apenas disponibilidade HTTP das páginas de documentação (ver

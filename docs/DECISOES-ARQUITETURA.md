@@ -49,3 +49,8 @@
 | E05-4 | 24/11/2026 | Diálogos com `<dialog>` nativo; tema/sidebar aplicados por script inline de texto fixo antes da pintura (sem `dangerouslySetInnerHTML`) | Foco preso e Esc nativos; sem flash de tema. |
 | E05-5 | 24/11/2026 | E2E Playwright no repositório (`apps/web/e2e`), credenciais por `E2E_EMAIL`/`E2E_SENHA`, `PW_CHANNEL=chrome` local | Validação real exige API + banco; sem credenciais os testes são pulados com mensagem explícita. |
 | E05-6 | 24/11/2026 | `env_ignore_empty=True` nas configurações | Variável vazia copiada do `.env.example` (ex.: `UPLOAD_MAX_BYTES=`) impedia a API de iniciar — encontrado no E2E real. |
+| E07-1 | 24/11/2026 | Cliente HTTP lê números JSON como `Decimal` (`parse_float=Decimal`) | `ConvenioDTO` usa `number` para valores; float perderia precisão. |
+| E07-2 | 24/11/2026 | Convenente: só CNPJ (14 dígitos) é armazenado; CPF — inclusive mascarado (`***.123.456-**`) — nunca | Defeito encontrado em teste (dígitos parciais eram gravados); minimização LGPD. |
+| E07-3 | 24/11/2026 | Sem CHECK de coerência de datas em dados oficiais; inconsistência sinalizada na API (`datas_inconsistentes`) | Dado da fonte é preservado, nunca descartado. |
+| E07-4 | 24/11/2026 | Identidade de convênio = (fonte, id externo); vínculo entre fontes só explícito (`agreement_matches`) | "Deduplicação entre fontes sem fusão indevida". |
+| E07-5 | 24/11/2026 | Nomes de modelos únicos no OpenAPI (teste impede `modulo__Modelo`) | Colisões geravam nomes instáveis consumidos pelo frontend. |

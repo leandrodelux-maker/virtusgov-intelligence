@@ -29,7 +29,7 @@ AdminSessao = Annotated[SessionInfo, Depends(auth(platform_admin=True))]
 JOB_POR_FONTE = {ibge.SOURCE_CODE: ibge.JOB_TYPE, cgu.SOURCE_CODE: cgu.JOB_TYPE}
 
 
-class Proveniencia(BaseModel):
+class ProvenienciaTerritorio(BaseModel):
     fonte: str
     url: str | None
     coletado_em: datetime | None
@@ -44,7 +44,7 @@ class MunicipioOut(BaseModel):
     microrregiao: str | None
     regiao_imediata: str | None
     regiao_intermediaria: str | None
-    proveniencia: Proveniencia
+    proveniencia: ProvenienciaTerritorio
 
 
 class ExecucaoOut(BaseModel):
@@ -108,7 +108,7 @@ def _municipio(r: Row[Any]) -> MunicipioOut:
         microrregiao=r.microregion_name,
         regiao_imediata=r.immediate_region_name,
         regiao_intermediaria=r.intermediate_region_name,
-        proveniencia=Proveniencia(
+        proveniencia=ProvenienciaTerritorio(
             fonte=r.fonte or "não informada",
             url=r.docs_url,
             coletado_em=r.fetched_at,

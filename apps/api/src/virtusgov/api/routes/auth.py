@@ -55,7 +55,7 @@ class LoginIn(Entrada):
     senha: SenhaEntrada
 
 
-class OrganizacaoIn(Entrada):
+class TrocaOrganizacaoIn(Entrada):
     organizacao_id: uuid.UUID
 
 
@@ -305,7 +305,7 @@ def sessao_atual(
 
 @router.post("/sessao/organizacao", response_model=SessaoOut, summary="Trocar organização ativa")
 def trocar_organizacao(
-    body: OrganizacaoIn,
+    body: TrocaOrganizacaoIn,
     request: Request,
     info: Annotated[SessionInfo, Depends(auth(allow_mfa_setup=True))],
 ) -> SessaoOut:
