@@ -1,10 +1,1822 @@
 {
+  "components": {
+    "schemas": {
+      "AceiteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "nome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "senha": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Senha"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "AceiteIn",
+        "type": "object"
+      },
+      "AceiteOut": {
+        "properties": {
+          "conta_criada": {
+            "title": "Conta Criada",
+            "type": "boolean"
+          },
+          "organizacao_id": {
+            "format": "uuid",
+            "title": "Organizacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organizacao_id",
+          "conta_criada"
+        ],
+        "title": "AceiteOut",
+        "type": "object"
+      },
+      "BuscaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "filtros": {
+            "additionalProperties": true,
+            "title": "Filtros",
+            "type": "object"
+          },
+          "modulo": {
+            "pattern": "^[a-z][a-z0-9_]{1,40}$",
+            "title": "Modulo",
+            "type": "string"
+          },
+          "nome": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "modulo"
+        ],
+        "title": "BuscaIn",
+        "type": "object"
+      },
+      "BuscaOut": {
+        "properties": {
+          "criada_em": {
+            "format": "date-time",
+            "title": "Criada Em",
+            "type": "string"
+          },
+          "criado_por": {
+            "format": "uuid",
+            "title": "Criado Por",
+            "type": "string"
+          },
+          "filtros": {
+            "additionalProperties": true,
+            "title": "Filtros",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "modulo": {
+            "title": "Modulo",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "modulo",
+          "filtros",
+          "criado_por",
+          "criada_em"
+        ],
+        "title": "BuscaOut",
+        "type": "object"
+      },
+      "BuscaPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "filtros": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filtros"
+          },
+          "nome": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          }
+        },
+        "title": "BuscaPatch",
+        "type": "object"
+      },
+      "CodigoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "maxLength": 6,
+            "minLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "title": "Codigo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo"
+        ],
+        "title": "CodigoIn",
+        "type": "object"
+      },
+      "ConviteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "papel": {
+            "enum": [
+              "admin_org",
+              "gestor",
+              "analista",
+              "controle_interno",
+              "leitor"
+            ],
+            "title": "Papel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "papel"
+        ],
+        "title": "ConviteIn",
+        "type": "object"
+      },
+      "ConviteOut": {
+        "properties": {
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "expira_em": {
+            "format": "date-time",
+            "title": "Expira Em",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "papel": {
+            "title": "Papel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "papel",
+          "expira_em",
+          "criado_em"
+        ],
+        "title": "ConviteOut",
+        "type": "object"
+      },
+      "EventoOut": {
+        "properties": {
+          "acao": {
+            "title": "Acao",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metadados": {
+            "additionalProperties": true,
+            "title": "Metadados",
+            "type": "object"
+          },
+          "objeto_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto Id"
+          },
+          "objeto_tipo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objeto Tipo"
+          },
+          "ocorrido_em": {
+            "format": "date-time",
+            "title": "Ocorrido Em",
+            "type": "string"
+          },
+          "usuario_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usuario Id"
+          }
+        },
+        "required": [
+          "id",
+          "ocorrido_em",
+          "acao",
+          "usuario_id",
+          "objeto_tipo",
+          "objeto_id",
+          "metadados"
+        ],
+        "title": "EventoOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LoginIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "senha": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Senha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "LoginIn",
+        "type": "object"
+      },
+      "MembroOut": {
+        "properties": {
+          "desde": {
+            "format": "date-time",
+            "title": "Desde",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "papel": {
+            "title": "Papel",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "usuario_id": {
+            "format": "uuid",
+            "title": "Usuario Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "usuario_id",
+          "nome",
+          "email",
+          "papel",
+          "status",
+          "desde"
+        ],
+        "title": "MembroOut",
+        "type": "object"
+      },
+      "MembroPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "papel": {
+            "anyOf": [
+              {
+                "enum": [
+                  "admin_org",
+                  "gestor",
+                  "analista",
+                  "controle_interno",
+                  "leitor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Papel"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ativo",
+                  "suspenso"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "MembroPatch",
+        "type": "object"
+      },
+      "Mensagem": {
+        "properties": {
+          "mensagem": {
+            "title": "Mensagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mensagem"
+        ],
+        "title": "Mensagem",
+        "type": "object"
+      },
+      "MfaConfiguracaoOut": {
+        "additionalProperties": false,
+        "properties": {
+          "otpauth_uri": {
+            "title": "Otpauth Uri",
+            "type": "string"
+          },
+          "segredo": {
+            "title": "Segredo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "otpauth_uri",
+          "segredo"
+        ],
+        "title": "MfaConfiguracaoOut",
+        "type": "object"
+      },
+      "OrganizacaoOut": {
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "criada_em": {
+            "format": "date-time",
+            "title": "Criada Em",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "slug",
+          "cnpj",
+          "municipio_ibge",
+          "status",
+          "criada_em"
+        ],
+        "title": "OrganizacaoOut",
+        "type": "object"
+      },
+      "OrganizacaoResumo": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "papel": {
+            "title": "Papel",
+            "type": "string"
+          },
+          "tipo": {
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "papel"
+        ],
+        "title": "OrganizacaoResumo",
+        "type": "object"
+      },
+      "PaginaEventos": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EventoOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PaginaEventos",
+        "type": "object"
+      },
+      "RecuperacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "RecuperacaoIn",
+        "type": "object"
+      },
+      "RedefinicaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "nova_senha": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Nova Senha",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "nova_senha"
+        ],
+        "title": "RedefinicaoIn",
+        "type": "object"
+      },
+      "SessaoOut": {
+        "properties": {
+          "csrf_token": {
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "expira_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expira Em"
+          },
+          "mfa_obrigatorio": {
+            "title": "Mfa Obrigatorio",
+            "type": "boolean"
+          },
+          "mfa_pendente": {
+            "title": "Mfa Pendente",
+            "type": "boolean"
+          },
+          "organizacao_ativa": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organizacao Ativa"
+          },
+          "organizacoes": {
+            "items": {
+              "$ref": "#/components/schemas/OrganizacaoResumo"
+            },
+            "title": "Organizacoes",
+            "type": "array"
+          },
+          "papel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Papel"
+          },
+          "permissoes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissoes",
+            "type": "array"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioOut"
+          }
+        },
+        "required": [
+          "usuario",
+          "csrf_token",
+          "mfa_pendente",
+          "mfa_obrigatorio",
+          "organizacoes",
+          "organizacao_ativa",
+          "papel",
+          "permissoes"
+        ],
+        "title": "SessaoOut",
+        "type": "object"
+      },
+      "StatusUsuarioIn": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "ativo",
+              "bloqueado"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusUsuarioIn",
+        "type": "object"
+      },
+      "TrocaSenhaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "nova_senha": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Nova Senha",
+            "type": "string"
+          },
+          "senha_atual": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Senha Atual",
+            "type": "string"
+          }
+        },
+        "required": [
+          "senha_atual",
+          "nova_senha"
+        ],
+        "title": "TrocaSenhaIn",
+        "type": "object"
+      },
+      "UsuarioOut": {
+        "properties": {
+          "admin_plataforma": {
+            "title": "Admin Plataforma",
+            "type": "boolean"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mfa_ativo": {
+            "title": "Mfa Ativo",
+            "type": "boolean"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "email",
+          "admin_plataforma",
+          "mfa_ativo"
+        ],
+        "title": "UsuarioOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "virtusgov__api__routes__admin__OrganizacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "cnpj": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{14}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cnpj"
+          },
+          "municipio_ibge": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{7}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipio Ibge"
+          },
+          "nome": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Nome",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "tipo": {
+            "enum": [
+              "prefeitura",
+              "fundo",
+              "secretaria",
+              "camara",
+              "consorcio",
+              "outro"
+            ],
+            "title": "Tipo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "tipo",
+          "slug"
+        ],
+        "title": "OrganizacaoIn",
+        "type": "object"
+      },
+      "virtusgov__api__routes__auth__OrganizacaoIn": {
+        "additionalProperties": false,
+        "properties": {
+          "organizacao_id": {
+            "format": "uuid",
+            "title": "Organizacao Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organizacao_id"
+        ],
+        "title": "OrganizacaoIn",
+        "type": "object"
+      }
+    }
+  },
   "info": {
     "title": "VirtusGov Intelligence API",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/organizacoes": {
+      "get": {
+        "operationId": "listar_api_v1_admin_organizacoes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrganizacaoOut"
+                  },
+                  "title": "Response Listar Api V1 Admin Organizacoes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar organizações",
+        "tags": [
+          "administração da plataforma"
+        ]
+      },
+      "post": {
+        "operationId": "criar_api_v1_admin_organizacoes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/virtusgov__api__routes__admin__OrganizacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizacaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cadastrar organização",
+        "tags": [
+          "administração da plataforma"
+        ]
+      }
+    },
+    "/api/v1/admin/organizacoes/{organizacao_id}/convites": {
+      "post": {
+        "operationId": "convidar_api_v1_admin_organizacoes__organizacao_id__convites_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organizacao_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Organizacao Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConviteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConviteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Convidar administrador inicial",
+        "tags": [
+          "administração da plataforma"
+        ]
+      }
+    },
+    "/api/v1/admin/usuarios/{usuario_id}/mfa/redefinir": {
+      "post": {
+        "operationId": "redefinir_mfa_api_v1_admin_usuarios__usuario_id__mfa_redefinir_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "usuario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Usuario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Redefinir MFA de um usuário",
+        "tags": [
+          "administração da plataforma"
+        ]
+      }
+    },
+    "/api/v1/admin/usuarios/{usuario_id}/status": {
+      "patch": {
+        "operationId": "alterar_status_api_v1_admin_usuarios__usuario_id__status_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "usuario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Usuario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusUsuarioIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bloquear ou reativar usuário",
+        "tags": [
+          "administração da plataforma"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Entrar",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout_api_v1_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sair",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/ativar": {
+      "post": {
+        "operationId": "ativar_mfa_api_v1_auth_mfa_ativar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodigoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirmar e ativar MFA",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/configurar": {
+      "post": {
+        "operationId": "configurar_mfa_api_v1_auth_mfa_configurar_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaConfiguracaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Iniciar configuração de MFA",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/verificar": {
+      "post": {
+        "operationId": "verificar_mfa_api_v1_auth_mfa_verificar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodigoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verificar código no login",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/auth/recuperacao": {
+      "post": {
+        "operationId": "solicitar_recuperacao_api_v1_auth_recuperacao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecuperacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensagem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Solicitar redefinição de senha",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/auth/redefinicao": {
+      "post": {
+        "operationId": "redefinir_senha_api_v1_auth_redefinicao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedefinicaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Redefinir senha",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/auth/senha": {
+      "post": {
+        "operationId": "trocar_senha_api_v1_auth_senha_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrocaSenhaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trocar senha",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/buscas-salvas": {
+      "get": {
+        "operationId": "listar_api_v1_buscas_salvas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "modulo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Modulo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BuscaOut"
+                  },
+                  "title": "Response Listar Api V1 Buscas Salvas Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Listar buscas salvas",
+        "tags": [
+          "buscas salvas"
+        ]
+      },
+      "post": {
+        "operationId": "criar_api_v1_buscas_salvas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuscaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuscaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Salvar busca",
+        "tags": [
+          "buscas salvas"
+        ]
+      }
+    },
+    "/api/v1/buscas-salvas/{busca_id}": {
+      "delete": {
+        "operationId": "remover_api_v1_buscas_salvas__busca_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "busca_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Busca Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remover busca",
+        "tags": [
+          "buscas salvas"
+        ]
+      },
+      "patch": {
+        "operationId": "alterar_api_v1_buscas_salvas__busca_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "busca_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Busca Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuscaPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuscaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alterar busca salva",
+        "tags": [
+          "buscas salvas"
+        ]
+      }
+    },
+    "/api/v1/convites/aceitar": {
+      "post": {
+        "operationId": "aceitar_convite_api_v1_convites_aceitar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AceiteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceiteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Aceitar convite",
+        "tags": [
+          "organização"
+        ]
+      }
+    },
+    "/api/v1/organizacao/auditoria": {
+      "get": {
+        "operationId": "auditoria_api_v1_organizacao_auditoria_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaEventos"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trilha de auditoria",
+        "tags": [
+          "organização"
+        ]
+      }
+    },
+    "/api/v1/organizacao/convites": {
+      "get": {
+        "operationId": "listar_convites_api_v1_organizacao_convites_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConviteOut"
+                  },
+                  "title": "Response Listar Convites Api V1 Organizacao Convites Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Convites pendentes",
+        "tags": [
+          "organização"
+        ]
+      },
+      "post": {
+        "operationId": "convidar_api_v1_organizacao_convites_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConviteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConviteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Convidar pessoa",
+        "tags": [
+          "organização"
+        ]
+      }
+    },
+    "/api/v1/organizacao/convites/{convite_id}": {
+      "delete": {
+        "operationId": "revogar_convite_api_v1_organizacao_convites__convite_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "convite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Convite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revogar convite",
+        "tags": [
+          "organização"
+        ]
+      }
+    },
+    "/api/v1/organizacao/membros": {
+      "get": {
+        "operationId": "listar_membros_api_v1_organizacao_membros_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MembroOut"
+                  },
+                  "title": "Response Listar Membros Api V1 Organizacao Membros Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Listar membros",
+        "tags": [
+          "organização"
+        ]
+      }
+    },
+    "/api/v1/organizacao/membros/{usuario_id}": {
+      "patch": {
+        "operationId": "alterar_membro_api_v1_organizacao_membros__usuario_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "usuario_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Usuario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MembroPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembroOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alterar membro",
+        "tags": [
+          "organização"
+        ]
+      }
+    },
     "/api/v1/saude/pronto": {
       "get": {
         "operationId": "pronto_api_v1_saude_pronto_get",
@@ -49,6 +1861,68 @@
         "summary": "Liveness",
         "tags": [
           "saúde"
+        ]
+      }
+    },
+    "/api/v1/sessao": {
+      "get": {
+        "operationId": "sessao_atual_api_v1_sessao_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sessão atual",
+        "tags": [
+          "autenticação"
+        ]
+      }
+    },
+    "/api/v1/sessao/organizacao": {
+      "post": {
+        "operationId": "trocar_organizacao_api_v1_sessao_organizacao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/virtusgov__api__routes__auth__OrganizacaoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trocar organização ativa",
+        "tags": [
+          "autenticação"
         ]
       }
     }

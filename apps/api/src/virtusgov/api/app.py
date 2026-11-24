@@ -5,22 +5,28 @@ from sqlalchemy import Engine
 
 from virtusgov.api import health
 from virtusgov.api.errors import install_error_handlers
-from virtusgov.api.middleware import RequestIdMiddleware
+from virtusgov.api.middleware import OriginGuardMiddleware, RequestIdMiddleware
+from virtusgov.api.routes import admin, auth, buscas, organizacao
 from virtusgov.config import Settings, get_settings
 from virtusgov.db.engine import make_engine
 from virtusgov.logging import configure_logging
+from virtusgov.mail import Mailer, build_mailer
 
 API_PREFIX = "/api/v1"
 
 
-def create_app(settings: Settings | None = None, engine: Engine | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    engine: Engine | None = None,
+    mailer: Mailer | None = None,
+) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
     docs_enabled = not settings.is_production
     app = FastAPI(
         title="VirtusGov Intelligence API",
-        version="0.1.0",
+        version="0.2.0",
         openapi_url=f"{API_PREFIX}/openapi.json",
         docs_url=f"{API_PREFIX}/docs" if docs_enabled else None,
         redoc_url=None,
@@ -31,11 +37,18 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         pool_size=settings.db_pool_size,
         statement_timeout_ms=settings.db_statement_timeout_ms,
     )
+    app.state.mailer = mailer or build_mailer(settings)
 
     install_error_handlers(app)
+    # Ordem: o último adicionado executa primeiro (RequestId envolve tudo).
+    app.add_middleware(OriginGuardMiddleware, allowed_origin=settings.allowed_origin)
     app.add_middleware(RequestIdMiddleware)
 
     v1 = APIRouter(prefix=API_PREFIX)
     v1.include_router(health.router)
+    v1.include_router(auth.router)
+    v1.include_router(organizacao.router)
+    v1.include_router(buscas.router)
+    v1.include_router(admin.router)
     app.include_router(v1)
     return app

@@ -1,5 +1,6 @@
-"""Middleware de correlation ID (X-Request-Id)."""
+"""Middlewares: correlation ID (X-Request-Id) e bloqueio de origem cruzada."""
 
+import json
 import uuid
 
 import structlog
@@ -13,6 +14,53 @@ def _valid(value: str) -> bool:
         return str(uuid.UUID(value)) == value.lower() and len(value) == 36
     except ValueError:
         return False
+
+
+class OriginGuardMiddleware:
+    """Bloqueia requisições que alteram estado vindas de outra origem (defesa contra CSRF).
+
+    Navegadores enviam Origin e Sec-Fetch-Site em POST/PUT/PATCH/DELETE; clientes não-navegador
+    podem omiti-los (não são vetor de CSRF). Complementa o token CSRF das rotas autenticadas.
+    """
+
+    def __init__(self, app: ASGIApp, allowed_origin: str) -> None:
+        self.app = app
+        self.allowed_origin = allowed_origin.lower()
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["method"] in {"POST", "PUT", "PATCH", "DELETE"}:
+            headers = dict(scope.get("headers") or [])
+            origin = headers.get(b"origin", b"").decode("latin-1").lower()
+            fetch_site = headers.get(b"sec-fetch-site", b"").decode("latin-1").lower()
+            if (origin and origin != self.allowed_origin) or fetch_site == "cross-site":
+                await _reject(send, scope)
+                return
+        await self.app(scope, receive, send)
+
+
+async def _reject(send: Send, scope: Scope) -> None:
+    body = json.dumps(
+        {
+            "type": "about:blank",
+            "title": "Acesso negado",
+            "status": 403,
+            "detail": "Origem da requisição não permitida.",
+            "codigo": "origem_invalida",
+            "instance": scope.get("path"),
+        },
+        ensure_ascii=False,
+    ).encode("utf-8")
+    await send(
+        {
+            "type": "http.response.start",
+            "status": 403,
+            "headers": [
+                (b"content-type", b"application/problem+json"),
+                (b"content-length", str(len(body)).encode()),
+            ],
+        }
+    )
+    await send({"type": "http.response.body", "body": body})
 
 
 class RequestIdMiddleware:

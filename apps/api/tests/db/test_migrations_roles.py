@@ -75,3 +75,32 @@ def test_ingestion_nao_le_dados_privados(migrated: dict[str, URL]) -> None:
             conn.execute(text("CREATE TABLE workspace.x (id int)"))
     finally:
         engine.dispose()
+
+
+def test_public_sem_privilegios_de_criacao(admin_engine: Engine) -> None:
+    with admin_engine.connect() as conn:
+        db = conn.execute(text("SELECT current_database()")).scalar()
+        checks = conn.execute(
+            text(
+                "SELECT has_schema_privilege('virtus_runtime', 'public', 'CREATE')"
+                " AS runtime_public,"
+                " has_database_privilege('virtus_runtime', :db, 'CREATE') AS runtime_db,"
+                " has_database_privilege('virtus_runtime', :db, 'TEMPORARY') AS runtime_temp,"
+                " has_schema_privilege('virtus_ingestion', 'workspace', 'USAGE') AS ingestion_ws"
+            ),
+            {"db": db},
+        ).one()
+    assert checks.runtime_public is False
+    assert checks.runtime_db is False
+    assert checks.runtime_temp is False
+    assert checks.ingestion_ws is False
+
+
+def test_roles_sql_recusa_senha_curta(database: dict[str, URL]) -> None:
+    from tests.db.conftest import _libpq, render_roles_sql
+
+    with psycopg.connect(_libpq(database["admin"]), autocommit=True) as conn:
+        values = {f"{r}_password": "curta" for r in ("migrator", "runtime", "ingestion", "backup")}
+        values["dbname"] = database["admin"].database or ""
+        with pytest.raises(psycopg.errors.RaiseException, match="16 caracteres"):
+            conn.execute(render_roles_sql(conn, values).encode())

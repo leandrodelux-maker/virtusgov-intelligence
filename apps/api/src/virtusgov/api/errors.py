@@ -29,6 +29,24 @@ _TITLES_PT = {
 }
 
 
+class ApiError(Exception):
+    """Erro de negócio/segurança exibível ao usuário, com código estável opcional."""
+
+    def __init__(
+        self,
+        status: int,
+        detail: str,
+        *,
+        code: str | None = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> None:
+        super().__init__(detail)
+        self.status = status
+        self.detail = detail
+        self.code = code
+        self.headers = headers
+
+
 def problem(
     request: Request,
     status: int,
@@ -36,6 +54,7 @@ def problem(
     detail: str | None = None,
     title: str | None = None,
     errors: list[dict[str, str]] | None = None,
+    code: str | None = None,
     headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
     body: dict[str, Any] = {
@@ -47,12 +66,18 @@ def problem(
     }
     if detail:
         body["detail"] = detail
+    if code:
+        body["codigo"] = code
     if errors:
         body["errors"] = errors
     return JSONResponse(body, status_code=status, media_type=PROBLEM_JSON, headers=headers)
 
 
 def install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def _api_error(request: Request, exc: ApiError) -> JSONResponse:
+        return problem(request, exc.status, detail=exc.detail, code=exc.code, headers=exc.headers)
+
     @app.exception_handler(StarletteHTTPException)
     async def _http(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         detail = exc.detail if isinstance(exc.detail, str) and exc.status_code < 500 else None

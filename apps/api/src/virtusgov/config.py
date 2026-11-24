@@ -1,12 +1,17 @@
 """Configuração da aplicação, lida exclusivamente de variáveis de ambiente."""
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
+from urllib.parse import urlsplit
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["development", "test", "staging", "production"]
+MailBackend = Literal["smtp", "arquivo", "memoria", "desativado"]
+
+# Segredo fixo SOMENTE para development/test; staging/produção exigem SESSION_SECRET próprio.
+_DEV_SESSION_SECRET = "virtusgov-dev-somente-local-nunca-em-producao-0000"  # noqa: S105 — bloqueado fora de dev/test pelo validador
 
 
 class Settings(BaseSettings):
@@ -22,9 +27,52 @@ class Settings(BaseSettings):
     db_pool_size: int = 5
     db_statement_timeout_ms: int = 30_000
 
+    # Sessões, CSRF e chaves HMAC (rate limit). Mínimo 32 caracteres fora de dev/test.
+    session_secret: SecretStr = SecretStr(_DEV_SESSION_SECRET)
+    session_idle_seconds: int = 30 * 60
+    session_absolute_seconds: int = 12 * 60 * 60
+
+    # Chave AES-256-GCM (base64 URL-safe, 32 bytes) para o segredo TOTP em repouso.
+    mfa_encryption_key: SecretStr | None = None
+
+    # E-mail transacional (convites e recuperação de senha).
+    mail_backend: MailBackend = "desativado"
+    mail_from: str = "VirtusGov Intelligence <nao-responda@localhost>"
+    mail_file_dir: str | None = None
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = True
+
+    @model_validator(mode="after")
+    def _exigir_segredos_fora_de_dev(self) -> Self:
+        if self.app_env in {"staging", "production"}:
+            secret = self.session_secret.get_secret_value()
+            if secret == _DEV_SESSION_SECRET or len(secret) < 32:
+                raise ValueError("SESSION_SECRET próprio (>= 32 caracteres) é obrigatório")
+            if self.mfa_encryption_key is None:
+                raise ValueError("MFA_ENCRYPTION_KEY é obrigatório em staging/produção")
+            if not self.app_base_url.startswith("https://"):
+                raise ValueError("APP_BASE_URL deve usar https em staging/produção")
+        return self
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def mfa_required_for_admins(self) -> bool:
+        return self.app_env in {"staging", "production"}
+
+    @property
+    def allowed_origin(self) -> str:
+        parts = urlsplit(self.app_base_url)
+        return f"{parts.scheme}://{parts.netloc}"
+
+    @property
+    def secret_bytes(self) -> bytes:
+        return self.session_secret.get_secret_value().encode("utf-8")
 
 
 @lru_cache(maxsize=1)
