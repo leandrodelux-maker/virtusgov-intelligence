@@ -9,6 +9,9 @@ Versão de planejamento 1.1 | 24/11/2026 | PostgreSQL 17 puro
 5. Use Gemini para revisão visual e Codex para revisão independente conforme `REVISOES.md`. Não deixe agentes editarem a mesma branch simultaneamente.
 6. Use ambiente local ou staging com dados sintéticos; produção somente após aprovação e restauração de backup testada.
 
+## Desenvolvimento
+Comandos de backend, frontend, contratos e compose: [docs/DESENVOLVIMENTO.md](docs/DESENVOLVIMENTO.md). Estado atual e próxima ação: [STATUS.md](STATUS.md).
+
 ## Ordem de execução
 | Etapa | Arquivo | Resultado |
 |---|---|---|

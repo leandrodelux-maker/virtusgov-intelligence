@@ -1,0 +1,106 @@
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
+
+from virtusgov.api.app import create_app
+from virtusgov.config import Settings
+
+
+class _FailingConnection:
+    def __enter__(self) -> _FailingConnection:
+        raise OperationalError("SELECT 1", {}, Exception("senha=segredo host=db-interno"))
+
+    def __exit__(self, *exc: Any) -> None:
+        return None
+
+
+class _FailingEngine:
+    def connect(self) -> _FailingConnection:
+        return _FailingConnection()
+
+
+class _OkConnection:
+    def __enter__(self) -> _OkConnection:
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        return None
+
+    def execute(self, *_: Any) -> None:
+        return None
+
+
+class _OkEngine:
+    def connect(self) -> _OkConnection:
+        return _OkConnection()
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(database_url="postgresql+psycopg://u:p@localhost:1/x", app_env="test")
+
+
+def test_vivo_retorna_ok(settings: Settings) -> None:
+    client = TestClient(create_app(settings, engine=_OkEngine()))  # type: ignore[arg-type]
+    resp = client.get("/api/v1/saude/vivo")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "ok"}
+
+
+def test_pronto_ok_quando_banco_responde(settings: Settings) -> None:
+    client = TestClient(create_app(settings, engine=_OkEngine()))  # type: ignore[arg-type]
+    resp = client.get("/api/v1/saude/pronto")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "pronto"}
+
+
+def test_pronto_503_sem_vazar_detalhes(settings: Settings) -> None:
+    client = TestClient(create_app(settings, engine=_FailingEngine()))  # type: ignore[arg-type]
+    resp = client.get("/api/v1/saude/pronto")
+    assert resp.status_code == 503
+    assert resp.headers["content-type"].startswith("application/problem+json")
+    body = resp.json()
+    assert body["status"] == 503
+    assert body["title"]
+    assert "segredo" not in resp.text
+    assert "db-interno" not in resp.text
+
+
+def test_rota_inexistente_retorna_problem_json(settings: Settings) -> None:
+    client = TestClient(create_app(settings, engine=_OkEngine()))  # type: ignore[arg-type]
+    resp = client.get("/api/v1/nao-existe")
+    assert resp.status_code == 404
+    assert resp.headers["content-type"].startswith("application/problem+json")
+    assert resp.json()["request_id"] == resp.headers["x-request-id"]
+
+
+def test_request_id_valido_e_ecoado(settings: Settings) -> None:
+    client = TestClient(create_app(settings, engine=_OkEngine()))  # type: ignore[arg-type]
+    rid = "0b1e2c3d-4f50-4a61-8b72-9c83d94ea5f6"
+    resp = client.get("/api/v1/saude/vivo", headers={"X-Request-Id": rid})
+    assert resp.headers["x-request-id"] == rid
+
+
+def test_request_id_invalido_e_substituido(settings: Settings) -> None:
+    client = TestClient(create_app(settings, engine=_OkEngine()))  # type: ignore[arg-type]
+    resp = client.get("/api/v1/saude/vivo", headers={"X-Request-Id": "x\r\ninjecao" * 20})
+    rid = resp.headers["x-request-id"]
+    assert "injecao" not in rid
+    assert len(rid) == 36
+
+
+def test_validacao_retorna_422_problem_json(settings: Settings) -> None:
+    app = create_app(settings, engine=_OkEngine())  # type: ignore[arg-type]
+
+    @app.get("/api/v1/_teste/{numero}")
+    def _rota(numero: int) -> dict[str, int]:
+        return {"numero": numero}
+
+    client = TestClient(app)
+    resp = client.get("/api/v1/_teste/abc")
+    assert resp.status_code == 422
+    body = resp.json()
+    assert body["errors"][0]["campo"].endswith("numero")
+    assert resp.headers["content-type"].startswith("application/problem+json")

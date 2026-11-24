@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "etapa-*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (Python 3.14 + PostgreSQL 17)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17.12-trixie
+        env:
+          POSTGRES_PASSWORD: ci-somente-teste-descartavel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:ci-somente-teste-descartavel@127.0.0.1:5432/postgres
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.8"
+      - run: uv python install 3.14
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - name: Testes (unitários + banco real)
+        run: uv run pytest -q
+      - name: Nenhum teste de banco pode ser pulado no CI
+        run: |
+          uv run pytest -q tests/db -rs | tee db.log
+          ! grep -q "SKIPPED" db.log
+      - name: Auditoria de dependências Python (lockfile)
+        run: |
+          uv export --frozen --no-emit-project --all-groups -q -o "$RUNNER_TEMP/reqs.txt"
+          uv run pip-audit -r "$RUNNER_TEMP/reqs.txt" --disable-pip --strict --progress-spinner off
+
+  web:
+    name: Web (Next.js) e contratos
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Contrato TS sincronizado com openapi.json
+        run: pnpm --filter @virtusgov/contracts check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm build
+      - name: Auditoria de dependências JS (produção)
+        run: pnpm audit --prod --audit-level high
+
+  images:
+    name: Imagens Docker e compose
+    runs-on: ubuntu-24.04
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validar compose
+        run: |
+          cp .env.example .env.ci
+          sed -i 's/^POSTGRES_USER=.*/POSTGRES_USER=postgres/; s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=x/' .env.ci
+          for v in MIGRATOR RUNTIME INGESTION BACKUP; do sed -i "s/^VIRTUS_${v}_PASSWORD=.*/VIRTUS_${v}_PASSWORD=ci0123456789abcdef/" .env.ci; done
+          docker compose --env-file .env.ci -f compose.yaml config -q
+          VIRTUS_API_IMAGE=api:ci VIRTUS_WEB_IMAGE=web:ci APP_BASE_URL=https://ci.invalid \
+            docker compose --env-file .env.ci -f compose.prod.yaml config -q
+      - run: docker build -f infra/docker/api.Dockerfile -t virtusgov-api:ci .
+      - run: docker build -f infra/docker/web.Dockerfile -t virtusgov-web:ci .

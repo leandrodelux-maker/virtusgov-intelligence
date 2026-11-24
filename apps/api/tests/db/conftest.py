@@ -1,0 +1,122 @@
+"""Infraestrutura dos testes `db`: PostgreSQL 17 real e descartável.
+
+TEST_DATABASE_URL deve apontar para um servidor descartável com papel administrador
+(ex.: postgresql+psycopg://postgres:senha@127.0.0.1:5432/postgres). Cada sessão de testes
+cria um banco novo, aplica infra/postgres/roles.sql e as migrações como virtus_migrator.
+Sem a variável, os testes são PULADOS — e devem ser reportados como não executados.
+"""
+
+import os
+import re
+import secrets
+from collections.abc import Iterator
+from pathlib import Path
+
+import psycopg
+import pytest
+from alembic import command
+from alembic.config import Config
+from psycopg import sql
+from sqlalchemy import Engine, make_url
+from sqlalchemy.engine import URL
+
+from virtusgov.db.engine import make_engine
+
+API_DIR = Path(__file__).resolve().parents[2]
+ROLES_SQL = API_DIR.parents[1] / "infra" / "postgres" / "roles.sql"
+ROLE_NAMES = ("migrator", "runtime", "ingestion", "backup")
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        if "tests/db/" in item.nodeid.replace("\\", "/"):
+            item.add_marker(pytest.mark.db)
+
+
+@pytest.fixture(scope="session")
+def admin_url() -> URL:
+    raw = os.environ.get("TEST_DATABASE_URL")
+    if not raw:
+        pytest.skip("TEST_DATABASE_URL ausente: testes de banco NÃO executados")
+    url = make_url(raw)
+    if url.host not in {"127.0.0.1", "localhost", "postgres", "db"}:
+        pytest.fail("TEST_DATABASE_URL deve apontar para servidor local/descartável")
+    return url
+
+
+def _libpq(url: URL) -> str:
+    return url.set(drivername="postgresql").render_as_string(hide_password=False)
+
+
+def render_roles_sql(conn: psycopg.Connection, values: dict[str, str]) -> str:
+    """Substitui variáveis psql (:'nome') por literais seguros, como faz o psql."""
+    script = ROLES_SQL.read_text(encoding="utf-8")
+
+    def _sub(match: re.Match[str]) -> str:
+        return sql.Literal(values[match.group(1)]).as_string(conn)
+
+    return re.sub(r":'([a-z_]+)'", _sub, script)
+
+
+@pytest.fixture(scope="session")
+def database(admin_url: URL) -> Iterator[dict[str, URL]]:
+    db_name = f"virtus_test_{secrets.token_hex(4)}"
+    passwords = {role: secrets.token_urlsafe(24) for role in ROLE_NAMES}
+
+    with psycopg.connect(_libpq(admin_url), autocommit=True) as conn:
+        conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(db_name)))
+
+    db_admin = admin_url.set(database=db_name)
+    with psycopg.connect(_libpq(db_admin), autocommit=True) as conn:
+        values = {f"{r}_password": p for r, p in passwords.items()} | {"dbname": db_name}
+        conn.execute(render_roles_sql(conn, values).encode())
+
+    urls = {
+        role: admin_url.set(username=f"virtus_{role}", password=pw, database=db_name)
+        for role, pw in passwords.items()
+    }
+    urls["admin"] = db_admin
+    try:
+        yield urls
+    finally:
+        with psycopg.connect(_libpq(admin_url), autocommit=True) as conn:
+            conn.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(db_name))
+            )
+
+
+def alembic_config(migrator_url: URL) -> Config:
+    cfg = Config(str(API_DIR / "alembic.ini"))
+    cfg.attributes["url"] = migrator_url.render_as_string(hide_password=False)
+    return cfg
+
+
+@pytest.fixture(scope="session")
+def migrated(database: dict[str, URL]) -> dict[str, URL]:
+    command.upgrade(alembic_config(database["migrator"]), "head")
+    return database
+
+
+def _engine(url: URL) -> Engine:
+    return make_engine(url.render_as_string(hide_password=False), pool_size=2)
+
+
+@pytest.fixture
+def runtime_engine(migrated: dict[str, URL]) -> Iterator[Engine]:
+    engine = _engine(migrated["runtime"])
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def ingestion_engine(migrated: dict[str, URL]) -> Iterator[Engine]:
+    engine = _engine(migrated["ingestion"])
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def admin_engine(migrated: dict[str, URL]) -> Iterator[Engine]:
+    engine = _engine(migrated["admin"])
+    yield engine
+    engine.dispose()

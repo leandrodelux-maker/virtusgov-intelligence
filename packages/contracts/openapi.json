@@ -1,0 +1,56 @@
+{
+  "info": {
+    "title": "VirtusGov Intelligence API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/saude/pronto": {
+      "get": {
+        "operationId": "pronto_api_v1_saude_pronto_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          }
+        },
+        "summary": "Readiness (verifica o banco)",
+        "tags": [
+          "saúde"
+        ]
+      }
+    },
+    "/api/v1/saude/vivo": {
+      "get": {
+        "operationId": "vivo_api_v1_saude_vivo_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Vivo Api V1 Saude Vivo Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Liveness",
+        "tags": [
+          "saúde"
+        ]
+      }
+    }
+  }
+}

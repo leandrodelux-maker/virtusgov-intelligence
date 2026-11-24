@@ -1,0 +1,8 @@
+packages:
+  - apps/web
+  - packages/*
+
+# Scripts de instalação só para pacotes explicitamente confiáveis (pnpm bloqueia o resto).
+onlyBuiltDependencies:
+  - sharp
+  - unrs-resolver

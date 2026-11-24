@@ -1,0 +1,82 @@
+# Ambiente de DESENVOLVIMENTO. Produção: compose.prod.yaml (sem portas do banco).
+# Senhas dos papéis devem ser URL-safe (ex.: `openssl rand -hex 24`), pois compõem URLs.
+name: virtusgov
+
+x-api-image: &api-build
+  context: .
+  dockerfile: infra/docker/api.Dockerfile
+
+services:
+  postgres:
+    image: postgres:17.12-trixie
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-virtus_intelligence}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      VIRTUS_MIGRATOR_PASSWORD: ${VIRTUS_MIGRATOR_PASSWORD:?defina no .env}
+      VIRTUS_RUNTIME_PASSWORD: ${VIRTUS_RUNTIME_PASSWORD:?defina no .env}
+      VIRTUS_INGESTION_PASSWORD: ${VIRTUS_INGESTION_PASSWORD:?defina no .env}
+      VIRTUS_BACKUP_PASSWORD: ${VIRTUS_BACKUP_PASSWORD:?defina no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./infra/postgres/roles.sql:/opt/virtus/roles.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432" # somente loopback, apenas em dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+
+  migrate:
+    build: *api-build
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      MIGRATION_DATABASE_URL: postgresql+psycopg://virtus_migrator:${VIRTUS_MIGRATOR_PASSWORD}@postgres:5432/${POSTGRES_DB:-virtus_intelligence}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    networks: [backend]
+
+  api:
+    build: *api-build
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://virtus_runtime:${VIRTUS_RUNTIME_PASSWORD}@postgres:5432/${POSTGRES_DB:-virtus_intelligence}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks: [backend, frontend]
+
+  worker:
+    build: *api-build
+    command: ["python", "-m", "virtusgov.worker"]
+    environment:
+      INGESTION_DATABASE_URL: postgresql+psycopg://virtus_ingestion:${VIRTUS_INGESTION_PASSWORD}@postgres:5432/${POSTGRES_DB:-virtus_intelligence}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      disable: true
+    networks: [backend]
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        API_INTERNAL_URL: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [frontend]
+
+volumes:
+  pgdata:
+
+networks:
+  backend:
+  frontend:

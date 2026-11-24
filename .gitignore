@@ -28,3 +28,9 @@ coverage/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Gerados
+next-env.d.ts
+*.tsbuildinfo
+.mypy_cache/
+.ruff_cache/

@@ -1,0 +1,18 @@
+# Progresso do desenvolvimento
+Diário de execução para retomada após interrupções. Mais recente primeiro.
+
+## 24/11/2026 — Etapa 01 (branch `etapa-01`)
+- Ambiente: Python 3.14.10 instalado via uv; pnpm 12.23.0 (npm global do usuário); Node 24.21 local.
+- **Bloqueio B1**: Docker Desktop não inicia (`LxssManager` desativado, sem admin). Download dos binários
+  portáteis do PostgreSQL 17.12 realizado, mas a execução foi negada pela política de permissões — não
+  contornado. Ver PENDENCIAS.md.
+- Implementado: API FastAPI (saúde, erros RFC 9457, request-id, logs redigidos), config via ambiente,
+  engine com pool 5, Alembic (migrator → owner), migração 0001 (schemas, fila, dead letters, schedules,
+  auditoria append-only, grants), `roles.sql` + init do container, fila com SKIP LOCKED/lease/fencing/
+  backoff/dead letter, scheduler com advisory lock, worker com encerramento gracioso, export OpenAPI
+  determinístico + cliente TS, web Next 16.4 com tokens e status real da API, Dockerfiles, compose dev/prod, CI.
+- Verificações: ver RELATORIO-TESTES.md (22 unitários aprovados; 12 `db` não executados).
+- Próximo: resolver B1 → executar testes `db` → concluir 01 → etapa 02.
+
+## 24/11/2026 — Etapa 00
+- ADR 0001, roadmap, contratos, evidências. Commit `5871121` em `main`.
