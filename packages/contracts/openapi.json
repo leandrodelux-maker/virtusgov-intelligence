@@ -3645,6 +3645,181 @@
         "title": "RedefinicaoIn",
         "type": "object"
       },
+      "Relatorio": {
+        "properties": {
+          "documentos": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentoDossieOut"
+            },
+            "title": "Documentos",
+            "type": "array"
+          },
+          "dossie": {
+            "$ref": "#/components/schemas/DossieOut"
+          },
+          "matriz": {
+            "items": {
+              "$ref": "#/components/schemas/ItemMatriz"
+            },
+            "title": "Matriz",
+            "type": "array"
+          },
+          "plano_status": {
+            "title": "Plano Status",
+            "type": "string"
+          },
+          "ressalvas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ressalvas",
+            "type": "array"
+          },
+          "valores": {
+            "$ref": "#/components/schemas/Valores"
+          }
+        },
+        "required": [
+          "dossie",
+          "plano_status",
+          "documentos",
+          "matriz",
+          "valores",
+          "ressalvas"
+        ],
+        "title": "Relatorio",
+        "type": "object"
+      },
+      "RelatorioImportacao": {
+        "properties": {
+          "amostra_problemas": {
+            "items": {
+              "$ref": "#/components/schemas/LinhaOut"
+            },
+            "title": "Amostra Problemas",
+            "type": "array"
+          },
+          "arquivo": {
+            "title": "Arquivo",
+            "type": "string"
+          },
+          "campos_do_modelo": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Campos Do Modelo",
+            "type": "object"
+          },
+          "codificacao": {
+            "title": "Codificacao",
+            "type": "string"
+          },
+          "colunas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Colunas",
+            "type": "array"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "duplicadas": {
+            "title": "Duplicadas",
+            "type": "integer"
+          },
+          "erros": {
+            "title": "Erros",
+            "type": "integer"
+          },
+          "fonte": {
+            "title": "Fonte",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "linhas": {
+            "title": "Linhas",
+            "type": "integer"
+          },
+          "mapeamento": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapeamento"
+          },
+          "modelo": {
+            "title": "Modelo",
+            "type": "string"
+          },
+          "nota_revisao": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nota Revisao"
+          },
+          "revisado_em": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisado Em"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fonte",
+          "modelo",
+          "arquivo",
+          "sha256",
+          "codificacao",
+          "colunas",
+          "mapeamento",
+          "status",
+          "linhas",
+          "erros",
+          "duplicadas",
+          "criado_em",
+          "revisado_em",
+          "nota_revisao",
+          "campos_do_modelo",
+          "amostra_problemas"
+        ],
+        "title": "RelatorioImportacao",
+        "type": "object"
+      },
       "Resposta": {
         "properties": {
           "coletado_em": {
@@ -4523,181 +4698,6 @@
           "emendas_da_organizacao"
         ],
         "title": "VisaoGeral",
-        "type": "object"
-      },
-      "virtusgov__api__routes__dossies__Relatorio": {
-        "properties": {
-          "documentos": {
-            "items": {
-              "$ref": "#/components/schemas/DocumentoDossieOut"
-            },
-            "title": "Documentos",
-            "type": "array"
-          },
-          "dossie": {
-            "$ref": "#/components/schemas/DossieOut"
-          },
-          "matriz": {
-            "items": {
-              "$ref": "#/components/schemas/ItemMatriz"
-            },
-            "title": "Matriz",
-            "type": "array"
-          },
-          "plano_status": {
-            "title": "Plano Status",
-            "type": "string"
-          },
-          "ressalvas": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Ressalvas",
-            "type": "array"
-          },
-          "valores": {
-            "$ref": "#/components/schemas/Valores"
-          }
-        },
-        "required": [
-          "dossie",
-          "plano_status",
-          "documentos",
-          "matriz",
-          "valores",
-          "ressalvas"
-        ],
-        "title": "Relatorio",
-        "type": "object"
-      },
-      "virtusgov__api__routes__importacoes__Relatorio": {
-        "properties": {
-          "amostra_problemas": {
-            "items": {
-              "$ref": "#/components/schemas/LinhaOut"
-            },
-            "title": "Amostra Problemas",
-            "type": "array"
-          },
-          "arquivo": {
-            "title": "Arquivo",
-            "type": "string"
-          },
-          "campos_do_modelo": {
-            "additionalProperties": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "title": "Campos Do Modelo",
-            "type": "object"
-          },
-          "codificacao": {
-            "title": "Codificacao",
-            "type": "string"
-          },
-          "colunas": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Colunas",
-            "type": "array"
-          },
-          "criado_em": {
-            "format": "date-time",
-            "title": "Criado Em",
-            "type": "string"
-          },
-          "duplicadas": {
-            "title": "Duplicadas",
-            "type": "integer"
-          },
-          "erros": {
-            "title": "Erros",
-            "type": "integer"
-          },
-          "fonte": {
-            "title": "Fonte",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "linhas": {
-            "title": "Linhas",
-            "type": "integer"
-          },
-          "mapeamento": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mapeamento"
-          },
-          "modelo": {
-            "title": "Modelo",
-            "type": "string"
-          },
-          "nota_revisao": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Nota Revisao"
-          },
-          "revisado_em": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Revisado Em"
-          },
-          "sha256": {
-            "title": "Sha256",
-            "type": "string"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "fonte",
-          "modelo",
-          "arquivo",
-          "sha256",
-          "codificacao",
-          "colunas",
-          "mapeamento",
-          "status",
-          "linhas",
-          "erros",
-          "duplicadas",
-          "criado_em",
-          "revisado_em",
-          "nota_revisao",
-          "campos_do_modelo",
-          "amostra_problemas"
-        ],
-        "title": "Relatorio",
         "type": "object"
       }
     }
@@ -5758,7 +5758,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/virtusgov__api__routes__dossies__Relatorio"
+                  "$ref": "#/components/schemas/Relatorio"
                 }
               }
             },
@@ -7079,7 +7079,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/virtusgov__api__routes__importacoes__Relatorio"
+                  "$ref": "#/components/schemas/RelatorioImportacao"
                 }
               }
             },
@@ -7132,7 +7132,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/virtusgov__api__routes__importacoes__Relatorio"
+                  "$ref": "#/components/schemas/RelatorioImportacao"
                 }
               }
             },

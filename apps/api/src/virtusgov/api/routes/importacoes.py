@@ -49,7 +49,7 @@ class LinhaOut(BaseModel):
     duplicada: bool
 
 
-class Relatorio(Lote):
+class RelatorioImportacao(Lote):
     campos_do_modelo: dict[str, dict[str, Any]]
     amostra_problemas: list[LinhaOut]
 
@@ -187,8 +187,10 @@ async def enviar(
     return Lote(**_out(r))
 
 
-@router.put("/{lote_id}/mapeamento", response_model=Relatorio, summary="Mapear e validar")
-def mapear(lote_id: uuid.UUID, body: MapeamentoIn, request: Request, info: OrgSessao) -> Relatorio:
+@router.put("/{lote_id}/mapeamento", response_model=RelatorioImportacao, summary="Mapear e validar")
+def mapear(
+    lote_id: uuid.UUID, body: MapeamentoIn, request: Request, info: OrgSessao
+) -> RelatorioImportacao:
     with session_tx(request, info) as conn:
         require_permission(conn, "buscas.gerenciar")
         lote = _lote(conn, lote_id)
@@ -257,7 +259,7 @@ def mapear(lote_id: uuid.UUID, body: MapeamentoIn, request: Request, info: OrgSe
         return _relatorio(conn, lote_id)
 
 
-def _relatorio(conn: Connection, lote_id: uuid.UUID) -> Relatorio:
+def _relatorio(conn: Connection, lote_id: uuid.UUID) -> RelatorioImportacao:
     lote = _lote(conn, lote_id)
     problemas = conn.execute(
         text(
@@ -270,7 +272,7 @@ def _relatorio(conn: Connection, lote_id: uuid.UUID) -> Relatorio:
         {"b": lote_id},
     ).all()
     spec = importacao.MODELOS[lote.template]
-    return Relatorio(
+    return RelatorioImportacao(
         **_out(lote),
         campos_do_modelo={c: {"tipo": t, "obrigatorio": o} for c, (t, o) in spec["campos"].items()},
         amostra_problemas=[
@@ -289,8 +291,8 @@ def listar(request: Request, info: OrgSessao) -> list[Lote]:
     return [Lote(**_out(r)) for r in rows]
 
 
-@router.get("/{lote_id}", response_model=Relatorio, summary="Relatório do lote")
-def relatorio(lote_id: uuid.UUID, request: Request, info: OrgSessao) -> Relatorio:
+@router.get("/{lote_id}", response_model=RelatorioImportacao, summary="Relatório do lote")
+def relatorio(lote_id: uuid.UUID, request: Request, info: OrgSessao) -> RelatorioImportacao:
     with session_tx(request, info) as conn:
         return _relatorio(conn, lote_id)
 

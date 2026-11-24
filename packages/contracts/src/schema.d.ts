@@ -2083,6 +2083,68 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** Relatorio */
+        Relatorio: {
+            /** Documentos */
+            documentos: components["schemas"]["DocumentoDossieOut"][];
+            dossie: components["schemas"]["DossieOut"];
+            /** Matriz */
+            matriz: components["schemas"]["ItemMatriz"][];
+            /** Plano Status */
+            plano_status: string;
+            /** Ressalvas */
+            ressalvas: string[];
+            valores: components["schemas"]["Valores"];
+        };
+        /** RelatorioImportacao */
+        RelatorioImportacao: {
+            /** Amostra Problemas */
+            amostra_problemas: components["schemas"]["LinhaOut"][];
+            /** Arquivo */
+            arquivo: string;
+            /** Campos Do Modelo */
+            campos_do_modelo: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Codificacao */
+            codificacao: string;
+            /** Colunas */
+            colunas: string[];
+            /**
+             * Criado Em
+             * Format: date-time
+             */
+            criado_em: string;
+            /** Duplicadas */
+            duplicadas: number;
+            /** Erros */
+            erros: number;
+            /** Fonte */
+            fonte: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Linhas */
+            linhas: number;
+            /** Mapeamento */
+            mapeamento: {
+                [key: string]: string;
+            } | null;
+            /** Modelo */
+            modelo: string;
+            /** Nota Revisao */
+            nota_revisao: string | null;
+            /** Revisado Em */
+            revisado_em: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** Status */
+            status: string;
+        };
         /** Resposta */
         Resposta: {
             /** Coletado Em */
@@ -2321,68 +2383,6 @@ export interface components {
             emendas_da_organizacao: components["schemas"]["EmendasDaOrganizacao"];
             fontes: components["schemas"]["Fontes"];
             organizacao: components["schemas"]["OrganizacaoResumoGeral"] | null;
-        };
-        /** Relatorio */
-        virtusgov__api__routes__dossies__Relatorio: {
-            /** Documentos */
-            documentos: components["schemas"]["DocumentoDossieOut"][];
-            dossie: components["schemas"]["DossieOut"];
-            /** Matriz */
-            matriz: components["schemas"]["ItemMatriz"][];
-            /** Plano Status */
-            plano_status: string;
-            /** Ressalvas */
-            ressalvas: string[];
-            valores: components["schemas"]["Valores"];
-        };
-        /** Relatorio */
-        virtusgov__api__routes__importacoes__Relatorio: {
-            /** Amostra Problemas */
-            amostra_problemas: components["schemas"]["LinhaOut"][];
-            /** Arquivo */
-            arquivo: string;
-            /** Campos Do Modelo */
-            campos_do_modelo: {
-                [key: string]: {
-                    [key: string]: unknown;
-                };
-            };
-            /** Codificacao */
-            codificacao: string;
-            /** Colunas */
-            colunas: string[];
-            /**
-             * Criado Em
-             * Format: date-time
-             */
-            criado_em: string;
-            /** Duplicadas */
-            duplicadas: number;
-            /** Erros */
-            erros: number;
-            /** Fonte */
-            fonte: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Linhas */
-            linhas: number;
-            /** Mapeamento */
-            mapeamento: {
-                [key: string]: string;
-            } | null;
-            /** Modelo */
-            modelo: string;
-            /** Nota Revisao */
-            nota_revisao: string | null;
-            /** Revisado Em */
-            revisado_em: string | null;
-            /** Sha256 */
-            sha256: string;
-            /** Status */
-            status: string;
         };
     };
     responses: never;
@@ -3136,7 +3136,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["virtusgov__api__routes__dossies__Relatorio"];
+                    "application/json": components["schemas"]["Relatorio"];
                 };
             };
             /** @description Validation Error */
@@ -3832,7 +3832,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["virtusgov__api__routes__importacoes__Relatorio"];
+                    "application/json": components["schemas"]["RelatorioImportacao"];
                 };
             };
             /** @description Validation Error */
@@ -3867,7 +3867,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["virtusgov__api__routes__importacoes__Relatorio"];
+                    "application/json": components["schemas"]["RelatorioImportacao"];
                 };
             };
             /** @description Validation Error */
