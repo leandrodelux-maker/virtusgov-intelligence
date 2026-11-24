@@ -10,7 +10,7 @@ import { problemaDe } from "@/lib/api";
 import { useMunicipios } from "@/lib/consultas";
 import { comAno } from "@/lib/exercicio";
 import { normalizarTexto } from "@/lib/formatacao";
-import { PAGINAS } from "@/lib/navegacao";
+import { PAGINAS_BUSCA } from "@/lib/navegacao";
 import { useAdiado } from "@/lib/use-adiado";
 import { useTema } from "@/lib/tema";
 
@@ -57,7 +57,7 @@ function ConteudoPaleta({ aoFechar, ano }: { aoFechar: () => void; ano: number |
   const municipios = useMunicipios(termoAdiado, "", { limite: 8, habilitada: buscaMunicipios });
 
   const normalizado = normalizarTexto(termo);
-  const paginas = PAGINAS.filter((pagina) =>
+  const paginas = PAGINAS_BUSCA.filter((pagina) =>
     [pagina.rotulo, pagina.descricao ?? "", ...(pagina.termos ?? [])].some((texto) =>
       normalizarTexto(texto).includes(normalizado),
     ),

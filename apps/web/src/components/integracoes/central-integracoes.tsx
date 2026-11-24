@@ -1,13 +1,14 @@
 "use client";
 
-import { History, RefreshCw } from "lucide-react";
+import { FileInput, History, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 
 import { CarregandoTabela, EstadoErro, EstadoVazio } from "@/components/dados/estados";
 import { CabecalhoPagina } from "@/components/shell/cabecalho-pagina";
 import { useSessaoAtiva } from "@/components/shell/contexto";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { LinkExterno } from "@/components/ui/link-externo";
 import { criarColunas, TabelaDados, type ColunasTabela } from "@/components/ui/tabela-dados";
 import {
@@ -229,6 +230,12 @@ export function CentralIntegracoes() {
         secao="Plataforma"
         titulo="Central de integrações"
         descricao="Catálogo das fontes oficiais com o status verificado de cada contrato, a última sincronização e o histórico de execuções. Nenhuma tela consulta a fonte externa em tempo real: os dados vêm da base consolidada."
+        acoes={
+          <Link href="/integracoes/importacoes" className={buttonVariants({ variant: "secondary" })}>
+            <FileInput aria-hidden="true" />
+            Importações oficiais
+          </Link>
+        }
       />
 
       {resultado ? (

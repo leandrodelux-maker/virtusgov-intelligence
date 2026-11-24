@@ -18,6 +18,11 @@ Estado: autenticação (etapa 02) e shell + dashboards (etapa 05) implementados;
 | `/municipios`, `/municipios/[codigo]` | Busca (debounce 300 ms, UF), proveniência IBGE |
 | `/integracoes` | Central: 12 fontes, badges com texto, histórico em gaveta, sincronizar (admin, com confirmação) |
 | `/dossies`, `/dossies/[id]` | Lista + diálogo; detalhe com abas acessíveis (documentos com upload e progresso, plano, elegibilidade com evidência, execução, relatório com ressalvas e valores separados — sem saldo) |
+| `/compras`, `/compras/contratacoes` | Pesquisa de preços (grupos por unidade, outliers justificados, metodologia, CSV) e contratações PNCP |
+| `/fornecedores` | CNPJ com DV, sanções por CNPJ, comprovante "nada a declarar ≠ certidão", status da fonte |
+| `/fiscal` | RREO por exercício/bimestre/anexo, unidade, per capita com população do exercício, série (ECharts + tabela), entregas |
+| `/integracoes/importacoes`, `/integracoes/importacoes/[id]` | Envio CSV, mapeamento, relatório de validação, revisão humana com nota |
+| `/alertas` (abas eventos/assinaturas/entregas), `/relatorios`, `/alertas/descadastrar` (pública) | Opt-in, WhatsApp desligado com motivo, registro de entregas, relatório por período com fontes e hash |
 | `/convenios`, `/convenios/[id]` | Filtros na URL, selo de dias até o fim da vigência, alerta de datas incoerentes, valores separados, linha do tempo |
 
 **Shell** (`apps/web/src/components/shell/`): sidebar recolhível (gaveta < 1024 px), módulos futuros desabilitados "Em breve", breadcrumb, busca global + command palette (Ctrl/Cmd+K, cmdk), seletor de exercício (`?ano=`), seletor de organização, tema claro/escuro/sistema sem flash, menu do usuário, "Pular para o conteúdo". Diálogos com `<dialog>` nativo.
@@ -27,6 +32,7 @@ Componentes base em `apps/web/src/components/ui/` (button, input, label, field-e
 ## Capturas
 - Etapa 02 (fluxo real): `docs/capturas/etapa-02/`.
 - Etapa 05 (API simulada; telas com fixture marcadas "FIXTURE"): `docs/capturas/etapa-05/` — visão geral (claro/escuro), radar vazio, detalhe de emenda 360 px, central de integrações, gaveta mobile, municípios.
+- Etapas 08–11 e 13: `docs/capturas/etapa-08-13/` (README com a lista).
 - Etapas 06/07 (API simulada, "FIXTURE"): `docs/capturas/etapa-06/` — dossiês (lista, diálogo, documentos, elegibilidade, relatório claro/escuro, leitor) e convênios (lista, vazio, datas incoerentes).
 
 ## Pontos de melhoria visual sugeridos
@@ -34,6 +40,8 @@ Componentes base em `apps/web/src/components/ui/` (button, input, label, field-e
 - Tabela do radar em telas estreitas rola dentro de região focável (a página não rola horizontalmente); avaliar visão em cartões no mobile.
 - Token `--primary` claro ajustado para `#077A87` (contraste AA sobre o fundo); `#087E8B` mantido na marca e no foco.
 - Falta `favicon.ico`.
+- Trilha de três níveis truncada no detalhe do lote de importação em 1440 px.
+- Telas ainda inexistentes: assistente IA (P26) e administração SaaS/portal público (P27).
 - Capturas de página inteira mostram faixa vazia acima do cabeçalho fixo (artefato da captura; conferir no navegador).
 - Dossiê: a API não devolve o conteúdo do plano/metas/lançamentos; as abas mostram só o registrado na sessão e avisam isso (limitação de contrato, não visual).
 - `/seguranca/mfa` usa o layout de autenticação mesmo quando aberta do painel (até existir o shell da etapa 05).

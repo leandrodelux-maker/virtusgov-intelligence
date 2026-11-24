@@ -2,12 +2,12 @@
 **Atualizado:** 24/11/2026 · **Etapa atual:** 13 (em andamento; 12 aguarda esta ordem por dependência) · **Branch:** `etapa-06` (06–11) → `etapa-13`
 
 ## Resumo
-- **Concluídas:** 00, 01 (ressalva P10: imagens/compose no ambiente de publicação), 02 (revisão Codex pendente), 03, 04 (integração CGU real pendente de chave — P2; revisão Codex pendente), 05 (revisão Gemini pendente), 06 (revisões Codex/Gemini pendentes), 07 (CGU real pendente — P2; Transferegov não verificado).
-- **Backend concluído, telas pendentes:** 08, 09, 10, 11, 12, 13, 14.
+- **Concluídas:** 00, 01 (P10), 02, 03, 04 (CGU real — P2), 05, 06, 07, 08, 09 (CGU real — P2), 10, 11, 13 (WAHA/SMTP pendentes), 15 (escopo local; publicação pendente — P10/P32). Revisões independentes pendentes conforme a tabela.
+- **Backend concluído, telas pendentes:** 12 (IA — P26) e 14 (SaaS/portal — P27).
 - **Parcialmente concluídas:** nenhuma.
 - **Bloqueios:** B2 — sem remote/push (CI não roda). B1 resolvido para dev/testes com PostgreSQL 17.12 portátil autorizado pelo usuário.
 - **Integrações validadas com fonte real:** IBGE Localidades (5.571 municípios), PNCP (contratações e itens), SICONFI (RREO). CGU: contrato documental validado, integração real pendente de chave (P2).
-- **Próxima ação exata:** etapa 15 (deploy e operação) em `etapa-15`; revisar e validar com E2E real as telas de 08–11 e 13 (subagente em andamento); telas de 12 e 14 (P26, P27).
+- **Próxima ação exata:** telas da IA (P26) e da administração SaaS/portal público (P27); depois revisões independentes (Codex/Gemini) e itens bloqueantes do `docs/CHECKLIST-SEGURANCA.md`.
 
 Documentos de continuidade: `docs/PROGRESSO.md`, `docs/RELATORIO-TESTES.md`, `docs/PENDENCIAS.md`, `docs/DECISOES-ARQUITETURA.md`, `docs/SEGURANCA.md`, `docs/GUIA-DEPLOY.md`, `docs/HANDOFF-CODEX.md`, `docs/HANDOFF-GEMINI.md`.
 
@@ -23,12 +23,12 @@ Status permitidos: Pendente | Em andamento | Parcialmente concluída | Concluíd
 | 05 | prompts/05-interface.md | 04 | Concluída (revisão Gemini pendente) | branch `etapa-05` | Gemini — pendente | Playwright E2E real 42/42 (+1 pulado por desenho); axe sem violações graves |
 | 06 | prompts/06-dossie.md | 05 | Concluída (revisões Codex/Gemini pendentes; conteúdo real do plano 71100002 pendente — P4) | branch `etapa-06` | Codex, Gemini — pendentes | testes de API do dossiê + **Playwright E2E real 82 aprovados/0 falhas** (upload real de PDF, elegibilidade com evidência, ressalvas); defeito real de armazenamento corrigido (E06-3) |
 | 07 | prompts/07-transferencias.md | 04, 06 | Concluída (CGU real pendente — P2; Transferegov não verificado) | branch `etapa-06` | — | `test_convenios.py`; telas `/convenios` validadas no E2E real (lista vazia explicada pelo status real da CGU) |
-| 08 | prompts/08-compras.md | 03, 05 | Em andamento — backend concluído; **PNCP validado com fonte real**; telas pendentes | branch `etapa-06` | Gemini — pendente | `test_pncp_precos.py`, externo PNCP, sincronização real |
-| 09 | prompts/09-compliance.md | 04 | Em andamento — backend concluído (CGU real pendente — P2); telas pendentes | branch `etapa-06` | Codex — pendente | `test_sancoes.py`, `test_cnpj.py` |
-| 10 | prompts/10-fiscal.md | 03 | Em andamento — backend concluído; **SICONFI validado com fonte real**; telas pendentes | branch `etapa-06` | — | `test_siconfi.py`, externo, sincronização real |
-| 11 | prompts/11-estadual.md | 03, 06 | Em andamento — backend concluído (staging de importação; conectores não verificados desativados); telas pendentes | branch `etapa-06` | — | `test_importacao.py`, `test_api_importacoes.py` |
+| 08 | prompts/08-compras.md | 03, 05 | Concluída (revisão Gemini pendente) | branch `etapa-06` (backend), `etapa-15` (telas) | Gemini — pendente | `test_pncp_precos.py`, externo PNCP, sincronização real; telas `/compras` com E2E real |
+| 09 | prompts/09-compliance.md | 04 | Concluída (CGU real pendente — P2; revisão Codex pendente) | branch `etapa-06` (backend), `etapa-15` (telas) | Codex — pendente | `test_sancoes.py`, `test_cnpj.py`; tela `/fornecedores` com E2E real (409 real da CGU inativa) |
+| 10 | prompts/10-fiscal.md | 03 | Concluída | branch `etapa-06` (backend), `etapa-15` (telas) | — | `test_siconfi.py`, externo, sincronização real; tela `/fiscal` com E2E real comparando a tela ao JSON da API |
+| 11 | prompts/11-estadual.md | 03, 06 | Concluída (fontes estaduais sem API verificada ficam em importação autorizada) | branch `etapa-06` (backend), `etapa-15` (telas) | — | `test_importacao.py`, `test_api_importacoes.py`; telas `/integracoes/importacoes` com E2E real |
 | 12 | prompts/12-ia.md | 06 | Em andamento — backend concluído (verificações determinísticas, citações validadas, injeção/SSRF/custo); provedor real não validado (P25); telas pendentes (P26) | branch `etapa-12` | Codex — **pendente (obrigatória)** | `test_ia.py` (8), `test_ia_unidades.py` (24); evidência `docs/evidencias/2026-11-24-etapa-12-ia.md` |
-| 13 | prompts/13-alertas.md | 02, 03 | Em andamento — backend concluído (eventos verificáveis, outbox, opt-out, fuso, relatório); WAHA só documentado (P19); telas pendentes (P22) | branch `etapa-13` | — | `test_alertas.py` (10), `test_alertas_canais.py` (7); ciclo real no banco dev (38 eventos PNCP, idempotente) |
+| 13 | prompts/13-alertas.md | 02, 03 | Concluída (WAHA só documentado — P19; SMTP real — P20) | branch `etapa-13` (backend), `etapa-15` (telas) | — | `test_alertas.py` (10), `test_alertas_canais.py` (7); ciclo real no banco dev; telas `/alertas`, `/relatorios`, `/alertas/descadastrar` com E2E real |
 | 14 | prompts/14-saas.md | 02, 05 | Em andamento — backend concluído (limites no banco, mudança de plano, cobrança manual, marca, onboarding, portal com quatro olhos, exportação, encerramento com retenção); telas pendentes (P27) | branch `etapa-14` | Gemini — **pendente (obrigatória)** | `test_saas.py` (6) |
 | 15 | prompts/15-deploy.md | 00–06 (MVP) | Concluída no escopo local (artefatos + restauração comprovada em ambiente descartável); build/compose/smoke no ambiente de publicação pendentes (P10, P32); **nenhum deploy feito** | branch `etapa-15` | Codex — **pendente (obrigatória)** | `docs/evidencias/2026-11-24-etapa-15-operacao.md`; `test_operacao.py`; checklist `docs/CHECKLIST-SEGURANCA.md` |
 

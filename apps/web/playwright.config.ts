@@ -6,7 +6,8 @@ import { ARQUIVO_SESSAO } from "./e2e/sessao";
  * Testes de ponta a ponta (Playwright). Por padrão rodam contra a aplicação real
  * (Next + API + PostgreSQL de desenvolvimento) em E2E_BASE_URL, com o usuário definido em
  * E2E_EMAIL/E2E_SENHA. Sem credenciais, os testes que dependem da API real são pulados com
- * mensagem explícita; o único teste com API simulada traz "(API simulada)" no nome.
+ * mensagem explícita. Testes com API simulada no navegador (page.route, fixtures rotuladas em
+ * e2e/simulada.ts) trazem "(API simulada)" no nome; os de lógica pura, "(sem navegador)".
  *
  * Navegador: PW_CHANNEL=chrome usa o Google Chrome instalado (os navegadores do Playwright não
  * são baixados por este projeto).

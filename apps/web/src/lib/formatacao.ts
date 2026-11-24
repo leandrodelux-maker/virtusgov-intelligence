@@ -33,6 +33,49 @@ export function temValor(valor: string | null | undefined): valor is string {
   return valor != null && DECIMAL.test(valor.trim());
 }
 
+const precoUnitario = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 4,
+});
+const decimalBr = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 4 });
+
+/**
+ * Preço unitário (até 4 casas, como o PNCP informa): "0.0125" → "R$ 0,0125". Também usado nas
+ * estatísticas da pesquisa de preços (média com 4 casas). A string decimal vai direto ao Intl.
+ */
+export function formatarPrecoUnitario(valor: string | null | undefined): string {
+  if (!temValor(valor)) return NAO_INFORMADO;
+  return precoUnitario.format(valor.trim() as Intl.StringNumericLiteral);
+}
+
+/** Número decimal sem unidade (ex.: quantidade "10.0000" → "10"); ausente → "Não informado". */
+export function formatarDecimal(valor: string | null | undefined): string {
+  if (!temValor(valor)) return NAO_INFORMADO;
+  return decimalBr.format(valor.trim() as Intl.StringNumericLiteral);
+}
+
+/** Percentual já expresso em pontos percentuais ("20.68" → "20,68%"); nunca multiplica por 100. */
+export function formatarPercentual(valor: string | null | undefined): string {
+  if (!temValor(valor)) return NAO_INFORMADO;
+  return `${decimalBr.format(valor.trim() as Intl.StringNumericLiteral)}%`;
+}
+
+/** Data de hoje no horário de Brasília, no formato ISO da API ("2026-11-24"). */
+export function hojeEmBrasilia(agora: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(agora);
+}
+
+/** Data ISO (aaaa-mm-dd) que existe no calendário (recusa 2026-02-30). */
+export function dataIsoValida(valor: string): boolean {
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
+  if (!partes) return false;
+  const [ano, mes, dia] = [Number(partes[1]), Number(partes[2]), Number(partes[3])];
+  const data = new Date(Date.UTC(ano, mes - 1, dia));
+  return data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia;
+}
+
 export function formatarInteiro(valor: number | null | undefined): string {
   return valor == null ? NAO_INFORMADO : inteiro.format(valor);
 }

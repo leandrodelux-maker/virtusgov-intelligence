@@ -27,8 +27,13 @@ export const PAGINAS_PRINCIPAIS = [
   { rotulo: "Visão geral", caminho: "/painel" },
   { rotulo: "Radar de emendas", caminho: "/emendas", titulo: "Emendas parlamentares federais" },
   { rotulo: "Convênios", caminho: "/convenios", titulo: "Convênios e instrumentos" },
+  { rotulo: "Compras e preços", caminho: "/compras", titulo: "Pesquisa de preços" },
+  { rotulo: "Fornecedores", caminho: "/fornecedores", titulo: "Sanções de fornecedores por CNPJ" },
+  { rotulo: "Inteligência fiscal", caminho: "/fiscal", titulo: "Execução orçamentária (RREO)" },
   { rotulo: "Municípios", caminho: "/municipios", titulo: "Municípios brasileiros" },
   { rotulo: "Dossiês", caminho: "/dossies", titulo: "Dossiês de recursos" },
+  { rotulo: "Alertas", caminho: "/alertas", titulo: "Alertas" },
+  { rotulo: "Relatórios", caminho: "/relatorios", titulo: "Relatório de alertas por período" },
   {
     rotulo: "Central de integrações",
     caminho: "/integracoes",
@@ -39,13 +44,8 @@ export const PAGINAS_PRINCIPAIS = [
 /** Módulos futuros: aparecem desabilitados, com "Em breve". */
 export const MODULOS_FUTUROS = [
   "Transferências",
-  "Compras e preços",
-  "Fornecedores",
-  "Inteligência fiscal",
   "Planos de trabalho",
-  "Alertas",
   "Assistente IA",
-  "Relatórios",
   "Configurações",
 ] as const;
 

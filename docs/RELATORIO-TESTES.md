@@ -1,6 +1,14 @@
 # Relatório de testes
 Somente resultados realmente executados. "Pulado" = **não executado**, nunca aprovado.
 
+## Telas das etapas 08–11 e 13 + CSP — 24/11/2026
+| Verificação | Resultado |
+|---|---|
+| `pnpm lint` / `pnpm typecheck` / `pnpm build` | aprovados (0 avisos) |
+| Playwright com API simulada (subagente) | 249: 101 aprovados, 148 pulados (100 "API real" sem credenciais), 0 falhas; 3 defeitos de acessibilidade/UX encontrados e corrigidos |
+| **Smoke test local** (`scripts/smoke.sh http://localhost:3000`, build de produção + API real) | 1ª execução **reprovada**: CSP ausente — causa: um `next start` antigo meu (de 04:12) seguia ocupando a porta 3000 com build anterior; encerrado → **SMOKE TEST APROVADO** (11 verificações) |
+| **Playwright E2E real** (Next produção com CSP + API FastAPI + PostgreSQL 17.12 dev) | **249: 201 aprovados, 48 pulados por desenho, 0 falhas** — inclui os 100 testes "(API real)" das novas telas (RREO real de Moiporá comparado ao JSON da API, PNCP real, 409 real da CGU inativa, CSRF/leitor reais) |
+
 ## Etapa 15 (operação) — 24/11/2026
 | Verificação | Resultado |
 |---|---|

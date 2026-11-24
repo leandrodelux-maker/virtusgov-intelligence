@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   Bell,
   Cable,
+  FileInput,
   ClipboardList,
   FileChartColumn,
   FolderOpen,
@@ -66,9 +67,27 @@ export const NAVEGACAO: GrupoNavegacao[] = [
         descricao: "Convênios e instrumentos: vigência, valores e marcos",
         termos: ["instrumentos", "transferências voluntárias", "vigência", "contrapartida", "repasses"],
       },
-      { rotulo: "Compras e preços", icone: ShoppingCart },
-      { rotulo: "Fornecedores", icone: Store },
-      { rotulo: "Inteligência fiscal", icone: Landmark },
+      {
+        rotulo: "Compras e preços",
+        href: "/compras",
+        icone: ShoppingCart,
+        descricao: "Pesquisa de preços (subsídio) e contratações do PNCP",
+        termos: ["pncp", "preços", "licitações", "contratações", "banco de preços", "etp", "termo de referência"],
+      },
+      {
+        rotulo: "Fornecedores",
+        href: "/fornecedores",
+        icone: Store,
+        descricao: "Sanções por CNPJ (CEIS, CNEP, CEPIM) e comprovante de consulta",
+        termos: ["sanções", "ceis", "cnep", "cepim", "cnpj", "compliance", "inidôneos"],
+      },
+      {
+        rotulo: "Inteligência fiscal",
+        href: "/fiscal",
+        icone: Landmark,
+        descricao: "RREO do SICONFI, per capita e entregas do ente",
+        termos: ["siconfi", "rreo", "tesouro", "receitas", "despesas", "per capita", "fiscal"],
+      },
       {
         rotulo: "Municípios",
         href: "/municipios",
@@ -100,9 +119,21 @@ export const NAVEGACAO: GrupoNavegacao[] = [
       // Sem página própria: o plano é registrado dentro de cada dossiê e a API não lista planos
       // entre dossiês. Uma página aqui seria só um atalho duplicado para /dossies.
       { rotulo: "Planos de trabalho", icone: ClipboardList },
-      { rotulo: "Alertas", icone: Bell },
+      {
+        rotulo: "Alertas",
+        href: "/alertas",
+        icone: Bell,
+        descricao: "Eventos verificáveis, assinaturas (opt-in) e registro de entregas",
+        termos: ["notificações", "assinaturas", "e-mail", "whatsapp", "eventos", "entregas"],
+      },
       { rotulo: "Assistente IA", icone: Sparkles },
-      { rotulo: "Relatórios", icone: FileChartColumn },
+      {
+        rotulo: "Relatórios",
+        href: "/relatorios",
+        icone: FileChartColumn,
+        descricao: "Relatório de alertas por período, com fontes, ressalvas e hash",
+        termos: ["relatório", "período", "csv", "alertas"],
+      },
     ],
   },
   {
@@ -114,7 +145,7 @@ export const NAVEGACAO: GrupoNavegacao[] = [
         href: "/integracoes",
         icone: Cable,
         descricao: "Fontes oficiais, status e execuções",
-        termos: ["fontes", "sincronização", "ibge", "cgu"],
+        termos: ["fontes", "sincronização", "ibge", "cgu", "importações"],
       },
       { rotulo: "Administração SaaS", icone: ShieldCheck, somenteAdminPlataforma: true },
     ],
@@ -136,6 +167,49 @@ export const PAGINAS: (ItemNavegacao & { href: string })[] = NAVEGACAO.flatMap((
   g.itens.filter((i): i is ItemNavegacao & { href: string } => Boolean(i.href)),
 );
 
+/**
+ * Subpáginas de um item da navegação (não aparecem na barra lateral; entram na trilha e na
+ * paleta de comandos). Importações ficam dentro da Central de integrações: são a via
+ * "importação manual" das fontes do catálogo sem API verificada (SISLOG, FNS, InvestSUS).
+ */
+export interface Subpagina {
+  rotulo: string;
+  href: string;
+  /** href do item da navegação ao qual pertence. */
+  pai: string;
+  icone: LucideIcon;
+  descricao: string;
+  termos?: string[];
+  /** Rótulo do passo de detalhe (sub-rotas dinâmicas, ex.: /integracoes/importacoes/{id}). */
+  detalhe?: string;
+}
+
+export const SUBPAGINAS: Subpagina[] = [
+  {
+    rotulo: "Contratações (PNCP)",
+    href: "/compras/contratacoes",
+    pai: "/compras",
+    icone: ShoppingCart,
+    descricao: "Contratações publicadas no PNCP, com proveniência",
+    termos: ["pncp", "licitações", "editais"],
+  },
+  {
+    rotulo: "Importações oficiais",
+    href: "/integracoes/importacoes",
+    pai: "/integracoes",
+    icone: FileInput,
+    descricao: "Arquivos CSV oficiais: mapeamento, validação e revisão humana",
+    termos: ["importar", "csv", "sislog", "fns", "investsus", "emendas estaduais", "revisão"],
+    detalhe: "Lote de importação",
+  },
+];
+
+/** Páginas para a busca global: itens da navegação e subpáginas. */
+export const PAGINAS_BUSCA: { rotulo: string; href: string; icone: LucideIcon; descricao?: string; termos?: string[] }[] = [
+  ...PAGINAS,
+  ...SUBPAGINAS,
+];
+
 /** O item está ativo para o caminho atual? (inclui sub-rotas, ex.: /emendas/{id}) */
 export function itemAtivo(href: string, caminho: string): boolean {
   return caminho === href || caminho.startsWith(`${href}/`);
@@ -151,6 +225,12 @@ export function trilhaPara(caminho: string): PassoTrilha[] {
   const pagina = PAGINAS.find((p) => itemAtivo(p.href, caminho));
   if (!pagina) return [];
   if (caminho === pagina.href) return [{ rotulo: pagina.rotulo }];
+  const sub = SUBPAGINAS.find((s) => s.pai === pagina.href && itemAtivo(s.href, caminho));
+  if (sub) {
+    const base = [{ rotulo: pagina.rotulo, href: pagina.href }];
+    if (caminho === sub.href) return [...base, { rotulo: sub.rotulo }];
+    return [...base, { rotulo: sub.rotulo, href: sub.href }, { rotulo: sub.detalhe ?? "Detalhe" }];
+  }
   const detalhe: Record<string, string> = {
     "/emendas": "Detalhe da emenda",
     "/municipios": "Município",

@@ -1,7 +1,8 @@
 import { CABECALHO_CSRF, ErroApi, extrairProblema } from "./api";
 
 /**
- * Envio de arquivo como CORPO BINÁRIO (application/octet-stream, sem multipart), por
+ * Envio de arquivo como CORPO BINÁRIO (sem multipart; application/octet-stream por padrão ou o
+ * tipo declarado no contrato, ex.: text/csv nas importações), por
  * XMLHttpRequest para expor o progresso do envio — o fetch não informa progresso de upload.
  * Mesma origem, com cookies HttpOnly; o token CSRF vai no cabeçalho X-CSRF-Token.
  * Respostas não-2xx viram ErroApi (RFC 9457), como em `executar`.
@@ -11,6 +12,8 @@ export interface OpcoesEnvio {
   /** Fração enviada (0–1); chamado durante o envio do corpo. */
   aoProgresso?: (fracao: number) => void;
   sinal?: AbortSignal;
+  /** Content-Type do corpo (padrão application/octet-stream). */
+  tipoConteudo?: string;
 }
 
 function lerJson(texto: string): unknown {
@@ -27,7 +30,7 @@ export function enviarBinario<T>(url: string, corpo: Blob, opcoes: OpcoesEnvio):
     const xhr = new XMLHttpRequest();
     xhr.open("POST", url);
     xhr.withCredentials = true;
-    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.setRequestHeader("Content-Type", opcoes.tipoConteudo ?? "application/octet-stream");
     xhr.setRequestHeader("Accept", "application/json");
     if (opcoes.csrf) xhr.setRequestHeader(CABECALHO_CSRF, opcoes.csrf);
 

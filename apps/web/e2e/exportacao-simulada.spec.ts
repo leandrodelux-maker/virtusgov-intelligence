@@ -1,9 +1,9 @@
 import { expect, test, type Route } from "@playwright/test";
 
 /**
- * ÚNICO teste com API SIMULADA (page.route): confere apenas que a exportação CSV usa exatamente
- * os filtros aplicados na tela. Os dados abaixo são FIXTURES rotuladas, nunca exibidas como
- * dado real; nenhuma outra verificação deste projeto depende deles.
+ * Teste com API SIMULADA (page.route): confere apenas que a exportação CSV do radar usa
+ * exatamente os filtros aplicados na tela. Os dados abaixo são FIXTURES rotuladas, nunca exibidas
+ * como dado real. As demais simulações (módulos 08–13) ficam em e2e/simulada.ts.
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
