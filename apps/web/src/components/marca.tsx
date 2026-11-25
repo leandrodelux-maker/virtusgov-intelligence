@@ -137,6 +137,7 @@ export function Marca({
   if (apenasSimbolo) {
     return (
       <span
+        role="img"
         className={cn("inline-flex items-center justify-center select-none", className)}
         aria-label="VirtusGov Intelligence"
       >
@@ -162,7 +163,7 @@ export function Marca({
             )}
           >
             VirtusGov
-          </span>
+          </span>{" "}
           <span
             className={cn(
               "mt-1 text-[0.6875rem] font-semibold tracking-[0.18em] uppercase",
@@ -208,7 +209,7 @@ export function Marca({
           )}
         >
           VirtusGov
-        </span>
+        </span>{" "}
         <span
           className={cn(
             "mt-0.5 text-[0.625rem] font-semibold tracking-[0.16em] uppercase",

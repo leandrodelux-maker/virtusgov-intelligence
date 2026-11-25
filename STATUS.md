@@ -11,6 +11,10 @@
     - 20 confirmadas, 2 com ajuste e 1 recusada em parte;
     - Playwright: 533 testes, 436 aprovados, 97 pulados, 0 falhas;
     - falta o merge na `etapa-16`.
+  - **Redesign Master de Frontend (`redesign-virtusgov`, 24/11/2026):** reformulação visual completa em `apps/web` (nova identidade geométrica **Prisma Meridiano**, tipografia auto-hospedada `Plus Jakarta Sans` + `Inter` + `JetBrains Mono`, Design System v2.0 + vitrine `/design-system`, redesign de autenticação, shell, painel executivo em 3 níveis, gráficos ECharts e módulos operacionais) sem alterar `apps/api`, `packages/contracts` nem banco/auth.
+    - Evidência: `docs/DESIGN-AUDIT.md`, `docs/BRAND-GUIDELINES.md`, `docs/DESIGN-SYSTEM.md`, `docs/UI-UX-REDESIGN.md`, `docs/VISUAL-QA.md`, `docs/ACCESSIBILITY.md`, `docs/REDESIGN-CHANGELOG.md` e capturas antes/depois em `docs/capturas/redesign/`.
+    - Verificação executada: `pnpm --filter web lint` (0 avisos), `pnpm --filter web typecheck`, `pnpm --filter web build`, `axe-core` WCAG 2.2 AA (0 violações graves em claro/escuro e 0 estouro horizontal em 1440/768/390 px), suíte Playwright simulada/sem credenciais (295 aprovados na rodada completa + 11/11 aprovados após correção dos 2 casos de borda em `fiscal.spec.ts` e `transferencias-especiais.spec.ts`; blocos `(API real)` não executados por ausência de credenciais locais).
+    - Pendente: aprovação humana, reexecução dos blocos Playwright `(API real)` com ambiente/credenciais locais e merge na `etapa-16`.
   - Codex: pendente.
 - **Revisão final:** opções salvas em `docs/REVISAO-FINAL.md`, nada executado:
   - O1–O6 (plano original × sistema entregue);

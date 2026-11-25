@@ -28,7 +28,7 @@ function Grupo({
     <section
       aria-labelledby={id}
       className={cn(
-        "overflow-hidden rounded-xl border border-t-2 bg-surface shadow-[var(--shadow-card)]",
+        "relative overflow-hidden rounded-xl border bg-surface shadow-[var(--shadow-card)] before:absolute before:inset-x-0 before:top-0 before:h-[2.5px]",
         bordaTopo,
       )}
     >
@@ -87,7 +87,7 @@ export function ValoresSeparados({
           icone={Landmark}
           titulo="Dado federal"
           descricao="Pagamentos dos documentos da emenda vinculada ao favorecido do dossiê, segundo a CGU."
-          bordaTopo="border-t-primary"
+          bordaTopo="before:bg-primary"
           corIcone="bg-primary/10 text-primary"
         >
           <Valor
@@ -107,7 +107,7 @@ export function ValoresSeparados({
           icone={Scale}
           titulo="Conciliação manual"
           descricao="Créditos locais marcados como conciliados por uma pessoa revisora."
-          bordaTopo="border-t-success"
+          bordaTopo="before:bg-success"
           corIcone="bg-success/10 text-success"
         >
           <Valor
@@ -121,7 +121,7 @@ export function ValoresSeparados({
           icone={Building2}
           titulo="Lançamentos locais"
           descricao="Registrados pela organização no dossiê; não comprovam, sozinhos, crédito em conta."
-          bordaTopo="border-t-border-strong"
+          bordaTopo="before:bg-border-strong"
           corIcone="bg-surface-muted text-muted-foreground"
         >
           <Valor

@@ -291,9 +291,10 @@ function FormularioFiltrosPlanos({
               variant="secondary"
               aria-pressed={filtros.cnpj === cnpjOrganizacao}
               onClick={() => aoAplicar({ ...filtros, cnpj: cnpjOrganizacao })}
+              className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-left"
             >
               <Building2 aria-hidden="true" />
-              CNPJ da organização: {formatarCnpj(cnpjOrganizacao)}
+              <span>CNPJ da organização: {formatarCnpj(cnpjOrganizacao)}</span>
             </Button>
           ) : null}
           {temFiltrosPlanos(filtros) ? (

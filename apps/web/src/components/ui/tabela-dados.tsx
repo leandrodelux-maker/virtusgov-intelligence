@@ -108,7 +108,7 @@ export function TabelaDados<TDado extends RowData>({
                       colSpan={cabecalho.colSpan > 1 ? cabecalho.colSpan : undefined}
                       rowSpan={cabecalho.rowSpan > 1 ? cabecalho.rowSpan : undefined}
                       className={cn(
-                        "border-b px-3.5 py-2.5 text-left align-bottom text-[0.75rem] font-semibold tracking-[0.015em] text-muted-foreground first:pl-4 last:pr-4",
+                        "border-b px-3 py-2.5 text-left align-bottom text-[0.75rem] font-semibold tracking-[0.015em] text-muted-foreground first:pl-4 last:pr-4",
                         meta?.numerico && !grupoDeColunas && "text-right",
                         grupoDeColunas && "border-x text-center",
                         meta?.classe,
@@ -135,7 +135,7 @@ export function TabelaDados<TDado extends RowData>({
                       key={celula.id}
                       scope={meta?.cabecalhoDaLinha ? "row" : undefined}
                       className={cn(
-                        "px-3.5 py-3 align-top text-left font-normal first:pl-4 last:pr-4",
+                        "px-3 py-2.5 align-top text-left font-normal first:pl-4 last:pr-4",
                         meta?.numerico && "text-right whitespace-nowrap tabular-nums",
                         meta?.classe,
                       )}

@@ -60,11 +60,11 @@ function CabecalhoOrganizacao({ portal, slug }: { portal: Portal; slug: string }
         />
       ) : null}
       <div className="min-w-0 space-y-1">
-        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.15em] opacity-85">{rotuloTipo(portal.tipo)}</p>
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.15em]">{rotuloTipo(portal.tipo)}</p>
         <h1 className="font-display text-2xl font-bold leading-tight tracking-[-0.025em] text-balance break-words sm:text-[1.75rem]">
           {portal.nome}
         </h1>
-        {portal.municipio_ibge ? <p className="font-mono text-xs opacity-85">Município (código IBGE): {portal.municipio_ibge}</p> : null}
+        {portal.municipio_ibge ? <p className="font-mono text-xs">Município (código IBGE): {portal.municipio_ibge}</p> : null}
       </div>
     </header>
   );

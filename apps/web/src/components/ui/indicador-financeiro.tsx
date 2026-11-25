@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 type TomIndicador = "neutro" | "primario" | "sucesso" | "aviso" | "erro";
 
 const BORDA_TOM: Record<TomIndicador, string> = {
-  neutro: "border-t-border-strong",
-  primario: "border-t-primary",
-  sucesso: "border-t-success",
-  aviso: "border-t-warning",
-  erro: "border-t-danger",
+  neutro: "before:bg-border-strong/80",
+  primario: "before:bg-primary",
+  sucesso: "before:bg-success",
+  aviso: "before:bg-warning",
+  erro: "before:bg-danger",
 };
 
 const ICONE_TOM: Record<TomIndicador, string> = {
@@ -49,7 +49,7 @@ export function IndicadorFinanceiro({
   return (
     <div
       className={cn(
-        "flex flex-col justify-between gap-3 rounded-xl border border-t-2 bg-surface p-4 shadow-[var(--shadow-card)] transition-colors",
+        "relative flex flex-col justify-between gap-3 overflow-hidden rounded-xl border bg-surface p-4 pt-4.5 shadow-[var(--shadow-card)] transition-colors before:absolute before:inset-x-0 before:top-0 before:h-[2.5px]",
         BORDA_TOM[tom],
         className,
       )}

@@ -56,7 +56,7 @@ export function SeletorExercicio({
         value={ano === null ? "" : String(ano)}
         onChange={(evento) => alterar(evento.target.value)}
         title="Filtra o radar de emendas e é o exercício padrão das telas fiscal e de novo dossiê"
-        className={variante === "cabecalho" ? "w-full md:w-36 lg:w-44" : "w-full"}
+        className={variante === "cabecalho" ? "w-full md:w-40 lg:w-48" : "w-full"}
         classeCampo={
           variante === "gaveta"
             ? "border-sidebar-foreground/25 bg-sidebar text-sidebar-foreground [color-scheme:dark]"
