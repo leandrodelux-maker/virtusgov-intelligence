@@ -18,7 +18,8 @@ ARG API_INTERNAL_URL=http://api:8000
 ENV API_INTERNAL_URL=${API_INTERNAL_URL}
 COPY packages/contracts packages/contracts
 COPY apps/web apps/web
-RUN pnpm --filter web build
+# `public/` pode não existir num clone limpo (o git não guarda pasta vazia), e o estágio final a copia.
+RUN mkdir -p apps/web/public && pnpm --filter web build
 
 FROM node:26.13.1-trixie-slim AS runtime
 # npm/corepack da imagem base não são usados em execução (`node server.js`) e trazem dependências

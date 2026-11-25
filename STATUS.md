@@ -6,6 +6,14 @@
   - 00–16, com as ressalvas da tabela: chave CGU (P2), provedor de IA real (P25) e envio real pelo WAHA (P19);
   - a 15 e a 16 validadas localmente e em Docker.
 - **Nenhum deploy feito.**
+  - Preparado o caminho simplificado para um Coolify que já tem PostgreSQL 17, sem subir banco: `compose.coolify.yaml`, seção nova no `docs/GUIA-DEPLOY.md`.
+  - Simulado localmente: smoke aprovado, zero segredos em logs e isolamento do banco de outro projeto confirmado (`docs/evidencias/2026-11-24-coolify-banco-existente.md`).
+  - Corrigidos no caminho:
+    - senhas dos papéis impressas nos logs pelo `roles.sql`;
+    - build da web quebrado em clone limpo;
+    - chaves OpenAI/Gemini ausentes no `compose.prod.yaml`;
+    - erros de shellcheck que reprovariam o CI.
+  - Branch `coolify-banco-existente`, a partir da `etapa-16`.
 - **Revisões independentes:**
   - Gemini: relatório recebido em 24/11/2026 (`docs/revisoes/relatorio-gemini-2026-11-24.md`, REV-01 a REV-23), ainda não conferido nem integrado;
   - Codex: pendente.
@@ -31,7 +39,7 @@
   - revisão final com o usuário (`docs/REVISAO-FINAL.md`): decidir as opções O1–O6 e aprovar as propostas do Gemini;
   - depois, as **etapas finais**, nesta ordem:
     1. P2: chave CGU nova;
-    2. P32: staging no Coolify com HTTPS;
+    2. P32: staging no Coolify com HTTPS (com banco existente: `compose.coolify.yaml`; requer o repositório no GitHub, B2);
     3. cópia de backup fora da VPS.
 
 ## Retomada (atualizado em 24/11/2026, após o reinício)

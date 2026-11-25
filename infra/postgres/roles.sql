@@ -1,13 +1,16 @@
 -- Bootstrap de papéis do VirtusGov (idempotente). Executado UMA vez por superusuário.
 -- Variáveis psql obrigatórias: migrator_password, runtime_password, ingestion_password,
--- backup_password, dbname. Usado por infra/postgres/init/10-roles.sh e pelos testes `db`.
+-- backup_password, dbname. Usado por infra/postgres/init/10-roles.sh,
+-- infra/postgres/preparar-banco-existente.sh e pelos testes `db`.
 -- Senhas passam por GUC de sessão e são aplicadas com format('%L'); nunca concatenadas.
+-- A consulta abaixo devolve só booleanos: devolver o próprio set_config imprimiria as senhas
+-- na saída do psql, que vai para os logs do contêiner.
 
-SELECT set_config('virtus.pw_migrator', :'migrator_password', false),
-       set_config('virtus.pw_runtime', :'runtime_password', false),
-       set_config('virtus.pw_ingestion', :'ingestion_password', false),
-       set_config('virtus.pw_backup', :'backup_password', false),
-       set_config('virtus.dbname', :'dbname', false);
+SELECT set_config('virtus.pw_migrator', :'migrator_password', false) IS NULL AS pw_migrator_nulo,
+       set_config('virtus.pw_runtime', :'runtime_password', false) IS NULL AS pw_runtime_nulo,
+       set_config('virtus.pw_ingestion', :'ingestion_password', false) IS NULL AS pw_ingestion_nulo,
+       set_config('virtus.pw_backup', :'backup_password', false) IS NULL AS pw_backup_nulo,
+       set_config('virtus.dbname', :'dbname', false) IS NULL AS dbname_nulo;
 
 DO $$
 DECLARE

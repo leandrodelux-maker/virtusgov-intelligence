@@ -95,7 +95,7 @@ if [ "$(date -u +%u)" = "7" ]; then cp "$destino" "$destino.sha256" "$BACKUP_DIR
 if [ "$(date -u +%d)" = "01" ]; then cp "$destino" "$destino.sha256" "$BACKUP_DIR/mensal/"; fi
 podar() {
   local dir="$1" manter="$2"
-  # shellcheck disable=SC2012 — nomes controlados (carimbo UTC), ordem lexicográfica = cronológica
+  # shellcheck disable=SC2012 # nomes controlados (carimbo UTC): ordem lexicográfica = cronológica
   # `|| true`: pasta vazia não é erro (com pipefail, grep sem resultado encerraria o script).
   { ls -1 "$dir" 2>/dev/null || true; } | { grep -E '^virtusgov-[0-9TZ]+\.tar(\.gpg)?$' || true; } \
     | sort -r | tail -n +"$((manter + 1))" | while read -r antigo; do

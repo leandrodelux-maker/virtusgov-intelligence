@@ -89,12 +89,17 @@ jobs:
           docker compose --env-file .env.ci -f compose.prod.yaml config -q
           docker compose --env-file .env.ci -f compose.prod.yaml -f compose.backup.yaml config -q
           docker compose --env-file .env.ci -f compose.prod.yaml -f compose.antivirus.yaml config -q
+          # Coolify com banco existente: `exclude_from_hc` é exclusivo do Coolify e sai antes da validação.
+          sed '/exclude_from_hc/d' compose.coolify.yaml > /tmp/compose.coolify.ci.yaml
+          BANCO_HOST=banco-ci docker compose --env-file .env.ci --project-directory . \
+            -f /tmp/compose.coolify.ci.yaml config -q
       - name: Scripts de operação (shellcheck)
-        run: shellcheck scripts/backup.sh scripts/restore.sh scripts/smoke.sh
+        run: shellcheck scripts/backup.sh scripts/restore.sh scripts/smoke.sh infra/postgres/preparar-banco-existente.sh
       - run: docker build -f infra/docker/api.Dockerfile -t virtusgov-api:ci .
       - run: docker build --build-arg API_INTERNAL_URL=http://api:8000 -f infra/docker/web.Dockerfile -t virtusgov-web:ci .
       - run: docker build -f infra/docker/backup.Dockerfile -t virtusgov-backup:ci .
       - run: docker build -f infra/docker/postgres.Dockerfile -t virtusgov-postgres:ci .
+      - run: docker build -f infra/docker/preparar-banco.Dockerfile -t virtusgov-preparar-banco:ci .
       # Imagens: só vulnerabilidades. O scanner de segredos acusa falsos positivos em
       # docstrings de bibliotecas de terceiros (ex.: `{"type": "service_account"}` no SDK
       # anthropic — conferido em 24/11/2026); segredos são procurados no NOSSO código abaixo.

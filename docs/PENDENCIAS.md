@@ -5,7 +5,7 @@ Atualizado em 24/11/2026 (etapa 16). Fonte única detalhada; o STATUS.md resume.
 | Ordem | ID | Etapa | Observação |
 |---|---|---|---|
 | 1 | P2 + P15 | Revogar a chave CGU antiga, emitir uma nova e guardá-la só no ambiente; depois confirmar com a 1ª resposta real o formato de valores e datas e o fim da paginação da API CGU | Os dados de emendas já entram sem chave pelo download oficial (`integrations/cgu-download.md`). A chave segue necessária para documentos, convênios e sanções pela API |
-| 2 | P32 | Staging no Coolify com HTTPS: publicar imagens, smoke test, restauração de teste no destino e medição do RTO | Exige autorização. Artefatos prontos: `compose.prod.yaml`, overlays, workflow de deploy e `GUIA-DEPLOY.md` |
+| 2 | P32 | Staging no Coolify com HTTPS: publicar imagens, smoke test, restauração de teste no destino e medição do RTO | Exige autorização. Artefatos prontos: `compose.prod.yaml`, overlays, workflow de deploy e `GUIA-DEPLOY.md`. **Caminho simplificado** para Coolify que já tem PostgreSQL 17: `compose.coolify.yaml`, simulado localmente com smoke aprovado (`evidencias/2026-11-24-coolify-banco-existente.md`). Precisa do repositório no GitHub (B2) |
 | 3 | Backup externo | Agendar a cópia dos `.tar.gpg` para fora da VPS e repetir lá a restauração | Script e ensaios prontos (`runbooks/backup-e-restauracao.md`) |
 
 ## Para revisão final (opções salvas em 24/11/2026, nada executado)

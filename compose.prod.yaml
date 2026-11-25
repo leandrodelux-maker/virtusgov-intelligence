@@ -120,6 +120,8 @@ services:
       IA_MODELO: ${IA_MODELO:-claude-opus-5-5}
       IA_ESFORCO: ${IA_ESFORCO:-high}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       DATABASE_URL: postgresql+psycopg://virtus_runtime:${VIRTUS_RUNTIME_PASSWORD}@postgres:5432/${POSTGRES_DB}
     volumes:
       # Documentos privados: volume próprio, incluído no backup (OPERACAO.md).

@@ -1,0 +1,187 @@
+# COOLIFY COM BANCO JÁ EXISTENTE — caminho simplificado. Guia: docs/GUIA-DEPLOY.md, seção
+# "Coolify com banco existente".
+# - NÃO sobe PostgreSQL: usa um PostgreSQL 17 que já roda no servidor (outro recurso do Coolify).
+#   O job `virtus-preparar-banco` cria nele o banco e os papéis do VirtusGov, sem tocar em outros
+#   bancos. A API continua usando o papel sem BYPASSRLS e não proprietário (RLS forçado).
+# - O Coolify compila as imagens a partir deste repositório: não há registro de imagens.
+# - Senhas e chaves são geradas e guardadas pelo Coolify (variáveis SERVICE_*). Só é preciso
+#   preencher APP_BASE_URL, BANCO_HOST e, no primeiro deploy, BANCO_ADMIN_USUARIO/SENHA.
+# - Os serviços que falam com o banco têm prefixo `virtus-`, porque entram na rede compartilhada
+#   do Coolify (`banco`), onde outros projetos podem ter serviços chamados `api` ou `worker`.
+#   A `web` fica fora dessa rede.
+# - Arquivo exclusivo do Coolify: `exclude_from_hc` (jobs únicos fora do indicador de saúde,
+#   conforme a documentação do Coolify) não é aceito pelo `docker compose` puro. Para validar
+#   localmente, remova essas linhas, como faz o CI.
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+
+# Ambiente comum à API e ao worker. SESSION_SECRET é o mesmo nos dois (links de descadastro
+# dos alertas são HMAC desse segredo).
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-staging}
+  APP_BASE_URL: ${APP_BASE_URL:?}
+  SESSION_SECRET: ${SERVICE_PASSWORD_64_SESSAO}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  MAIL_BACKEND: ${MAIL_BACKEND:-desativado}
+  MAIL_FROM: ${MAIL_FROM:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+  WAHA_ENABLED: ${WAHA_ENABLED:-false}
+  WAHA_BASE_URL: ${WAHA_BASE_URL:-}
+  WAHA_API_KEY: ${WAHA_API_KEY:-}
+  WAHA_SESSION: ${WAHA_SESSION:-default}
+  STORAGE_ROOT: /data/documents
+  MANUTENCAO_CARENCIA_DIAS: ${MANUTENCAO_CARENCIA_DIAS:-30}
+  MANUTENCAO_REMOVER_ORFAOS: ${MANUTENCAO_REMOVER_ORFAOS:-false}
+  # Cargas semanais de dados abertos sem chave (CGU download e Transferegov). Piloto: Goiás.
+  # Sem dois-pontos: o Coolify cria a variável com GO, e um valor vazio desliga as cargas.
+  DADOS_ABERTOS_UFS: ${DADOS_ABERTOS_UFS-GO}
+
+x-api: &api-common
+  build:
+    context: .
+    dockerfile: infra/docker/api.Dockerfile
+  restart: unless-stopped
+  logging: *logging
+  <<: *hardening
+  read_only: true
+  tmpfs: ["/tmp:size=64m"]
+
+services:
+  # Job único: cria banco e papéis no PostgreSQL existente (só com BANCO_ADMIN_* preenchidos).
+  virtus-preparar-banco:
+    build:
+      context: .
+      dockerfile: infra/docker/preparar-banco.Dockerfile
+    restart: "no"
+    exclude_from_hc: true
+    environment:
+      BANCO_HOST: ${BANCO_HOST:?}
+      BANCO_PORTA: ${BANCO_PORTA:-5432}
+      BANCO_NOME: ${BANCO_NOME:-virtus_intelligence}
+      BANCO_ADMIN_USUARIO: ${BANCO_ADMIN_USUARIO:-}
+      BANCO_ADMIN_SENHA: ${BANCO_ADMIN_SENHA:-}
+      VIRTUS_MIGRATOR_PASSWORD: ${SERVICE_PASSWORD_64_VIRTUSMIGRATOR}
+      VIRTUS_RUNTIME_PASSWORD: ${SERVICE_PASSWORD_64_VIRTUSRUNTIME}
+      VIRTUS_INGESTION_PASSWORD: ${SERVICE_PASSWORD_64_VIRTUSINGESTION}
+    <<: *hardening
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    logging: *logging
+    networks: [banco]
+
+  # Job único de migração antes de api/worker (nunca em cada réplica).
+  virtus-migrate:
+    <<: *api-common
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    exclude_from_hc: true
+    environment:
+      MIGRATION_DATABASE_URL: postgresql+psycopg://virtus_migrator:${SERVICE_PASSWORD_64_VIRTUSMIGRATOR}@${BANCO_HOST:?}:${BANCO_PORTA:-5432}/${BANCO_NOME:-virtus_intelligence}
+    healthcheck:
+      disable: true
+    depends_on:
+      virtus-preparar-banco: { condition: service_completed_successfully }
+    networks: [banco]
+
+  virtus-api:
+    <<: *api-common
+    environment:
+      <<: *app-env
+      MFA_ENCRYPTION_KEY: ${SERVICE_REALBASE64_32_MFA}
+      IA_PROVEDOR: ${IA_PROVEDOR:-nenhum}
+      IA_MODELO: ${IA_MODELO:-claude-opus-5-5}
+      IA_ESFORCO: ${IA_ESFORCO:-high}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DATABASE_URL: postgresql+psycopg://virtus_runtime:${SERVICE_PASSWORD_64_VIRTUSRUNTIME}@${BANCO_HOST:?}:${BANCO_PORTA:-5432}/${BANCO_NOME:-virtus_intelligence}
+    volumes:
+      # Documentos privados dos dossiês e logos: volume próprio (entra no backup).
+      - documents:/data/documents
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/saude/pronto', timeout=4).status == 200 else 1)"
+      interval: 30s
+      timeout: 6s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      virtus-migrate: { condition: service_completed_successfully }
+    deploy:
+      resources:
+        limits: { memory: 1g }
+    networks: [default, banco]
+
+  virtus-worker:
+    <<: *api-common
+    command: ["python", "-m", "virtusgov.worker"]
+    environment:
+      <<: *app-env
+      CGU_API_KEY: ${CGU_API_KEY:-}
+      INGESTION_DATABASE_URL: postgresql+psycopg://virtus_ingestion:${SERVICE_PASSWORD_64_VIRTUSINGESTION}@${BANCO_HOST:?}:${BANCO_PORTA:-5432}/${BANCO_NOME:-virtus_intelligence}
+      WORKER_HEARTBEAT_FILE: /tmp/virtusgov-worker.alive
+    volumes:
+      # Mesmo volume da API: a manutenção diária apaga arquivos vencidos (nunca antes do prazo).
+      - documents:/data/documents
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,sys,time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/virtusgov-worker.alive') < 120 else 1)"
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    stop_grace_period: 60s
+    depends_on:
+      virtus-migrate: { condition: service_completed_successfully }
+    deploy:
+      resources:
+        limits: { memory: 1g }
+    # `default` dá a saída para as fontes oficiais (IBGE, PNCP, SICONFI, CGU), SMTP e WAHA.
+    networks: [default, banco]
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        # Os rewrites do Next são resolvidos no build.
+        API_INTERNAL_URL: http://virtus-api:8000
+    restart: unless-stopped
+    expose: ["3000"]
+    environment:
+      # O Coolify atribui o domínio deste serviço e roteia para a porta 3000.
+      SERVICE_URL_WEB_3000: /
+      APP_BASE_URL: ${APP_BASE_URL:?}
+      API_INTERNAL_URL: http://virtus-api:8000
+    <<: *hardening
+    depends_on:
+      virtus-api: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 1g }
+    logging: *logging
+
+volumes:
+  documents:
+
+networks:
+  # Rede do Coolify onde o PostgreSQL existente está (destino padrão do servidor: `coolify`).
+  banco:
+    external: true
+    name: ${BANCO_REDE:-coolify}

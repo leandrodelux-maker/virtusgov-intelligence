@@ -5,6 +5,54 @@ Nenhum deploy foi feito. Para implantar numa VPS real é preciso:
 - restauração testada no ambiente de destino;
 - checklist de segurança (`docs/CHECKLIST-SEGURANCA.md`) sem itens bloqueantes.
 
+## Coolify com banco existente (caminho simplificado)
+Para um servidor Coolify que **já tem um PostgreSQL 17** (de outros projetos): `compose.coolify.yaml`.
+
+- **Não sobe banco.** O job `virtus-preparar-banco` (`infra/postgres/preparar-banco-existente.sh`) cria no servidor existente:
+  - o banco `virtus_intelligence`, a partir do `template0`;
+  - os papéis do `roles.sql`.
+
+  Ele não toca em outros bancos e recusa servidores que não sejam PostgreSQL 17 ou credenciais sem superusuário.
+- **Servidor compartilhado:** o `virtus_backup` fica **sem login e sem `pg_read_all_data`**. Esse privilégio daria leitura aos bancos dos outros projetos.
+  - Até o backup do projeto ser configurado, inclua este banco no backup agendado do próprio recurso de banco no Coolify.
+  - O volume `documents` precisa de cópia à parte.
+- **Sem registro de imagens:** o Coolify compila as imagens a partir do repositório (`build:`). Rollback = fazer deploy do commit anterior.
+- **Segredos gerados pelo Coolify:**
+  - `SERVICE_PASSWORD_64_*`: senhas dos papéis e `SESSION_SECRET`;
+  - `SERVICE_REALBASE64_32_MFA`: chave do MFA.
+
+  Depois do primeiro deploy, copie esses valores para um gerenciador de senhas. Perder a chave do MFA invalida o MFA de todos os usuários.
+
+### Passo a passo
+1. **DNS:** registro A do domínio (ex.: `staging.seudominio.com.br`) para o IP da VPS.
+2. **Recurso:** no Coolify, em um projeto e ambiente **próprios** (não dentro de outro projeto), escolha **+ New → Private Git Repository (with Deploy Key)**.
+   - A chave pública vai em GitHub → Settings → Deploy keys, **sem** permissão de escrita.
+   - Build Pack: **Docker Compose**. Base Directory: `/`. Docker Compose Location: `/compose.coolify.yaml`.
+3. **Variáveis** (Environment Variables) — só estas são digitadas:
+
+   | Variável | Valor |
+   |---|---|
+   | `APP_BASE_URL` | `https://staging.seudominio.com.br` |
+   | `BANCO_HOST` | Nome do contêiner do banco: o trecho depois do `@` e antes do `:5432` na **Internal URL** do recurso de banco |
+   | `BANCO_ADMIN_USUARIO` / `BANCO_ADMIN_SENHA` | Usuário e senha do banco existente (página do recurso de banco). **Só no primeiro deploy** |
+
+   Opcionais:
+   - `BANCO_REDE`: padrão `coolify`. Troque se o banco estiver em outro destino.
+   - `APP_ENV`: padrão `staging`; use `production` depois de validar.
+   - `DADOS_ABERTOS_UFS`: padrão `GO`; vazio desliga as cargas semanais.
+   - `CGU_API_KEY`: chave **nova**, P2.
+   - SMTP e IA: `IA_PROVEDOR` padrão `nenhum`.
+4. **Domínio:** apenas no serviço `web`: `https://staging.seudominio.com.br:3000`. O `:3000` é a porta interna.
+5. **Deploy:** a ordem é `virtus-preparar-banco` → `virtus-migrate` → `virtus-api` e `virtus-worker` → `web`. Os dois jobs saem com código 0 e ficam fora do indicador de saúde (`exclude_from_hc`).
+6. **Depois do primeiro deploy bem-sucedido:** apague `BANCO_ADMIN_USUARIO` e `BANCO_ADMIN_SENHA` do recurso. O job passa a só registrar "nada a fazer".
+   - Para trocar senhas dos papéis depois, preencha as duas de novo e faça um novo deploy.
+7. **Smoke test:** `scripts/smoke.sh https://staging.seudominio.com.br` deve terminar com **SMOKE TEST APROVADO**.
+8. **Administrador:** no terminal do Coolify, no contêiner `virtus-api`, defina `MIGRATION_DATABASE_URL` com o papel `virtus_migrator` e rode `python -m virtusgov.scripts.criar_admin --email <email> --nome "<nome>"`. A senha é pedida sem eco. Ative o MFA no primeiro acesso.
+
+**Memória:** API, worker e web têm limite de 1 GB cada; o banco é o existente. O antivírus (P17) não faz parte deste caminho.
+
+**Validação local:** em 24/11/2026, este caminho foi simulado com Docker. Detalhes em `docs/evidencias/2026-11-24-coolify-banco-existente.md`.
+
 ## Topologia
 | Serviço | Imagem | Rede | Exposição | Memória inicial |
 |---|---|---|---|---|

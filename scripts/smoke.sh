@@ -2,6 +2,8 @@
 # Smoke test pós-deploy (somente leitura; nenhuma credencial; nenhum dado alterado).
 # Uso: scripts/smoke.sh https://seu-dominio   (ou http://localhost:3000 em teste local)
 # Sai com código != 0 se qualquer verificação falhar.
+# `teste && ok ... || falha ...` é intencional: `ok` só ecoa e nunca falha.
+# shellcheck disable=SC2015
 set -uo pipefail
 
 BASE="${1:?informe a URL base pública (o serviço web)}"
