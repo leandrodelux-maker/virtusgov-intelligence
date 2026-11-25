@@ -18,8 +18,9 @@ export function Select({
     <span className={cn("relative block", className)}>
       <select
         className={cn(
-          "h-10 w-full min-w-0 appearance-none rounded-md border border-input bg-surface pl-3 pr-9",
-          "text-base text-foreground md:text-sm",
+          "h-10 w-full min-w-0 appearance-none rounded-lg border border-input bg-surface pl-3 pr-9",
+          "text-base text-foreground shadow-[0_1px_2px_rgb(10_22_40/0.03)] transition-colors md:text-sm",
+          "hover:border-foreground/45 focus-visible:border-primary",
           "disabled:cursor-not-allowed disabled:opacity-60",
           "aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger",
           classeCampo,

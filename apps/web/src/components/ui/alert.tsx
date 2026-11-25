@@ -5,14 +5,14 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const alertVariants = cva(
-  "flex gap-3 rounded-md border border-l-[3px] bg-surface px-4 py-3 text-sm text-foreground",
+  "flex gap-3 rounded-xl border border-l-[3px] px-4 py-3.5 text-sm text-foreground shadow-[var(--shadow-card)]",
   {
     variants: {
       variant: {
-        erro: "border-l-danger [&>svg]:text-danger",
-        aviso: "border-l-warning [&>svg]:text-warning",
-        sucesso: "border-l-success [&>svg]:text-success",
-        info: "border-l-primary [&>svg]:text-primary",
+        erro: "border-danger/25 border-l-danger bg-danger/[0.04] [&>svg]:text-danger",
+        aviso: "border-warning/30 border-l-warning bg-warning/[0.05] [&>svg]:text-warning",
+        sucesso: "border-success/25 border-l-success bg-success/[0.04] [&>svg]:text-success",
+        info: "border-primary/25 border-l-primary bg-primary/[0.04] [&>svg]:text-primary",
       },
     },
     defaultVariants: { variant: "info" },
@@ -41,7 +41,7 @@ export function Alert({ className, variant, titulo, children, role, ...props }: 
     >
       <Icone className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <div className="min-w-0 space-y-1">
-        {titulo ? <p className="font-semibold leading-5">{titulo}</p> : null}
+        {titulo ? <p className="font-display text-sm font-semibold leading-5">{titulo}</p> : null}
         {children ? <div className="leading-5 text-pretty">{children}</div> : null}
       </div>
     </div>

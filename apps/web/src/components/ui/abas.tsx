@@ -57,9 +57,6 @@ export function ListaAbas<T extends string>({
   }
 
   return (
-    // Abaixo de xl as abas podem quebrar linha (todas visíveis, sem rolagem oculta): viram
-    // "pílulas" com borda própria, porque um sublinhado solto no meio das linhas confunde.
-    // A partir de xl cabem numa linha e usam o sublinhado clássico sobre a borda inferior.
     <div className={cn("xl:border-b", className)}>
       <div
         role="tablist"
@@ -81,12 +78,12 @@ export function ListaAbas<T extends string>({
               tabIndex={selecionada ? 0 : -1}
               onClick={() => aoSelecionar(aba.id)}
               className={cn(
-                "relative inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md border px-3 text-sm font-medium",
-                "xl:h-11 xl:rounded-b-none xl:rounded-t-md xl:border-0",
+                "relative inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium transition-colors",
+                "xl:h-11 xl:rounded-b-none xl:rounded-t-lg xl:border-0",
                 "outline-offset-[-2px] [&_svg]:size-4 [&_svg]:shrink-0",
                 selecionada
-                  ? "border-primary bg-primary/10 text-foreground xl:bg-transparent xl:after:absolute xl:after:inset-x-2 xl:after:bottom-0 xl:after:h-0.5 xl:after:rounded-full xl:after:bg-primary"
-                  : "border-input text-muted-foreground hover:bg-surface-muted hover:text-foreground",
+                  ? "border-primary bg-primary/10 text-foreground xl:bg-transparent xl:font-semibold xl:after:absolute xl:after:inset-x-2 xl:after:bottom-0 xl:after:h-[2.5px] xl:after:rounded-full xl:after:bg-primary"
+                  : "border-border bg-surface text-muted-foreground hover:bg-surface-muted hover:text-foreground xl:bg-transparent",
               )}
             >
               {Icone ? (

@@ -51,7 +51,6 @@ export function Suspenso({
     };
   }, [aberto, idBotao]);
 
-  // fecha e devolve o foco ao botão (sem ler refs durante a renderização)
   const fechar = () => {
     setAberto(false);
     document.getElementById(idBotao)?.focus();
@@ -82,7 +81,7 @@ export function Suspenso({
         hidden={!aberto}
         tabIndex={-1}
         className={cn(
-          "absolute top-full z-40 mt-1.5 min-w-60 rounded-md border bg-surface py-1 text-foreground shadow-md focus:outline-none",
+          "absolute top-full z-40 mt-2 min-w-64 rounded-xl border bg-surface-elevated py-1.5 text-foreground shadow-[var(--shadow-elevated)] focus:outline-none",
           alinhamento === "fim" ? "right-0" : "left-0",
           classePainel,
         )}
@@ -95,4 +94,4 @@ export function Suspenso({
 
 /** Item clicável dentro de um Suspenso (botão ou link estilizado). */
 export const classeItemSuspenso =
-  "flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-foreground hover:bg-surface-muted focus-visible:-outline-offset-2 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+  "flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface-muted focus-visible:-outline-offset-2 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";

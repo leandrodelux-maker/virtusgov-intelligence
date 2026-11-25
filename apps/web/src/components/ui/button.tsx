@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md",
-    "text-sm font-medium transition-colors select-none",
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg",
+    "text-sm font-medium tracking-[-0.005em] transition-all duration-150 select-none",
     "disabled:pointer-events-none disabled:opacity-50",
     "aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-busy:cursor-progress",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -15,20 +15,23 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        secondary: "border border-input bg-surface text-foreground hover:bg-surface-muted",
+        primary:
+          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(8_16_30/0.14)] hover:bg-primary-hover active:translate-y-px",
+        secondary:
+          "border border-input bg-surface text-foreground shadow-[0_1px_2px_rgb(10_22_40/0.04)] hover:border-border-strong hover:bg-surface-subtle active:translate-y-px",
         ghost: "text-foreground hover:bg-surface-muted",
         link: "text-primary underline-offset-4 hover:underline",
         /** Ação destrutiva ou de impacto (sempre precedida de confirmação). */
-        perigo: "bg-danger text-danger-foreground hover:bg-danger/90",
+        perigo:
+          "bg-danger text-danger-foreground shadow-[0_1px_2px_rgb(180_35_24/0.2)] hover:bg-danger/90 active:translate-y-px",
       },
       size: {
-        sm: "h-9 px-3",
+        sm: "h-9 px-3 text-[0.8125rem]",
         md: "h-10 px-4",
-        lg: "h-11 px-5",
+        lg: "h-11 px-5 text-[0.9375rem]",
       },
     },
-    compoundVariants: [{ variant: "link", className: "h-auto px-0" }],
+    compoundVariants: [{ variant: "link", className: "h-auto px-0 shadow-none active:translate-y-0" }],
     defaultVariants: { variant: "primary", size: "md" },
   },
 );
