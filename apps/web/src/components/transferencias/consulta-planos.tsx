@@ -132,7 +132,7 @@ export function ConsultaPlanos() {
             }
             rodape={
               consulta.hasNextPage ? (
-                <div className="flex justify-center border-t p-3">
+                <div className="flex justify-center">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -143,7 +143,7 @@ export function ConsultaPlanos() {
                   </Button>
                 </div>
               ) : (
-                <p className="border-t px-4 py-2.5 text-sm text-muted-foreground">Fim da lista.</p>
+                <p className="text-sm text-muted-foreground">Fim da lista.</p>
               )
             }
           />
@@ -204,7 +204,7 @@ function FormularioFiltrosPlanos({
   const ativos = CAMPOS_FILTRO_PLANOS.filter((c) => filtros[c] !== undefined);
 
   return (
-    <section aria-labelledby="planos-filtros" className="rounded-md border bg-surface">
+    <section aria-labelledby="planos-filtros" className="cartao-superficie">
       <h2 id="planos-filtros" className="sr-only">
         Filtros
       </h2>
