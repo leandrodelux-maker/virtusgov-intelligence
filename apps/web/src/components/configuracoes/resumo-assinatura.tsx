@@ -80,7 +80,7 @@ export function ResumoAssinatura({
   const Titulo = nivelTitulo === 2 ? "h2" : "h3";
   return (
     <div className="space-y-5">
-      <dl className={cn("grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2", !compacto && "xl:grid-cols-4")}>
+      <dl className={cn("grid gap-px overflow-hidden rounded-xl border bg-border shadow-[var(--shadow-card)] sm:grid-cols-2", !compacto && "xl:grid-cols-4")}>
         <Dado termo="Plano">
           <span className="font-medium">{plano.nome}</span>{" "}
           <span className="text-muted-foreground">({plano.codigo})</span>
@@ -111,7 +111,7 @@ export function ResumoAssinatura({
           </ul>
         </Alert>
       ) : null}
-      <section aria-label="Uso do plano" className="space-y-4 rounded-md border bg-surface p-4 sm:p-5">
+      <section aria-label="Uso do plano" className="cartao-superficie space-y-4 p-5 sm:p-6">
         <Titulo className="text-sm font-semibold">Uso do plano</Titulo>
         <div className="grid gap-5 md:grid-cols-2">
           {itensDeUso(assinatura.uso, plano).map((item) => (

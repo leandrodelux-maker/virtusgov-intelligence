@@ -78,7 +78,7 @@ export function FormularioFiltros({
   const ativos = descreverFiltros(filtros);
 
   return (
-    <section aria-labelledby="filtros-titulo" className="rounded-md border bg-surface">
+    <section aria-labelledby="filtros-titulo" className="cartao-superficie">
       <h2 id="filtros-titulo" className="sr-only">
         Filtros
       </h2>
@@ -237,7 +237,7 @@ export function FormularioFiltros({
               const descricao = descreverFiltros({ [campo]: filtros[campo] })[0] ?? campo;
               return (
                 <li key={campo}>
-                  <span className="inline-flex items-center gap-1 rounded-sm border bg-surface-muted py-0.5 pl-2 pr-0.5 text-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full border bg-surface-subtle py-0.5 pl-2.5 pr-1 text-xs font-medium">
                     {descricao}
                     <button
                       type="button"

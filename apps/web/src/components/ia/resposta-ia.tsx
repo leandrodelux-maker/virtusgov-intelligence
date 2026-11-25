@@ -88,10 +88,10 @@ export function RespostaAssistente({
 }) {
   const idTitulo = useId();
   return (
-    <article aria-labelledby={idTitulo} className="min-w-0 space-y-5 rounded-md border bg-surface p-4 sm:p-5">
-      <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Pergunta</p>
-        <h3 id={idTitulo} className="text-base font-semibold leading-6 break-words">
+    <article aria-labelledby={idTitulo} className="cartao-superficie min-w-0 space-y-6 p-5 sm:p-6">
+      <header className="space-y-2.5 border-b pb-4">
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-primary">Briefing analítico · Pergunta</p>
+        <h3 id={idTitulo} className="font-display text-lg font-semibold leading-6 break-words">
           {resposta.pergunta}
         </h3>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

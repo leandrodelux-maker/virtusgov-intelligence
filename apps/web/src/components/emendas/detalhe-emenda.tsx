@@ -32,8 +32,8 @@ const GraficoFases = dynamic(() => import("./grafico-fases"), {
 
 function Item({ termo, children }: { termo: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 bg-surface px-4 py-3 sm:px-5">
-      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+    <div className="min-w-0 bg-surface px-4 py-3.5 sm:px-5">
+      <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.11em] text-muted-foreground">
         {termo}
       </dt>
       <dd className="mt-1.5 break-words text-sm">{children}</dd>
@@ -124,10 +124,14 @@ function Conteudo({ emenda }: { emenda: EmendaDetalhe }) {
       />
 
       <Secao id="identificacao-titulo" titulo="Identificação">
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border xl:grid-cols-4">
-          <Item termo="Código">{emenda.codigo}</Item>
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border shadow-[var(--shadow-card)] xl:grid-cols-4">
+          <Item termo="Código">
+            <span className="font-mono font-medium">{emenda.codigo}</span>
+          </Item>
           <Item termo="Número">
-            <Texto valor={emenda.numero} />
+            <span className="font-mono">
+              <Texto valor={emenda.numero} />
+            </span>
           </Item>
           <Item termo="Exercício">{emenda.ano}</Item>
           <Item termo="Autor">
@@ -153,15 +157,15 @@ function Conteudo({ emenda }: { emenda: EmendaDetalhe }) {
         titulo="Valores informados pela CGU"
         descricao="Totais da emenda segundo a CGU, considerando todas as localidades e favorecidos."
       >
-        <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-3">
+        <dl className="grid gap-px overflow-hidden rounded-xl border bg-border shadow-[var(--shadow-card)] sm:grid-cols-3">
           <Item termo="Empenhado">
-            <ValorMonetario valor={cgu.empenhado} className="text-base font-semibold" />
+            <ValorMonetario valor={cgu.empenhado} className="font-display text-xl font-bold" />
           </Item>
           <Item termo="Liquidado">
-            <ValorMonetario valor={cgu.liquidado} className="text-base font-semibold" />
+            <ValorMonetario valor={cgu.liquidado} className="font-display text-xl font-bold" />
           </Item>
           <Item termo="Pago">
-            <ValorMonetario valor={cgu.pago} className="text-base font-semibold" />
+            <ValorMonetario valor={cgu.pago} className="font-display text-xl font-bold" />
           </Item>
           <Item termo="Restos a pagar inscritos">
             <ValorMonetario valor={cgu.restos_inscritos} />
@@ -195,28 +199,28 @@ function Conteudo({ emenda }: { emenda: EmendaDetalhe }) {
         }
       >
         <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-          <div className="overflow-hidden rounded-md border bg-surface">
+          <div className="overflow-hidden rounded-xl border bg-surface shadow-[var(--shadow-card)]">
             <table className="w-full text-sm">
-              <caption className="border-b px-4 py-2.5 text-left text-xs text-muted-foreground">
+              <caption className="border-b bg-surface-subtle px-4 py-2.5 text-left text-xs text-muted-foreground">
                 Valores por fase (alternativa em tabela ao gráfico)
               </caption>
-              <thead className="bg-surface-muted/60">
+              <thead className="bg-surface-subtle/70">
                 <tr>
-                  <th scope="col" className="px-4 py-2 text-left text-xs font-semibold text-muted-foreground">
+                  <th scope="col" className="px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground">
                     Fase
                   </th>
-                  <th scope="col" className="px-4 py-2 text-right text-xs font-semibold text-muted-foreground">
+                  <th scope="col" className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">
                     Valor
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-border/70">
                 {barras.map((barra) => (
-                  <tr key={barra.rotulo} className="border-t">
-                    <th scope="row" className="px-4 py-2.5 text-left font-normal">
+                  <tr key={barra.rotulo}>
+                    <th scope="row" className="px-4 py-3 text-left font-medium">
                       {barra.rotulo}
                     </th>
-                    <td className="px-4 py-2.5 text-right tabular-nums">
+                    <td className="px-4 py-3 text-right font-medium tabular-nums">
                       <ValorMonetario valor={barra.valor} />
                     </td>
                   </tr>
@@ -224,16 +228,16 @@ function Conteudo({ emenda }: { emenda: EmendaDetalhe }) {
               </tbody>
             </table>
           </div>
-          <figure className="rounded-md border bg-surface p-4">
+          <figure className="cartao-superficie p-5">
             {haValores ? (
               <GraficoFases fases={barras} />
             ) : (
-              <p className="flex h-44 items-center justify-center text-center text-sm text-muted-foreground">
+              <p className="flex h-48 items-center justify-center text-center text-sm text-muted-foreground">
                 Sem valores por fase na base para desenhar o gráfico.
               </p>
             )}
-            <figcaption className="mt-2 text-xs text-muted-foreground">
-              Gráfico de barras dos valores por fase; os mesmos valores estão na tabela.
+            <figcaption className="mt-2 border-t pt-2.5 text-xs text-muted-foreground">
+              Gráfico de barras dos valores por fase; os mesmos valores estão na tabela ao lado.
             </figcaption>
           </figure>
         </div>

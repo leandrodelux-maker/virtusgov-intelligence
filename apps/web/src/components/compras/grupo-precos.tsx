@@ -152,9 +152,15 @@ function TabelaPaginada({
 
 function Estatistica({ termo, valor, destaque = false }: { termo: string; valor: string; destaque?: boolean }) {
   return (
-    <div className="min-w-0 bg-surface px-4 py-3">
-      <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{termo}</dt>
-      <dd className={destaque ? "mt-1 text-xl font-semibold tabular-nums" : "mt-1 text-sm tabular-nums"}>
+    <div className={destaque ? "min-w-0 bg-primary/[0.05] px-4 py-3.5" : "min-w-0 bg-surface px-4 py-3.5"}>
+      <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.11em] text-muted-foreground">{termo}</dt>
+      <dd
+        className={
+          destaque
+            ? "mt-1.5 font-display text-xl font-bold tabular-nums text-primary"
+            : "mt-1.5 text-sm font-medium tabular-nums"
+        }
+      >
         {valor}
       </dd>
     </div>
@@ -176,7 +182,7 @@ export function GrupoDePrecos({ grupo, indice }: { grupo: GrupoPrecos; indice: n
   return (
     <section
       aria-labelledby={`${id}-titulo`}
-      className="space-y-4 rounded-md border bg-surface p-4 sm:p-5"
+      className="cartao-superficie space-y-5 p-5 sm:p-6"
       data-testid={`grupo-precos-${indice}`}
     >
       <header className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -226,7 +232,7 @@ export function GrupoDePrecos({ grupo, indice }: { grupo: GrupoPrecos; indice: n
           <h4 className="text-sm font-semibold">
             Estatísticas dos valores mantidos{grupo.suficiente ? "" : " (apenas informativas)"}
           </h4>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-4 xl:grid-cols-7 [&>*:first-child]:col-span-2 xl:[&>*:first-child]:col-span-1">
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-4 xl:grid-cols-7 [&>*:first-child]:col-span-2 xl:[&>*:first-child]:col-span-1">
             <Estatistica termo="Mediana" valor={formatarPrecoUnitario(e.mediana)} destaque />
             <Estatistica termo="Média" valor={formatarPrecoUnitario(e.media)} />
             <Estatistica termo="Mínimo" valor={formatarPrecoUnitario(e.minimo)} />
