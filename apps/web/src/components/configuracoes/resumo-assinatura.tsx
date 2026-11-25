@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import type { Assinatura } from "@/lib/conta";
+import { cn } from "@/lib/utils";
 import {
   formatarData,
   formatarDecimal,
@@ -65,12 +66,21 @@ export function SituacaoEncerramento({ assinatura }: { assinatura: Assinatura })
  * Plano, cobrança e uso vs. limites (GET .../assinatura). "Acima do limite" mostra os textos do
  * servidor; as barras seguem a mesma regra (uso > limite).
  */
-export function ResumoAssinatura({ assinatura, nivelTitulo = 2 }: { assinatura: Assinatura; nivelTitulo?: 2 | 3 }) {
+export function ResumoAssinatura({
+  assinatura,
+  nivelTitulo = 2,
+  compacto = false,
+}: {
+  assinatura: Assinatura;
+  nivelTitulo?: 2 | 3;
+  /** Dentro de gavetas estreitas: no máximo 2 colunas (a grade de 4 espreme os textos). */
+  compacto?: boolean;
+}) {
   const { plano } = assinatura;
   const Titulo = nivelTitulo === 2 ? "h2" : "h3";
   return (
     <div className="space-y-5">
-      <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 xl:grid-cols-4">
+      <dl className={cn("grid gap-px overflow-hidden rounded-xl border bg-border shadow-[var(--shadow-card)] sm:grid-cols-2", !compacto && "xl:grid-cols-4")}>
         <Dado termo="Plano">
           <span className="font-medium">{plano.nome}</span>{" "}
           <span className="text-muted-foreground">({plano.codigo})</span>
@@ -101,7 +111,7 @@ export function ResumoAssinatura({ assinatura, nivelTitulo = 2 }: { assinatura: 
           </ul>
         </Alert>
       ) : null}
-      <section aria-label="Uso do plano" className="space-y-4 rounded-md border bg-surface p-4 sm:p-5">
+      <section aria-label="Uso do plano" className="cartao-superficie space-y-4 p-5 sm:p-6">
         <Titulo className="text-sm font-semibold">Uso do plano</Titulo>
         <div className="grid gap-5 md:grid-cols-2">
           {itensDeUso(assinatura.uso, plano).map((item) => (

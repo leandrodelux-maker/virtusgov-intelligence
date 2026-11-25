@@ -7,7 +7,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { AlertaProblema } from "@/components/auth/estados";
 import { useAnoSelecionado } from "@/components/shell/seletor-exercicio";
 import { Button } from "@/components/ui/button";
-import { Dialogo, FOCO_INICIAL } from "@/components/ui/dialogo";
+import { Dialogo, FOCO_INICIAL, RodapeDialogo } from "@/components/ui/dialogo";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Campo } from "@/components/ui/text-field";
@@ -156,8 +156,8 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
         erro={erro("cnpj_favorecido")}
         descricao={
           cnpjOrganizacao
-            ? `Preenchido com o CNPJ da organização ativa (${formatarCnpj(cnpjOrganizacao)}).`
-            : "A organização ativa não tem CNPJ cadastrado."
+            ? `Preenchido com o CNPJ da organização ativa (${formatarCnpj(cnpjOrganizacao)}). Aceita numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35).`
+            : "A organização ativa não tem CNPJ cadastrado. Aceita numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35)."
         }
       >
         {(controle) => (
@@ -233,14 +233,14 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
       </Campo>
 
       <AlertaProblema problema={criar.isError ? problemaDe(criar.error) : null} />
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" onClick={aoFechar}>
+      <RodapeDialogo>
+        <Button variant="secondary" onClick={aoFechar}>
           Cancelar
         </Button>
         <Button type="submit" carregando={criar.isPending}>
           {criar.isPending ? "Criando…" : "Criar dossiê"}
         </Button>
-      </div>
+      </RodapeDialogo>
     </form>
   );
 }

@@ -67,3 +67,11 @@ Como rodar: `docs/DESENVOLVIMENTO.md` (PostgreSQL portátil, `.env.test.local`, 
 - Lista viva em `PENDENCIAS.md` e `CHECKLIST-SEGURANCA.md` (bloqueantes de produção).
 - Peer warnings ESLint 10 × plugins (E01-2).
 - MFA sem códigos de recuperação (P11); e-mail síncrono (P13); limpeza de rate limit/sessões pendente (P12).
+
+## Redesign visual de frontend (`redesign-virtusgov`, 24/11/2026)
+- **Escopo estrito:** apenas `apps/web`, ativos de marca (`icon.svg`, `favicon.ico`, `apple-icon.png`, `public/icons/*`, `manifest.ts`) e documentação (`docs/`, `STATUS.md`). Nenhuma alteração em `apps/api`, `packages/contracts`, migrações SQL, RLS ou fluxos de sessão/CSRF/MFA.
+- **Pontos para conferência:**
+  1. `apps/web/src/app/layout.tsx` e `globals.css`: fontes `Plus Jakarta Sans`, `Inter` e `JetBrains Mono` carregadas exclusivamente via `next/font/google` (auto-hospedadas em `'self'`, sem relaxar a CSP — verificado por `e2e/seguranca-cabecalhos.spec.ts`).
+  2. `apps/web/src/app/(app)/design-system/page.tsx`: vitrine técnica restrita a `NODE_ENV === "development"` ou `sessao.usuario.admin_plataforma === true`; sem exposição de dados reais ou de outros tenants.
+  3. `apps/web/src/components/painel/visao-geral.tsx`: painel reorganizado em 3 níveis consumindo apenas `GET /api/v1/visao-geral` e `GET /api/v1/integracoes`, mantendo integralmente a separação de fases, ausência ≠ zero e regiões acessíveis esperadas pela suíte E2E.
+  4. Relatórios detalhados em `docs/DESIGN-AUDIT.md`, `docs/BRAND-GUIDELINES.md`, `docs/DESIGN-SYSTEM.md`, `docs/VISUAL-QA.md`, `docs/ACCESSIBILITY.md` e `docs/REDESIGN-CHANGELOG.md`.

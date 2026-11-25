@@ -9,11 +9,11 @@ interface CabecalhoAuthProps {
 
 export function CabecalhoAuth({ secao, titulo, descricao }: CabecalhoAuthProps) {
   return (
-    <header className="mb-8 space-y-2">
+    <header className="mb-7 space-y-2">
       {secao ? (
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">{secao}</p>
       ) : null}
-      <h1 className="text-2xl font-semibold leading-tight tracking-tight text-balance">
+      <h1 className="font-display text-2xl font-bold leading-tight tracking-[-0.025em] text-balance text-foreground">
         {titulo}
       </h1>
       {descricao ? (

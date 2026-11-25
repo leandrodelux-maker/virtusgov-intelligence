@@ -15,7 +15,14 @@
     - erros de shellcheck que reprovariam o CI.
   - Branch `coolify-banco-existente`, a partir da `etapa-16`.
 - **Revisões independentes:**
-  - Gemini: relatório recebido em 24/11/2026 (`docs/revisoes/relatorio-gemini-2026-11-24.md`, REV-01 a REV-23), ainda não conferido nem integrado;
+  - Gemini: relatório recebido em 24/11/2026 (`docs/revisoes/relatorio-gemini-2026-11-24.md`, REV-01 a REV-23). Foi **validado e integrado** na branch `revisao-gemini-2026-11-24` (`docs/revisoes/integracao-gemini-2026-11-24.md`):
+    - 20 confirmadas, 2 com ajuste e 1 recusada em parte;
+    - Playwright: 533 testes, 436 aprovados, 97 pulados, 0 falhas;
+    - falta o merge na `etapa-16`.
+  - **Redesign Master de Frontend (`redesign-virtusgov`, 24/11/2026):** reformulação visual completa em `apps/web` (nova identidade geométrica **Prisma Meridiano**, tipografia auto-hospedada `Plus Jakarta Sans` + `Inter` + `JetBrains Mono`, Design System v2.0 + vitrine `/design-system`, redesign de autenticação, shell, painel executivo em 3 níveis, gráficos ECharts e módulos operacionais) sem alterar `apps/api`, `packages/contracts` nem banco/auth.
+    - Evidência: `docs/DESIGN-AUDIT.md`, `docs/BRAND-GUIDELINES.md`, `docs/DESIGN-SYSTEM.md`, `docs/UI-UX-REDESIGN.md`, `docs/VISUAL-QA.md`, `docs/ACCESSIBILITY.md`, `docs/REDESIGN-CHANGELOG.md` e capturas antes/depois em `docs/capturas/redesign/`.
+    - Verificação executada: `pnpm --filter web lint` (0 avisos), `pnpm --filter web typecheck`, `pnpm --filter web build`, `axe-core` WCAG 2.2 AA (0 violações graves em claro/escuro e 0 estouro horizontal em 1440/768/390 px), suíte Playwright simulada/sem credenciais (295 aprovados na rodada completa + 11/11 aprovados após correção dos 2 casos de borda em `fiscal.spec.ts` e `transferencias-especiais.spec.ts`; blocos `(API real)` não executados por ausência de credenciais locais).
+    - Pendente: aprovação humana, reexecução dos blocos Playwright `(API real)` com ambiente/credenciais locais e merge na `etapa-16`.
   - Codex: pendente.
 - **Revisão final:** opções salvas em `docs/REVISAO-FINAL.md`, nada executado:
   - O1–O6 (plano original × sistema entregue);
@@ -36,7 +43,7 @@
   - SMTP e WAHA: validados contra servidores reais locais;
   - IA (Anthropic, OpenAI, Gemini): aguarda chave (P25).
 - **Próxima ação exata:**
-  - revisão final com o usuário (`docs/REVISAO-FINAL.md`): decidir as opções O1–O6 e aprovar as propostas do Gemini;
+  - revisão final com o usuário (`docs/REVISAO-FINAL.md`): decidir as opções O1–O6 e o merge da revisão do Gemini;
   - depois, as **etapas finais**, nesta ordem:
     1. P2: chave CGU nova;
     2. P32: staging no Coolify com HTTPS (com banco existente: `compose.coolify.yaml`; requer o repositório no GitHub, B2);

@@ -12,36 +12,36 @@ export function useAnoSelecionado(): number | null {
   return anoValido(useSearchParams().get(PARAMETRO_ANO));
 }
 
-/**
- * Seletor de exercício financeiro. Grava `?ano=` na URL atual (sem recarregar) — a URL é a fonte
- * da verdade, compartilhável — e os links da navegação levam o parâmetro adiante. O radar de
- * emendas aplica esse ano como filtro.
- */
+const ROTAS_SEM_EXERCICIO = ["/configuracoes", "/administracao", "/integracoes", "/assistente", "/design-system"];
+
 export function SeletorExercicio({
   className,
   rotuloVisivel = false,
+  variante = "cabecalho",
 }: {
   className?: string;
   rotuloVisivel?: boolean;
+  variante?: "cabecalho" | "gaveta";
 }) {
   const id = useId();
   const router = useRouter();
   const caminho = usePathname();
   const params = useSearchParams();
+  const semEfeito = ROTAS_SEM_EXERCICIO.some((rota) => caminho === rota || caminho.startsWith(`${rota}/`));
   const ano = anoValido(params.get(PARAMETRO_ANO));
   const opcoes = opcoesDeExercicio();
-  // um ano válido fora da lista (ex.: link antigo) continua selecionável
   if (ano !== null && !opcoes.includes(ano)) opcoes.unshift(ano);
 
   function alterar(valor: string) {
     const novos = new URLSearchParams(params.toString());
     if (valor) novos.set(PARAMETRO_ANO, valor);
     else novos.delete(PARAMETRO_ANO);
-    // a paginação do radar recomeça com o novo filtro
     novos.delete("cursor");
     const consulta = novos.toString();
     router.replace(consulta ? `${caminho}?${consulta}` : caminho, { scroll: false });
   }
+
+  if (semEfeito) return null;
 
   return (
     <div className={cn("min-w-0", rotuloVisivel && "space-y-1.5", className)}>
@@ -55,8 +55,14 @@ export function SeletorExercicio({
         id={id}
         value={ano === null ? "" : String(ano)}
         onChange={(evento) => alterar(evento.target.value)}
-        title="Exercício financeiro aplicado ao radar de emendas"
-        className="w-full md:w-48"
+        title="Filtra o radar de emendas e é o exercício padrão das telas fiscal e de novo dossiê"
+        className={variante === "cabecalho" ? "w-full md:w-40 lg:w-48" : "w-full"}
+        classeCampo={
+          variante === "gaveta"
+            ? "border-sidebar-foreground/25 bg-sidebar text-sidebar-foreground [color-scheme:dark]"
+            : "h-9 border-border bg-surface-subtle shadow-none hover:border-border-strong hover:bg-surface-muted"
+        }
+        classeIcone={variante === "gaveta" ? "text-sidebar-foreground/75" : undefined}
       >
         <option value="">Todos os exercícios</option>
         {opcoes.map((opcao) => (

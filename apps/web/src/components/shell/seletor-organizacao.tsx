@@ -11,8 +11,7 @@ import { useTrocarOrganizacao } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 /**
- * Seletor de organização ativa (POST /api/v1/sessao/organizacao, com CSRF). A troca descarta o
- * cache privado da organização anterior e leva à visão geral da nova organização.
+ * Seletor de organização ativa (POST /api/v1/sessao/organizacao, com CSRF).
  */
 export function SeletorOrganizacao({
   sessao,
@@ -29,22 +28,21 @@ export function SeletorOrganizacao({
   const nome = ativa?.nome ?? "Nenhuma organização ativa";
 
   const classeGatilho = cn(
-    "flex h-9 min-w-0 items-center gap-2 rounded-md border px-2.5 text-left text-sm",
+    "flex h-9 min-w-0 items-center gap-2 rounded-lg border px-2.5 text-left text-sm transition-colors",
     variante === "cabecalho"
-      ? "max-w-[16rem] border-input bg-surface hover:bg-surface-muted"
-      : "w-full border-sidebar-foreground/25 text-sidebar-foreground hover:bg-sidebar-foreground/8 focus-visible:outline-accent",
+      ? "max-w-[16rem] border-border bg-surface-subtle hover:border-border-strong hover:bg-surface-muted"
+      : "w-full border-sidebar-foreground/25 text-sidebar-foreground hover:bg-sidebar-elevated focus-visible:outline-accent",
   );
 
-  // Uma única organização: só identifica (não há o que trocar).
   if (organizacoes.length <= 1) {
     return (
       <p
-        className={cn(classeGatilho, "cursor-default hover:bg-transparent")}
+        className={cn(classeGatilho, "cursor-default hover:border-border hover:bg-surface-subtle")}
         title={nome}
       >
-        <Building2 className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+        <Building2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
         <span className="sr-only">Organização ativa: </span>
-        <span className="truncate">{nome}</span>
+        <span className="truncate font-medium">{nome}</span>
       </p>
     );
   }
@@ -71,19 +69,25 @@ export function SeletorOrganizacao({
     <Suspenso
       alinhamento={variante === "cabecalho" ? "fim" : "inicio"}
       classeGatilho={classeGatilho}
-      classePainel={variante === "gaveta" ? "w-full" : "w-72"}
+      classePainel={variante === "gaveta" ? "w-full" : "w-76"}
       gatilho={
         <>
-          <Building2 className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+          <Building2
+            className={cn(
+              "size-4 shrink-0",
+              variante === "cabecalho" ? "text-primary" : "text-accent",
+            )}
+            aria-hidden="true"
+          />
           <span className="sr-only">Organização ativa: </span>
-          <span className="min-w-0 flex-1 truncate">{nome}</span>
-          <ChevronDown className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate font-medium">{nome}</span>
+          <ChevronDown className="size-4 shrink-0 opacity-65" aria-hidden="true" />
         </>
       }
     >
       {(fechar) => (
         <div>
-          <p className="px-3 pb-1.5 pt-1 text-xs font-semibold text-muted-foreground">
+          <p className="px-3.5 pb-1.5 pt-1 text-xs font-semibold text-muted-foreground">
             Trocar de organização
           </p>
           <ul aria-label="Organizações disponíveis">
@@ -99,7 +103,7 @@ export function SeletorOrganizacao({
                     aria-busy={carregando || undefined}
                     className={cn(classeItemSuspenso, "items-start")}
                   >
-                    <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
+                    <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center text-primary">
                       {carregando ? (
                         <LoaderCircle className="animate-spin" aria-hidden="true" />
                       ) : atual ? (
@@ -118,7 +122,7 @@ export function SeletorOrganizacao({
             })}
           </ul>
           {trocar.isError ? (
-            <p role="alert" className="border-t px-3 py-2 text-xs text-danger">
+            <p role="alert" className="border-t px-3.5 py-2 text-xs text-danger">
               {problemaDe(trocar.error).detalhe}
             </p>
           ) : null}

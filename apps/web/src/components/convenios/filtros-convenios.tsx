@@ -114,7 +114,12 @@ export function FormularioFiltrosConvenios({
               />
             )}
           </Campo>
-          <Campo id="filtro-convenio-cnpj" rotulo={ROTULOS_FILTRO_CONVENIOS.cnpj} erro={erros.cnpj}>
+          <Campo
+            id="filtro-convenio-cnpj"
+            rotulo={ROTULOS_FILTRO_CONVENIOS.cnpj}
+            erro={erros.cnpj}
+            descricao="Numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35)."
+          >
             {(controle) => (
               <Input
                 {...controle}

@@ -220,9 +220,9 @@ export function FormularioPesquisaPrecos({
           ) : null}
           {municipio ? (
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
-              className="h-auto min-h-9 whitespace-normal py-1.5 text-left"
+              className="h-auto min-h-9 max-w-full shrink whitespace-normal py-1.5 text-left aria-pressed:border-primary aria-pressed:bg-primary/10"
               aria-pressed={filtros.municipio_ibge === municipio.codigo_ibge}
               onClick={() => {
                 const resultado = validarFiltrosPrecos({
@@ -234,7 +234,7 @@ export function FormularioPesquisaPrecos({
               }}
             >
               <MapPin aria-hidden="true" />
-              Município da organização: {municipio.nome} — {municipio.uf}
+              Usar município da organização: {municipio.nome} — {municipio.uf}
             </Button>
           ) : null}
         </div>
@@ -253,7 +253,7 @@ export function FormularioPesquisaPrecos({
                     <button
                       type="button"
                       onClick={() => remover(campo)}
-                      className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
+                      className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                       <span className="sr-only">Remover recorte {descricao}</span>

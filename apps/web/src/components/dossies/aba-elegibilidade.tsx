@@ -100,26 +100,37 @@ export function AbaElegibilidade({
         titulo="Como ler a matriz de elegibilidade"
         descricao="Cada revisão registra a despesa, a situação, a justificativa e, quando houver, o documento de evidência. O revisor e a data são registrados pelo servidor."
       >
-        <dl className="grid gap-3 md:grid-cols-2">
+        <ul aria-label="Situações e contagem na matriz" className="flex flex-wrap gap-2">
           {STATUS_ELEGIBILIDADE.map((status) => (
-            <div key={status.valor} className={`${classeCaixa} space-y-2`}>
-              <dt className="flex flex-wrap items-center gap-2">
-                <StatusElegibilidade status={status.valor} />
-                <span className="text-xs text-muted-foreground">
-                  {contagem.get(status.valor) ?? 0} na matriz
-                </span>
-              </dt>
-              <dd className="text-sm leading-6 text-muted-foreground">{status.descricao}</dd>
-            </div>
+            <li
+              key={status.valor}
+              className="flex flex-wrap items-center gap-2 rounded-md border bg-surface px-3 py-2"
+            >
+              <StatusElegibilidade status={status.valor} />
+              <span className="text-xs tabular-nums text-muted-foreground">
+                {contagem.get(status.valor) ?? 0} na matriz
+              </span>
+            </li>
           ))}
-        </dl>
+        </ul>
+        <details className="group rounded-md border bg-surface">
+          <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium">O que significa cada situação</summary>
+          <dl className="grid gap-3 border-t px-4 py-3 md:grid-cols-2">
+            {STATUS_ELEGIBILIDADE.map((status) => (
+              <div key={status.valor} className="space-y-1">
+                <dt>
+                  <StatusElegibilidade status={status.valor} />
+                </dt>
+                <dd className="text-sm leading-6 text-muted-foreground">{status.descricao}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
         <Alert variant="aviso" titulo="Nenhuma situação autoriza a despesa">
           A matriz registra a revisão técnica; a decisão cabe à autoridade competente. A ação
           orçamentária, isoladamente, não comprova a elegibilidade de uma despesa.
         </Alert>
       </Secao>
-
-      {editar ? <FormularioRevisao dossieId={dossieId} documentos={documentos} /> : null}
 
       <Secao
         id="elegibilidade-matriz-titulo"
@@ -143,6 +154,8 @@ export function AbaElegibilidade({
           />
         )}
       </Secao>
+
+      {editar ? <FormularioRevisao dossieId={dossieId} documentos={documentos} /> : null}
     </div>
   );
 }

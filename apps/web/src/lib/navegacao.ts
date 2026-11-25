@@ -284,6 +284,7 @@ export function trilhaPara(caminho: string): PassoTrilha[] {
     "/municipios": "Município",
     "/convenios": "Detalhe do convênio",
     "/dossies": "Dossiê",
+    "/transferencias-especiais": "Plano de ação",
   };
   return [
     { rotulo: pagina.rotulo, href: pagina.href },

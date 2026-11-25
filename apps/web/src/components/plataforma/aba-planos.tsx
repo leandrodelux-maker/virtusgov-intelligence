@@ -7,7 +7,7 @@ import { CarregandoTabela, EstadoErro, EstadoVazio } from "@/components/dados/es
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialogo } from "@/components/ui/dialogo";
+import { Dialogo, RodapeDialogo } from "@/components/ui/dialogo";
 import { FieldError } from "@/components/ui/field-error";
 import { criarColunas, TabelaDados, type ColunasTabela } from "@/components/ui/tabela-dados";
 import { TextField } from "@/components/ui/text-field";
@@ -265,14 +265,14 @@ function FormularioPlano({
         </div>
       ) : null}
       <AlertaProblema problema={salvar.isError ? problemaDe(salvar.error) : null} />
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" carregando={salvar.isPending}>
-          {salvar.isPending ? "Salvando…" : "Salvar plano"}
-        </Button>
+      <RodapeDialogo className="-mx-4 -mb-4 px-4 sm:-mx-5 sm:-mb-5 sm:px-5">
         <Button variant="secondary" onClick={aoCancelar}>
           Cancelar
         </Button>
-      </div>
+        <Button type="submit" carregando={salvar.isPending}>
+          {salvar.isPending ? "Salvando…" : "Salvar plano"}
+        </Button>
+      </RodapeDialogo>
     </form>
   );
 }

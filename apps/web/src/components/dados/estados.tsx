@@ -27,12 +27,17 @@ export function EstadoVazio({
     <div
       role="status"
       className={cn(
-        "rounded-md border border-dashed border-input bg-surface px-6 py-10 text-center",
+        "rounded-xl border border-dashed border-border-strong bg-surface px-6 py-11 text-center shadow-[var(--shadow-card)]",
         className,
       )}
     >
-      <Icone className="mx-auto size-6 text-muted-foreground" aria-hidden="true" />
-      <p className="mt-3 text-base font-semibold">{titulo}</p>
+      <span
+        aria-hidden="true"
+        className="mx-auto inline-flex size-11 items-center justify-center rounded-xl border bg-surface-subtle text-muted-foreground"
+      >
+        <Icone className="size-5" />
+      </span>
+      <p className="mt-3.5 font-display text-base font-semibold text-foreground">{titulo}</p>
       {children ? (
         <div className="mx-auto mt-2 max-w-xl space-y-2 text-sm leading-6 text-muted-foreground text-pretty">
           {children}
@@ -77,15 +82,19 @@ export function CarregandoTabela({
   colunas?: number;
 }) {
   return (
-    <div role="status" aria-live="polite" className="overflow-hidden rounded-md border bg-surface">
+    <div
+      role="status"
+      aria-live="polite"
+      className="overflow-hidden rounded-xl border bg-surface shadow-[var(--shadow-card)]"
+    >
       <span className="sr-only">{rotulo}</span>
-      <div className="border-b bg-surface-muted/60 px-4 py-2.5">
-        <Skeleton className="h-3 w-40" />
+      <div className="border-b bg-surface-subtle px-4 py-3">
+        <Skeleton className="h-3 w-44" />
       </div>
       {Array.from({ length: linhas }, (_, i) => (
-        <div key={i} className="flex gap-4 border-b px-4 py-3 last:border-b-0">
+        <div key={i} className="flex gap-4 border-b px-4 py-3.5 last:border-b-0">
           {Array.from({ length: colunas }, (_, j) => (
-            <Skeleton key={j} className={cn("h-4", j === 0 ? "w-16" : "flex-1")} />
+            <Skeleton key={j} className={cn("h-4", j === 0 ? "w-20" : "flex-1")} />
           ))}
         </div>
       ))}
@@ -99,11 +108,11 @@ export function CarregandoBloco({ rotulo, className }: { rotulo?: string; classN
     <div
       role={rotulo ? "status" : undefined}
       aria-hidden={rotulo ? undefined : true}
-      className={cn("rounded-md border bg-surface p-5", className)}
+      className={cn("rounded-xl border bg-surface p-5 shadow-[var(--shadow-card)]", className)}
     >
       {rotulo ? <span className="sr-only">{rotulo}</span> : null}
       <Skeleton className="h-3 w-32" />
-      <Skeleton className="mt-4 h-7 w-24" />
+      <Skeleton className="mt-4 h-7 w-28" />
       <Skeleton className="mt-3 h-3 w-48" />
     </div>
   );

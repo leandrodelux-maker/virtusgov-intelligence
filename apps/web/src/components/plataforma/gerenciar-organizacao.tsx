@@ -72,7 +72,7 @@ export function GerenciarOrganizacao({ organizacao }: { organizacao: Organizacao
   const encerrada = dados.status_organizacao === "encerrada" || Boolean(dados.encerrada_em);
   return (
     <div className="space-y-6 p-4 sm:p-5">
-      <ResumoAssinatura assinatura={dados} nivelTitulo={3} />
+      <ResumoAssinatura assinatura={dados} nivelTitulo={3} compacto />
       {encerrada ? null : (
         <>
           <MudarPlano organizacao={organizacao} assinatura={dados} />
@@ -514,8 +514,12 @@ function DialogoBaixa({
       </p>
       <TextField
         id="fatura-referencia"
-        rotulo="Referência do pagamento (opcional)"
-        descricao="Ex.: número do comprovante ou da ordem bancária. Até 200 caracteres."
+        rotulo={paga ? "Referência do pagamento (opcional)" : "Motivo ou referência do cancelamento (opcional)"}
+        descricao={
+          paga
+            ? "Ex.: número do comprovante ou da ordem bancária. Até 200 caracteres."
+            : "Ex.: lançamento em duplicidade ou ajuste contratual. Até 200 caracteres."
+        }
         maxLength={200}
         value={referencia}
         onChange={(e) => setReferencia(e.target.value)}

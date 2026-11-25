@@ -60,9 +60,9 @@ export function AbaRelatorio({
         <div
           id={idRessalvas}
           tabIndex={-1}
-          className="rounded-md border border-l-[3px] border-l-warning bg-surface focus:outline-none focus-visible:outline-2"
+          className="scroll-mt-20 overflow-hidden rounded-xl border border-l-[3px] border-l-warning bg-surface shadow-[var(--shadow-card)]"
         >
-          <p className="flex items-center gap-2 border-b px-4 py-3 text-sm font-semibold">
+          <p className="flex items-center gap-2 border-b bg-warning/[0.05] px-4 py-3 font-display text-sm font-semibold">
             <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden="true" />
             {ressalvas.length === 0
               ? "Nenhuma ressalva registrada"
@@ -95,7 +95,7 @@ export function AbaRelatorio({
       </Secao>
 
       <Secao id="relatorio-resumo-titulo" titulo="Resumo do dossiê">
-        <dl className="grid gap-px overflow-hidden rounded-md border bg-border sm:grid-cols-2 xl:grid-cols-3">
+        <dl className="grid gap-px overflow-hidden rounded-xl border bg-border shadow-[var(--shadow-card)] sm:grid-cols-2 xl:grid-cols-3 sm:max-xl:[&>*:last-child:nth-child(odd)]:col-span-2">
           <Resumo termo="Plano de trabalho">
             <StatusPlano status={relatorio.plano_status} />
           </Resumo>

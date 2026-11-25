@@ -57,13 +57,12 @@ export function ListaAbas<T extends string>({
   }
 
   return (
-    // em telas estreitas as abas quebram linha: todas ficam visíveis (sem rolagem oculta)
-    <div className={cn("border-b", className)}>
+    <div className={cn("xl:border-b", className)}>
       <div
         role="tablist"
         aria-label={rotulo}
         onKeyDown={aoTeclar}
-        className="flex flex-wrap gap-x-1"
+        className="flex flex-wrap gap-1.5 xl:gap-x-1 xl:gap-y-0"
       >
         {abas.map((aba) => {
           const selecionada = aba.id === ativa;
@@ -79,11 +78,12 @@ export function ListaAbas<T extends string>({
               tabIndex={selecionada ? 0 : -1}
               onClick={() => aoSelecionar(aba.id)}
               className={cn(
-                "relative inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-t-md px-3 text-sm font-medium",
+                "relative inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium transition-colors",
+                "xl:h-11 xl:rounded-b-none xl:rounded-t-lg xl:border-0",
                 "outline-offset-[-2px] [&_svg]:size-4 [&_svg]:shrink-0",
                 selecionada
-                  ? "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
-                  : "text-muted-foreground hover:bg-surface-muted hover:text-foreground",
+                  ? "border-primary bg-primary/10 text-foreground xl:bg-transparent xl:font-semibold xl:after:absolute xl:after:inset-x-2 xl:after:bottom-0 xl:after:h-[2.5px] xl:after:rounded-full xl:after:bg-primary"
+                  : "border-border bg-surface text-muted-foreground hover:bg-surface-muted hover:text-foreground xl:bg-transparent",
               )}
             >
               {Icone ? (
@@ -119,7 +119,7 @@ export function PainelAba({
       aria-labelledby={idAba(idBase, id)}
       hidden={!ativa}
       tabIndex={0}
-      className={cn("pt-6 focus:outline-none focus-visible:outline-2", className)}
+      className={cn("pt-6", className)}
     >
       {children}
     </div>

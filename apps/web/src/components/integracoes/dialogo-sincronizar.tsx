@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { AlertaProblema } from "@/components/auth/estados";
 import { Button } from "@/components/ui/button";
-import { Dialogo, FOCO_INICIAL } from "@/components/ui/dialogo";
+import { Dialogo, FOCO_INICIAL, RodapeDialogo } from "@/components/ui/dialogo";
 import { TextField } from "@/components/ui/text-field";
 import { problemaDe } from "@/lib/api";
 import {
@@ -97,8 +97,8 @@ function Formulario({
         />
       ) : null}
       <AlertaProblema problema={sincronizar.isError ? problemaDe(sincronizar.error) : null} />
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" onClick={aoFechar}>
+      <RodapeDialogo>
+        <Button variant="secondary" onClick={aoFechar}>
           Cancelar
         </Button>
         <Button
@@ -108,7 +108,7 @@ function Formulario({
         >
           {sincronizar.isPending ? "Solicitando…" : "Confirmar sincronização"}
         </Button>
-      </div>
+      </RodapeDialogo>
     </form>
   );
 }

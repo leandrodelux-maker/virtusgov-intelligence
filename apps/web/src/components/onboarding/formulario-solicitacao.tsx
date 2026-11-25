@@ -117,7 +117,7 @@ export function FormularioSolicitacao() {
         placeholder="00.000.000/0000-00"
         value={dados.cnpj}
         erro={erro("cnpj")}
-        descricao="Numérico ou alfanumérico, com ou sem pontuação; os dígitos verificadores são conferidos."
+        descricao="Numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35), com ou sem pontuação; os dígitos verificadores são conferidos."
         onChange={(e) => alterar("cnpj", e.target.value.toUpperCase())}
       />
       <TextField

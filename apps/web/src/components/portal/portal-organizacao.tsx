@@ -45,21 +45,26 @@ function CabecalhoOrganizacao({ portal, slug }: { portal: Portal; slug: string }
   const cor = portal.cor_primaria && COR_HEX.test(portal.cor_primaria) ? portal.cor_primaria : COR_PADRAO_MARCA;
   const texto = avaliarCor(cor)?.textoLegivel ?? "#ffffff";
   return (
-    <header className="flex flex-wrap items-center gap-4 rounded-md p-5 sm:p-6" style={{ backgroundColor: cor, color: texto }}>
+    <header
+      className="flex flex-wrap items-center gap-5 rounded-2xl p-6 shadow-[var(--shadow-card)] sm:p-7"
+      style={{ backgroundColor: cor, color: texto }}
+    >
       {portal.tem_logo && logoVisivel ? (
         // logo servida pela própria origem (/api/v1/publico/{slug}/logo), compatível com a CSP
         // eslint-disable-next-line @next/next/no-img-element -- imagem da API (mesma origem), sem otimização do Next
         <img
           src={urlLogoPublica(slug)}
           alt={`Logo de ${portal.nome}`}
-          className="max-h-16 max-w-[10rem] rounded-sm bg-white object-contain p-1.5"
+          className="max-h-16 max-w-[10rem] rounded-xl bg-white object-contain p-2 shadow-xs"
           onError={() => setLogoVisivel(false)}
         />
       ) : null}
       <div className="min-w-0 space-y-1">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em]">Portal público · {rotuloTipo(portal.tipo)}</p>
-        <h1 className="text-2xl font-semibold leading-tight tracking-tight text-balance break-words">{portal.nome}</h1>
-        {portal.municipio_ibge ? <p className="text-sm">Município (código IBGE): {portal.municipio_ibge}</p> : null}
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.15em]">{rotuloTipo(portal.tipo)}</p>
+        <h1 className="font-display text-2xl font-bold leading-tight tracking-[-0.025em] text-balance break-words sm:text-[1.75rem]">
+          {portal.nome}
+        </h1>
+        {portal.municipio_ibge ? <p className="font-mono text-xs">Município (código IBGE): {portal.municipio_ibge}</p> : null}
       </div>
     </header>
   );
@@ -140,9 +145,13 @@ export function PortalOrganizacao({
               <h2 id="portal-publicacao" className="text-xl font-semibold leading-tight break-words">
                 {publicacao.titulo}
               </h2>
-              <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                Publicada em <time dateTime={publicacao.publicada_em}>{formatarInstante(publicacao.publicada_em)}</time> ·
-                SHA-256 do conteúdo: <HashVerificavel hash={publicacao.sha256} descricao="do conteúdo publicado" />
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span>
+                  Publicada em <time dateTime={publicacao.publicada_em}>{formatarInstante(publicacao.publicada_em)}</time>
+                </span>
+                <span className="inline-flex flex-wrap items-center gap-x-2">
+                  SHA-256 do conteúdo: <HashVerificavel hash={publicacao.sha256} descricao="do conteúdo publicado" />
+                </span>
               </p>
             </div>
             <ProjecaoPublicada projecao={publicacao.projecao} nivelTitulo={3} />
@@ -176,7 +185,7 @@ export function PortalOrganizacao({
               <li key={p.id}>
                 <Link
                   href={`${base}/${encodeURIComponent(p.id)}`}
-                  className="block h-full space-y-1.5 rounded-md border bg-surface p-4 hover:border-primary"
+                  className="cartao-superficie block h-full space-y-2 p-5 transition-all hover:border-primary hover:shadow-md"
                 >
                   <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     {TIPOS_PUBLICACAO[p.tipo] ?? p.tipo}

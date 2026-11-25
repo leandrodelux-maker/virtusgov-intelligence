@@ -144,7 +144,7 @@ export function PesquisaPrecos() {
             {pesquisa.grupos.map((grupo, indice) => (
               <GrupoDePrecos key={grupo.unidade ?? "__sem_unidade__"} grupo={grupo} indice={indice} />
             ))}
-            <section aria-labelledby="precos-metodologia" className="space-y-3 rounded-md border bg-surface p-4 sm:p-5">
+            <section aria-labelledby="precos-metodologia" className="cartao-superficie space-y-3 p-5 sm:p-6">
               <h3 id="precos-metodologia" className="text-base font-semibold leading-6">
                 Metodologia e ressalvas
               </h3>

@@ -132,7 +132,7 @@ export function ConsultaPlanos() {
             }
             rodape={
               consulta.hasNextPage ? (
-                <div className="flex justify-center border-t p-3">
+                <div className="flex justify-center">
                   <Button
                     variant="secondary"
                     size="sm"
@@ -143,7 +143,7 @@ export function ConsultaPlanos() {
                   </Button>
                 </div>
               ) : (
-                <p className="border-t px-4 py-2.5 text-sm text-muted-foreground">Fim da lista.</p>
+                <p className="text-sm text-muted-foreground">Fim da lista.</p>
               )
             }
           />
@@ -204,7 +204,7 @@ function FormularioFiltrosPlanos({
   const ativos = CAMPOS_FILTRO_PLANOS.filter((c) => filtros[c] !== undefined);
 
   return (
-    <section aria-labelledby="planos-filtros" className="rounded-md border bg-surface">
+    <section aria-labelledby="planos-filtros" className="cartao-superficie">
       <h2 id="planos-filtros" className="sr-only">
         Filtros
       </h2>
@@ -221,7 +221,7 @@ function FormularioFiltrosPlanos({
             id="plano-filtro-cnpj"
             rotulo={ROTULOS_FILTRO_PLANOS.cnpj}
             erro={erros.cnpj}
-            descricao="Numérico ou alfanumérico; pontos, barra e hífen são opcionais."
+            descricao="Numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35); pontos, barra e hífen são opcionais."
           >
             {(controle) => (
               <Input
@@ -291,9 +291,10 @@ function FormularioFiltrosPlanos({
               variant="secondary"
               aria-pressed={filtros.cnpj === cnpjOrganizacao}
               onClick={() => aoAplicar({ ...filtros, cnpj: cnpjOrganizacao })}
+              className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-left"
             >
               <Building2 aria-hidden="true" />
-              CNPJ da organização: {formatarCnpj(cnpjOrganizacao)}
+              <span>CNPJ da organização: {formatarCnpj(cnpjOrganizacao)}</span>
             </Button>
           ) : null}
           {temFiltrosPlanos(filtros) ? (

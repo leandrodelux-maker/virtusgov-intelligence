@@ -6,7 +6,7 @@ import { AlertaProblema } from "@/components/auth/estados";
 import type { ProblemaApi } from "@/lib/api";
 
 import { Button } from "./button";
-import { Dialogo } from "./dialogo";
+import { Dialogo, RodapeDialogo } from "./dialogo";
 
 /**
  * Confirmação de ações de impacto (publicar, suspender, mudar plano, lançar fatura, encerrar):
@@ -55,14 +55,14 @@ export function DialogoConfirmacao({
       <form noValidate onSubmit={enviar} className="space-y-4 p-5">
         {children}
         <AlertaProblema problema={problema} />
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant={perigo ? "perigo" : "primary"} carregando={carregando}>
-            {carregando ? (rotuloCarregando ?? "Enviando…") : rotuloConfirmar}
-          </Button>
+        <RodapeDialogo>
           <Button variant="secondary" onClick={aoFechar} {...(cancelarComFoco ? { "data-foco-inicial": true } : {})}>
             Cancelar
           </Button>
-        </div>
+          <Button type="submit" variant={perigo ? "perigo" : "primary"} carregando={carregando}>
+            {carregando ? (rotuloCarregando ?? "Enviando…") : rotuloConfirmar}
+          </Button>
+        </RodapeDialogo>
       </form>
     </Dialogo>
   );

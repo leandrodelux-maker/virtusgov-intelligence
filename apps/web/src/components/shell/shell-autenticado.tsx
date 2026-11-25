@@ -17,7 +17,7 @@ import { PaletaComandos } from "./paleta-comandos";
 import { useAnoSelecionado } from "./seletor-exercicio";
 
 const linkPular =
-  "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-foreground";
+  "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:text-foreground focus:shadow-md";
 
 /**
  * Shell da área autenticada. A sessão é validada no cliente (cookie HttpOnly; GET /sessao):
@@ -43,7 +43,13 @@ export function ShellAutenticado({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Suspense fallback={<EsqueletoShell><EstadoCarregando mensagem="Carregando…" /></EsqueletoShell>}>
+    <Suspense
+      fallback={
+        <EsqueletoShell>
+          <EstadoCarregando mensagem="Carregando…" />
+        </EsqueletoShell>
+      }
+    >
       <Shell sessao={guarda.sessao}>{children}</Shell>
     </Suspense>
   );
@@ -55,15 +61,15 @@ function EsqueletoShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh">
       <div
         aria-hidden="true"
-        className="hidden w-64 shrink-0 bg-sidebar text-sidebar-foreground lg:block recolhida:w-16"
+        className="hidden w-64 shrink-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:block recolhida:w-16"
       >
-        <div className="flex h-14 items-center border-b border-sidebar-foreground/10 px-4 recolhida:justify-center recolhida:px-0">
+        <div className="flex h-14 items-center border-b border-sidebar-border px-4 recolhida:justify-center recolhida:px-0">
           <Marca variante="sidebar" className="recolhida:[&>span]:hidden" />
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="h-14 border-b bg-surface" />
-        <main id="conteudo" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main id="conteudo" className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>
@@ -78,7 +84,6 @@ function Shell({ sessao, children }: { sessao: SessaoOut; children: ReactNode })
   const fecharPaleta = useCallback(() => setPaletaAberta(false), []);
   const fecharGaveta = useCallback(() => setGavetaAberta(false), []);
 
-  // Ctrl/Cmd+K abre (ou fecha) a busca global de qualquer página
   useEffect(() => {
     function aoTeclar(evento: KeyboardEvent) {
       if ((evento.ctrlKey || evento.metaKey) && !evento.altKey && evento.key.toLowerCase() === "k") {
@@ -107,16 +112,15 @@ function Shell({ sessao, children }: { sessao: SessaoOut; children: ReactNode })
             aoAbrirGaveta={() => setGavetaAberta(true)}
             aoAbrirPaleta={() => setPaletaAberta(true)}
           />
-          {/* a chave remonta as páginas ao trocar de organização: nenhum dado da anterior fica na tela */}
           <main
             key={sessao.organizacao_ativa ?? "sem-organizacao"}
             id="conteudo"
             tabIndex={-1}
-            className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
+            className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
           >
             {children}
           </main>
-          <footer className="flex flex-col gap-2 border-t px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <footer className="flex flex-col gap-2 border-t bg-surface/55 px-4 py-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
             <p>
               Dados públicos oficiais consolidados. Fonte e data de atualização indicadas em cada
               bloco; horários de Brasília.

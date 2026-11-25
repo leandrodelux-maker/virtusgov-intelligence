@@ -152,6 +152,11 @@ test.describe("Códigos de recuperação (API simulada)", () => {
     expect(conteudo).toContain(`01. ${NOVOS_CODIGOS_FIXTURE[0]}`);
     expect(conteudo).toContain(`10. ${NOVOS_CODIGOS_FIXTURE[9]}`);
 
+    // concluir exige confirmar que os códigos foram guardados (um clique acidental não os descarta)
+    await secao.getByRole("button", { name: "Já guardei os códigos" }).click();
+    await expect(lista).toHaveCount(1);
+    await expect(secao.getByText("Confirme que copiou ou baixou os códigos antes de concluir.")).toBeVisible();
+    await secao.getByLabel(/Copiei ou baixei os códigos/).check();
     // depois de guardar, os códigos somem da tela (exibidos uma única vez)
     await secao.getByRole("button", { name: "Já guardei os códigos" }).click();
     await expect(lista).toHaveCount(0);

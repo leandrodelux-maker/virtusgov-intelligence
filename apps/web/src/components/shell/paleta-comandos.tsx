@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { LoaderCircle, MapPin, Moon, Search, Sun } from "lucide-react";
+import { LoaderCircle, MapPin, Moon, Search, Sun, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -11,19 +11,20 @@ import { useMunicipios } from "@/lib/consultas";
 import { comAno } from "@/lib/exercicio";
 import { normalizarTexto } from "@/lib/formatacao";
 import { paginasBuscaVisiveis } from "@/lib/navegacao";
-import { useAdiado } from "@/lib/use-adiado";
 import { useTema } from "@/lib/tema";
+import { useAdiado } from "@/lib/use-adiado";
+import { cn } from "@/lib/utils";
 
 const classeItem =
-  "flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm text-foreground data-[selected=true]:bg-surface-muted [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
+  "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors data-[selected=true]:bg-primary/10 data-[selected=true]:shadow-[inset_3px_0_0_var(--primary)] [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-[selected=true]:[&_svg]:text-primary";
 const classeGrupo =
-  "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground";
+  "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:text-[0.6875rem] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-foreground";
 
 export const ATALHO_PALETA = "Control+K Meta+K";
 
 /**
  * Paleta de comandos (Ctrl/Cmd+K): navega entre as páginas disponíveis e busca municípios por
- * nome na base do IBGE (GET /api/v1/municipios?busca=). Teclado: ↑/↓, Enter, Esc.
+ * nome na base do IBGE. Teclado: ↑/↓, Enter, Esc.
  */
 export function PaletaComandos({
   aberta,
@@ -34,7 +35,6 @@ export function PaletaComandos({
   aberta: boolean;
   aoFechar: () => void;
   ano: number | null;
-  /** Páginas exclusivas da plataforma só aparecem para o administrador global. */
   adminPlataforma: boolean;
 }) {
   return (
@@ -44,7 +44,7 @@ export function PaletaComandos({
       titulo="Busca global"
       descricao="Navegue entre as páginas ou busque um município pelo nome."
       semCabecalho
-      className="max-w-xl"
+      className="max-w-xl overflow-hidden"
     >
       <ConteudoPaleta aoFechar={aoFechar} ano={ano} adminPlataforma={adminPlataforma} />
     </Dialogo>
@@ -85,21 +85,29 @@ function ConteudoPaleta({
 
   return (
     <Command label="Busca global" shouldFilter={false} loop vimBindings={false}>
-      <div className="flex items-center gap-2 border-b px-4 focus-within:shadow-[inset_0_-2px_0_var(--focus-ring)]">
-        <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div className="flex items-center gap-2.5 border-b bg-surface-subtle/60 px-4 focus-within:shadow-[inset_0_-2px_0_var(--focus-ring)]">
+        <Search className="size-4 shrink-0 text-primary" aria-hidden="true" />
         <Command.Input
           value={termo}
           onValueChange={setTermo}
           {...FOCO_INICIAL}
           placeholder="Buscar páginas e municípios…"
-          className="h-12 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm"
+          className="h-13 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm"
         />
-        <kbd className="hidden rounded-sm border px-1.5 py-0.5 text-[0.6875rem] text-muted-foreground sm:inline">
+        <kbd className="hidden rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[0.6875rem] text-muted-foreground sm:inline">
           Esc
         </kbd>
+        <button
+          type="button"
+          onClick={aoFechar}
+          aria-label="Fechar busca"
+          className="-mr-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
       </div>
-      <Command.List className="max-h-[min(24rem,55dvh)] overflow-y-auto p-2">
-        <Command.Empty className="px-3 py-6 text-center text-sm text-muted-foreground">
+      <Command.List className="max-h-[min(25rem,56dvh)] overflow-y-auto p-2">
+        <Command.Empty className="px-3 py-8 text-center text-sm text-muted-foreground">
           {carregandoMunicipios ? "Buscando…" : "Nenhum resultado encontrado."}
         </Command.Empty>
 
@@ -153,9 +161,10 @@ function ConteudoPaleta({
               >
                 <MapPin aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">
-                  {municipio.nome} <span className="text-muted-foreground">— {municipio.uf}</span>
+                  {municipio.nome}{" "}
+                  <span className="text-muted-foreground">— {municipio.uf}</span>
                 </span>
-                <span className="text-xs tabular-nums text-muted-foreground">
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
                   IBGE {municipio.codigo_ibge}
                 </span>
               </Command.Item>
@@ -179,10 +188,15 @@ function ConteudoPaleta({
           </Command.Group>
         ) : null}
       </Command.List>
-      <p className="flex flex-wrap gap-x-4 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground">
-        <span>↑ ↓ para navegar</span>
-        <span>Enter para abrir</span>
-        <span>Esc para fechar</span>
+      <p
+        className={cn(
+          "flex flex-wrap gap-x-4 gap-y-1 border-t bg-surface-subtle/60 px-4 py-2.5 text-xs text-muted-foreground",
+          buscaMunicipios && "hidden sm:flex",
+        )}
+      >
+        <span className="hidden sm:inline">↑ ↓ para navegar</span>
+        <span className="hidden sm:inline">Enter para abrir</span>
+        <span className="hidden sm:inline">Esc para fechar</span>
         {!buscaMunicipios ? <span>Digite 2 letras para buscar municípios</span> : null}
       </p>
     </Command>

@@ -78,7 +78,7 @@ export function FormularioFiltros({
   const ativos = descreverFiltros(filtros);
 
   return (
-    <section aria-labelledby="filtros-titulo" className="rounded-md border bg-surface">
+    <section aria-labelledby="filtros-titulo" className="cartao-superficie">
       <h2 id="filtros-titulo" className="sr-only">
         Filtros
       </h2>
@@ -149,7 +149,7 @@ export function FormularioFiltros({
             id="filtro-cnpj"
             rotulo={ROTULOS_FILTRO.cnpj}
             erro={erros.cnpj}
-            descricao="Numérico ou alfanumérico (letras de A a Z). Mostra também os valores por fase dos documentos desse favorecido."
+            descricao="Numérico ou alfanumérico (ex.: 12.ABC.345/01DE-35). Mostra também os valores por fase dos documentos desse favorecido."
           >
             {(controle) => (
               <Input
@@ -237,12 +237,12 @@ export function FormularioFiltros({
               const descricao = descreverFiltros({ [campo]: filtros[campo] })[0] ?? campo;
               return (
                 <li key={campo}>
-                  <span className="inline-flex items-center gap-1 rounded-sm border bg-surface-muted py-0.5 pl-2 pr-0.5 text-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full border bg-surface-subtle py-0.5 pl-2.5 pr-1 text-xs font-medium">
                     {descricao}
                     <button
                       type="button"
                       onClick={() => remover(campo)}
-                      className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
+                      className="inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                       <span className="sr-only">Remover filtro {descricao}</span>

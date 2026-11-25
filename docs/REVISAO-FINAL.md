@@ -101,7 +101,13 @@ Depois, as etapas finais já combinadas: P32 (Coolify) e o backup externo.
   - sem rolagem horizontal da página;
   - tokens de cor dentro do AA;
   - avisos de transparência íntegros.
-- **Situação:** **recebido; ainda não conferido pelo Claude Code** contra as regras do domínio e de acessibilidade; aguarda aprovação humana. Nenhuma proposta foi implementada.
+- **Situação (atualizada em 24/11/2026):** a pedido do usuário ("valide e execute"), as 23 propostas foram **conferidas no código e integradas** na branch `revisao-gemini-2026-11-24`. O detalhe está em `docs/revisoes/integracao-gemini-2026-11-24.md`:
+  - 20 confirmadas;
+  - 2 aceitas com ajuste (REV-01 e REV-09);
+  - 1 recusada em parte (REV-22, item 3);
+  - 3 itens opcionais adiados.
+
+  Suíte Playwright: 533 testes, 0 falhas. Falta decidir o **merge** da branch na `etapa-16`.
 
 | Severidade | Propostas |
 |---|---|

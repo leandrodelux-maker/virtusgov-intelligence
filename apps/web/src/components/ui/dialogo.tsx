@@ -8,8 +8,6 @@ import { cn } from "@/lib/utils";
 /**
  * Diálogo modal sobre o <dialog> nativo (showModal): foco preso no diálogo, fundo inerte,
  * Esc para fechar e devolução do foco ao elemento de origem — sem dependências.
- * O foco inicial vai para o elemento marcado com `data-foco-inicial` (ou, sem ele, para o
- * primeiro elemento focável, como faz o navegador).
  */
 export const FOCO_INICIAL = { "data-foco-inicial": true } as const;
 export interface DialogoProps {
@@ -29,10 +27,11 @@ export interface DialogoProps {
 
 const POSICOES = {
   centro:
-    "m-auto mt-[10vh] max-h-[80dvh] w-[calc(100%-2rem)] max-w-lg rounded-lg border shadow-lg",
+    "m-auto mt-[5dvh] max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg rounded-2xl border shadow-[var(--shadow-elevated)] sm:mt-[10vh] sm:max-h-[80dvh]",
   direita:
-    "ml-auto mr-0 h-dvh max-h-dvh w-full max-w-2xl border-l shadow-lg sm:w-[min(42rem,100%)]",
-  esquerda: "mr-auto ml-0 h-dvh max-h-dvh w-[min(18rem,85vw)] max-w-none border-r shadow-lg",
+    "ml-auto mr-0 h-dvh max-h-dvh w-full max-w-2xl border-l shadow-[var(--shadow-elevated)] sm:w-[min(44rem,100%)]",
+  esquerda:
+    "mr-auto ml-0 h-dvh max-h-dvh w-[min(18.5rem,85vw)] max-w-none border-r shadow-[var(--shadow-elevated)]",
 } as const;
 
 export function Dialogo({
@@ -65,17 +64,14 @@ export function Dialogo({
       ref={ref}
       aria-labelledby={idTitulo}
       aria-describedby={descricao ? idDescricao : undefined}
-      // o React propaga onClose pela árvore: um diálogo aninhado (ex.: confirmação dentro de uma
-      // gaveta) não pode fechar o diálogo que o contém
       onClose={(evento) => {
         if (evento.target === evento.currentTarget) aoFechar();
       }}
-      // clique no véu (fora do conteúdo) fecha
       onClick={(evento) => {
         if (evento.target === evento.currentTarget) aoFechar();
       }}
       className={cn(
-        "bg-surface p-0 text-foreground open:flex open:flex-col",
+        "bg-surface-elevated p-0 text-foreground open:flex open:flex-col",
         POSICOES[posicao],
         className,
       )}
@@ -85,9 +81,9 @@ export function Dialogo({
           {titulo}
         </h2>
       ) : (
-        <div className="flex items-start justify-between gap-4 border-b px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b bg-surface-subtle/60 px-5 py-4">
           <div className={cn("min-w-0 space-y-1", tituloOculto && "sr-only")}>
-            <h2 id={idTitulo} className="text-base font-semibold leading-6">
+            <h2 id={idTitulo} className="font-display text-base font-semibold leading-6">
               {titulo}
             </h2>
             {descricao ? (
@@ -99,7 +95,7 @@ export function Dialogo({
           <button
             type="button"
             onClick={aoFechar}
-            className="-mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-muted hover:text-foreground"
+            className="-mr-1 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
           >
             <X className="size-4" aria-hidden="true" />
             <span className="sr-only">Fechar</span>
@@ -113,5 +109,22 @@ export function Dialogo({
       ) : null}
       {aberto ? <div className="min-h-0 flex-1 overflow-y-auto">{children}</div> : null}
     </dialog>
+  );
+}
+
+/**
+ * Rodapé de ações de um diálogo: fica preso ao fim da área rolável (sticky).
+ * Ordem padrão: [Cancelar] [Ação principal], alinhados à direita.
+ */
+export function RodapeDialogo({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        "sticky bottom-0 z-10 -mx-5 -mb-5 flex flex-wrap items-center justify-end gap-2 border-t bg-surface-elevated/95 px-5 py-3.5 backdrop-blur-xs",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }

@@ -25,7 +25,7 @@ interface NavegacaoPrincipalProps {
 }
 
 const classeItem =
-  "group relative flex h-9 w-full items-center gap-2.5 rounded-md px-3 text-sm outline-offset-[-2px] focus-visible:outline-accent";
+  "group relative flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-[0.84375rem] transition-colors outline-offset-[-2px] focus-visible:outline-accent";
 
 /**
  * Navegação principal (ESPECIFICACAO.md). Módulos ainda não implementados ficam visíveis,
@@ -41,8 +41,6 @@ export function NavegacaoPrincipal({
   const prefixo = useId();
   const [dica, setDica] = useState<Dica | null>(null);
 
-  // Dica visual (posição fixa, fora da área rolável) só com a barra recolhida; o nome
-  // acessível de cada item já é o texto do rótulo.
   function mostrarDica(evento: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>, texto: string) {
     if (!recolhivel || !document.documentElement.hasAttribute("data-barra-lateral")) return;
     const caixa = evento.currentTarget.getBoundingClientRect();
@@ -59,15 +57,15 @@ export function NavegacaoPrincipal({
   }
 
   return (
-    <nav aria-label="Navegação principal" className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+    <nav aria-label="Navegação principal" className="min-h-0 flex-1 overflow-y-auto px-2.5 py-4">
       {navegacaoVisivel(adminPlataforma).map((grupo) => {
         const idGrupo = `${prefixo}-${grupo.titulo}`;
         return (
-          <div key={grupo.titulo} className="mb-4 last:mb-0">
+          <div key={grupo.titulo} className="mb-5 last:mb-0">
             <p
               id={idGrupo}
               className={cn(
-                "px-3 pb-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/70",
+                "px-3 pb-1.5 text-[0.65625rem] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/55",
                 recolhivel && "recolhida:sr-only",
               )}
             >
@@ -76,7 +74,7 @@ export function NavegacaoPrincipal({
             {recolhivel ? (
               <span
                 aria-hidden="true"
-                className="mx-3 mb-2 hidden border-t border-sidebar-foreground/15 recolhida:block"
+                className="mx-3 mb-2 hidden border-t border-sidebar-border recolhida:block"
               />
             ) : null}
             <ul aria-labelledby={idGrupo} className="space-y-0.5">
@@ -87,7 +85,7 @@ export function NavegacaoPrincipal({
                     <li key={item.rotulo}>
                       <span
                         aria-disabled="true"
-                        className={cn(classeItem, "cursor-not-allowed text-sidebar-foreground/60")}
+                        className={cn(classeItem, "cursor-not-allowed text-sidebar-foreground/50")}
                         onMouseEnter={(e) => mostrarDica(e, `${item.rotulo} — ${ROTULO_EM_BREVE}`)}
                         onMouseLeave={esconderDica}
                       >
@@ -95,7 +93,7 @@ export function NavegacaoPrincipal({
                         {rotulo(item)}
                         <span
                           className={cn(
-                            "shrink-0 rounded-sm border border-sidebar-foreground/25 px-1 text-[0.5625rem] font-medium uppercase leading-4 tracking-wide text-sidebar-foreground/70",
+                            "shrink-0 rounded-full border border-sidebar-foreground/20 px-1.5 text-[0.5625rem] font-medium uppercase leading-4 tracking-wide text-sidebar-foreground/65",
                             recolhivel && "recolhida:sr-only",
                           )}
                         >
@@ -119,18 +117,23 @@ export function NavegacaoPrincipal({
                       className={cn(
                         classeItem,
                         ativo
-                          ? "bg-sidebar-foreground/12 font-medium text-sidebar-foreground"
-                          : "text-sidebar-foreground/85 hover:bg-sidebar-foreground/8 hover:text-sidebar-foreground",
+                          ? "bg-sidebar-elevated font-medium text-white shadow-[inset_0_0_0_1px_rgb(45_212_191/0.22)]"
+                          : "text-sidebar-foreground/80 hover:bg-sidebar-elevated/70 hover:text-white",
                       )}
                     >
                       {ativo ? (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent"
+                          className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-accent"
                         />
                       ) : null}
                       <Icone
-                        className={cn("size-4 shrink-0", ativo && "text-accent")}
+                        className={cn(
+                          "size-4 shrink-0 transition-colors",
+                          ativo
+                            ? "text-accent"
+                            : "text-sidebar-foreground/65 group-hover:text-sidebar-foreground",
+                        )}
                         aria-hidden="true"
                       />
                       {rotulo(item)}
@@ -146,7 +149,7 @@ export function NavegacaoPrincipal({
         <span
           aria-hidden="true"
           style={{ top: dica.topo, left: dica.esquerda }}
-          className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-sm bg-foreground px-2 py-1 text-xs font-medium text-background shadow-md"
+          className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-md bg-foreground px-2.5 py-1 text-xs font-medium text-background shadow-md"
         >
           {dica.texto}
         </span>

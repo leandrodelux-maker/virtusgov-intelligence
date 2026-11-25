@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { ApiStatus } from "@/components/api-status";
 import { Marca } from "@/components/marca";
+import { AlternarTema } from "@/components/shell/alternar-tema";
 
 /**
  * Páginas públicas de leitura (portal da organização): sem login e fora do shell autenticado.
@@ -17,10 +18,15 @@ export default function PublicoLayout({ children }: { children: ReactNode }) {
       >
         Pular para o conteúdo
       </a>
-      <header className="border-b bg-surface">
+      <header className="sticky top-0 z-30 border-b border-border/85 bg-surface/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Marca />
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Portal público</p>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              Portal público
+            </span>
+            <AlternarTema />
+          </div>
         </div>
       </header>
       <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 focus:outline-none sm:px-6">

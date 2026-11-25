@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { AlertaProblema } from "@/components/auth/estados";
 import { Button } from "@/components/ui/button";
-import { Dialogo, FOCO_INICIAL } from "@/components/ui/dialogo";
+import { Dialogo, FOCO_INICIAL, RodapeDialogo } from "@/components/ui/dialogo";
 import { GrupoRadio } from "@/components/ui/grupo-radio";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -193,15 +193,15 @@ function Conteudo({
         </Campo>
       </div>
       <AlertaProblema problema={alterar.isError ? problemaDe(alterar.error) : null} />
-      <div className="flex flex-wrap gap-3">
+      <RodapeDialogo>
+        <Button variant="secondary" onClick={aoCancelar}>
+          Cancelar
+        </Button>
         <Button type="submit" carregando={alterar.isPending}>
           {alterar.isPending ? null : <Save aria-hidden="true" />}
           {alterar.isPending ? "Salvando…" : "Salvar alterações"}
         </Button>
-        <Button variant="secondary" onClick={aoCancelar}>
-          Cancelar
-        </Button>
-      </div>
+      </RodapeDialogo>
     </form>
   );
 }

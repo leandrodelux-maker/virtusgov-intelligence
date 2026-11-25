@@ -6,73 +6,117 @@
 @custom-variant recolhida (&:is([data-barra-lateral="recolhida"] *));
 
 /*
- * Tokens do design system VirtusGov (ADR 0001, D12). Paleta institucional:
- * navy #0B1424 / #1A304C, teal #087E8B, destaque #36D4BD, fundo #F1F5F9.
- * Componentes consomem apenas tokens semânticos — nunca cores literais.
+ * Design System VirtusGov Intelligence v2.0
+ * Paleta institucional de precisão:
+ * - Claro: Porcelain Canvas (#F6F8FB), Pure Surface (#FFFFFF), Obsidian Navy (#0A1628),
+ *   Petrol Authority (#07727E).
+ * - Escuro: Obsidian Midnight (#070E1A), Elevated Slate (#0E192B), Intelligence Teal (#2DD4BF).
+ * Todos os pares de texto/superfície atendem WCAG 2.2 AA (>= 4,5:1 texto; >= 3:1 controles).
  */
 :root {
-  --brand-navy-950: #0b1424;
+  --brand-navy-950: #08101e;
+  --brand-navy-900: #0f1d32;
   --brand-navy-800: #1a304c;
-  --brand-teal-700: #087e8b;
-  --brand-teal-300: #36d4bd;
+  --brand-teal-700: #07727e;
+  --brand-teal-600: #087e8b;
+  --brand-teal-300: #2dd4bf;
 
-  --background: #f1f5f9;
-  --foreground: #0b1424;
+  --background: #f6f8fb;
+  --foreground: #0a1628;
   --surface: #ffffff;
-  --surface-muted: #e8eef4;
-  --border: #d3dce6;
-  /* Borda de controles de formulário: contraste >= 3:1 sobre surface e background (WCAG 1.4.11). */
-  --input: #7b8ca2;
-  --muted-foreground: #4a5b70;
-  /* Teal da marca escurecido levemente: texto primário >= 4,5:1 também sobre o fundo #F1F5F9
-     (o #087E8B puro dá 4,39:1). A marca #087E8B segue no anel de foco e no símbolo. */
-  --primary: #077a87;
-  --primary-hover: #066a75;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-muted: #edf2f7;
+  --border: #dfe6ef;
+  --border-strong: #c5d1e0;
+  /* Borda de controles de formulário: contraste >= 3,3:1 sobre surface e background (WCAG 1.4.11). */
+  --input: #76889e;
+  --muted-foreground: #47586e;
+  /* Petrol Authority: >= 5,4:1 sobre branco e >= 5,1:1 sobre #F6F8FB; branco sobre ele = 5,4:1. */
+  --primary: #07727e;
+  --primary-hover: #055e68;
   --primary-foreground: #ffffff;
-  --accent: var(--brand-teal-300);
-  --accent-foreground: var(--brand-navy-950);
-  --sidebar: var(--brand-navy-950);
-  --sidebar-foreground: #e6edf5;
-  --success: #1f7a4d;
+  --accent: #2dd4bf;
+  --accent-foreground: #08101e;
+
+  --sidebar: #08101e;
+  --sidebar-elevated: #0f1c31;
+  --sidebar-border: #192a44;
+  --sidebar-foreground: #e6eef7;
+
+  --success: #16794b;
   --warning: #9a5b00;
   --danger: #b42318;
-  /* Texto sobre --danger (botões de ação destrutiva): >= 4,5:1 nos dois temas. */
   --danger-foreground: #ffffff;
-  --focus-ring: #087e8b;
-  /* Véu atrás de diálogos modais. */
-  --overlay: rgb(11 20 36 / 0.55);
-  --radius: 0.375rem;
+  --focus-ring: #07727e;
+  --overlay: rgb(8 16 30 / 0.58);
+
+  --chart-1: #07727e;
+  --chart-2: #1e3a5f;
+  --chart-3: #0d9488;
+  --chart-4: #b45309;
+  --chart-5: #475569;
+  --chart-6: #4f46e5;
+
+  --shadow-card: 0 1px 2px rgb(10 22 40 / 0.04), 0 1px 3px rgb(10 22 40 / 0.03);
+  --shadow-elevated: 0 12px 32px -10px rgb(10 22 40 / 0.14), 0 4px 12px -4px rgb(10 22 40 / 0.06);
+  --radius: 0.5rem;
 }
 
 .dark {
-  --background: #0b1424;
-  --foreground: #e6edf5;
-  --surface: #111d31;
-  --surface-muted: #1a304c;
-  --border: #29405f;
-  --input: #5a7598;
-  --muted-foreground: #9fb0c4;
-  --primary: var(--brand-teal-300);
-  --primary-hover: #5fe0cd;
-  --primary-foreground: #0b1424;
-  --accent: var(--brand-teal-300);
-  --accent-foreground: #0b1424;
-  --sidebar: #070e1a;
-  --sidebar-foreground: #e6edf5;
-  --success: #4ccb8a;
-  --warning: #f0b44c;
+  --background: #070e1a;
+  --foreground: #eaf0f7;
+  --surface: #0e192b;
+  --surface-elevated: #132238;
+  --surface-subtle: #0b1526;
+  --surface-muted: #182942;
+  --border: #223654;
+  --border-strong: #324c70;
+  --input: #5d789b;
+  --muted-foreground: #9bb0c9;
+
+  --primary: #2dd4bf;
+  --primary-hover: #5eead4;
+  --primary-foreground: #070e1a;
+  --accent: #2dd4bf;
+  --accent-foreground: #070e1a;
+
+  --sidebar: #050b14;
+  --sidebar-elevated: #0d182a;
+  --sidebar-border: #172740;
+  --sidebar-foreground: #e6eef7;
+
+  --success: #3dd68c;
+  --warning: #f5b841;
   --danger: #ff7a6e;
-  --danger-foreground: #0b1424;
-  --focus-ring: #36d4bd;
-  --overlay: rgb(0 0 0 / 0.65);
+  --danger-foreground: #070e1a;
+  --focus-ring: #2dd4bf;
+  --overlay: rgb(2 6 14 / 0.72);
+
+  --chart-1: #2dd4bf;
+  --chart-2: #60a5fa;
+  --chart-3: #34d399;
+  --chart-4: #f5b841;
+  --chart-5: #94a3b8;
+  --chart-6: #a78bfa;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(255 255 255 / 0.02) inset;
+  --shadow-elevated: 0 18px 42px -12px rgb(0 0 0 / 0.62), 0 6px 16px -6px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
+  --font-display: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: var(--font-sans), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-subtle: var(--surface-subtle);
   --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
@@ -81,15 +125,19 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-sidebar: var(--sidebar);
+  --color-sidebar-elevated: var(--sidebar-elevated);
+  --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-focus-ring: var(--focus-ring);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
+
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 @layer base {
@@ -98,6 +146,8 @@
   }
   html {
     color-scheme: light;
+    /* âncoras e foco programático não ficam sob o cabeçalho fixo (h-14) */
+    scroll-padding-top: 4.5rem;
   }
   html.dark {
     color-scheme: dark;
@@ -105,7 +155,11 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-feature-settings: "tnum" 1;
+    font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "tnum" 1;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
   }
   :focus-visible {
     outline: 2px solid var(--focus-ring);
@@ -117,5 +171,44 @@
   }
   dialog::backdrop {
     background: var(--overlay);
+    backdrop-filter: blur(2px);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Superfície analítica com elevação discreta de precisão corporativa */
+@utility cartao-superficie {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+/* Superfície elevada (modais, popovers, destaques executivos) */
+@utility cartao-elevado {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* Sombra nas bordas de áreas com rolagem horizontal (fundos "local" sobre fundos "scroll"):
+   só aparece do lado em que há conteúdo fora da vista, sem JavaScript. */
+@utility sombra-rolagem-x {
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right center / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in oklab, var(--foreground) 20%, transparent), transparent)
+      left center / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--foreground) 20%, transparent), transparent)
+      right center / 0.75rem 100% no-repeat scroll;
+  background-color: var(--surface);
 }

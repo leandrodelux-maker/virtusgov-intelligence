@@ -7,7 +7,7 @@ import { AlertaProblema } from "@/components/auth/estados";
 import { podeGerenciarBuscas, useSessaoAtiva } from "@/components/shell/contexto";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialogo, FOCO_INICIAL } from "@/components/ui/dialogo";
+import { Dialogo, FOCO_INICIAL, RodapeDialogo } from "@/components/ui/dialogo";
 import { TextField } from "@/components/ui/text-field";
 import { problemaDe } from "@/lib/api";
 import {
@@ -313,14 +313,14 @@ function FormularioSalvar({
         }}
       />
       <AlertaProblema problema={salvar.isError ? problemaDe(salvar.error) : null} />
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="ghost" onClick={aoFechar}>
+      <RodapeDialogo>
+        <Button variant="secondary" onClick={aoFechar}>
           Cancelar
         </Button>
         <Button type="submit" carregando={salvar.isPending}>
           {salvar.isPending ? "Salvando…" : "Salvar busca"}
         </Button>
-      </div>
+      </RodapeDialogo>
     </form>
   );
 }

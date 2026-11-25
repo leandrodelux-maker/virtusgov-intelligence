@@ -319,13 +319,13 @@ function EnvioLogo() {
         descricao="PNG ou JPEG, até 256 KB. O tipo é conferido pelo conteúdo do arquivo (não só pela extensão)."
       >
         {(controle) => (
-          <Input
+          <input
             {...controle}
             type="file"
             accept="image/png,image/jpeg"
-            className="h-auto py-1.5"
             disabled={enviar.isPending}
             onChange={escolher}
+            className="block w-full min-w-0 max-w-xl text-sm text-foreground file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border file:border-input file:bg-surface file:px-3 file:text-sm file:font-medium file:text-foreground hover:file:bg-surface-muted disabled:opacity-60"
           />
         )}
       </Campo>
@@ -336,7 +336,7 @@ function EnvioLogo() {
           <img
             src={previa}
             alt={`Prévia da logo escolhida (${arquivo.name})`}
-            className="max-h-20 max-w-[12rem] rounded-sm border bg-surface object-contain p-1"
+            className="max-h-20 max-w-[12rem] rounded-sm border bg-white object-contain p-1"
           />
           <p className="text-sm text-muted-foreground">
             {arquivo.name} · {formatarBytes(arquivo.size)}

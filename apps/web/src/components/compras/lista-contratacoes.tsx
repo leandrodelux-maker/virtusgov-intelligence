@@ -308,7 +308,10 @@ function FiltrosContratacoesForm({
               autoComplete="off"
               maxLength={7}
               placeholder="7 dígitos"
-              onChange={(e) => setValores((v) => ({ ...v, municipio_ibge: e.target.value }))}
+              onChange={(e) => {
+                setValores((v) => ({ ...v, municipio_ibge: e.target.value }));
+                if (erros.municipio_ibge) setErros((a) => ({ ...a, municipio_ibge: undefined }));
+              }}
             />
           )}
         </Campo>
@@ -359,14 +362,14 @@ function FiltrosContratacoesForm({
         ) : null}
         {municipio ? (
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
-            className="h-auto min-h-9 whitespace-normal py-1.5 text-left"
+            className="h-auto min-h-9 max-w-full shrink whitespace-normal py-1.5 text-left aria-pressed:border-primary aria-pressed:bg-primary/10"
             aria-pressed={filtros.municipio_ibge === municipio.codigo_ibge}
             onClick={() => aoAplicar({ ...filtros, municipio_ibge: municipio.codigo_ibge })}
           >
             <MapPin aria-hidden="true" />
-            Município da organização: {municipio.nome} — {municipio.uf}
+            Usar município da organização: {municipio.nome} — {municipio.uf}
           </Button>
         ) : null}
       </div>

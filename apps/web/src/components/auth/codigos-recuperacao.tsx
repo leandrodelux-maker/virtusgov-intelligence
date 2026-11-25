@@ -1,11 +1,12 @@
 "use client";
 
 import { Download, KeyRound, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DialogoConfirmacao } from "@/components/ui/dialogo-confirmacao";
+import { FieldError } from "@/components/ui/field-error";
 import { PasswordField } from "@/components/ui/password-field";
 import { problemaDe, type ProblemaApi } from "@/lib/api";
 import { formatarInstante } from "@/lib/formatacao";
@@ -192,6 +193,20 @@ function DialogoGerar({
 }
 
 function CodigosGerados({ gerados, email, aoConcluir }: { gerados: Gerados; email: string; aoConcluir: () => void }) {
+  // os códigos somem ao concluir e não podem ser vistos de novo: exige confirmação explícita
+  const idGuardados = useId();
+  const [guardados, setGuardados] = useState(false);
+  const [erroGuardados, setErroGuardados] = useState<string | undefined>();
+
+  function concluir() {
+    if (!guardados) {
+      setErroGuardados("Confirme que copiou ou baixou os códigos antes de concluir.");
+      document.getElementById(idGuardados)?.focus();
+      return;
+    }
+    aoConcluir();
+  }
+
   const geradosEm = formatarInstante(gerados.gerados_em);
 
   function baixar() {
@@ -234,7 +249,25 @@ function CodigosGerados({ gerados, email, aoConcluir }: { gerados: Gerados; emai
           Baixar .txt
         </Button>
       </div>
-      <Button variant="ghost" size="sm" onClick={aoConcluir}>
+      <div className="space-y-1">
+        <label className="flex items-start gap-3 text-sm leading-6">
+          <input
+            id={idGuardados}
+            type="checkbox"
+            checked={guardados}
+            aria-invalid={erroGuardados ? true : undefined}
+            aria-describedby={erroGuardados ? `${idGuardados}-erro` : undefined}
+            onChange={(e) => {
+              setGuardados(e.target.checked);
+              setErroGuardados(undefined);
+            }}
+            className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
+          />
+          Copiei ou baixei os códigos e guardei em local seguro. Sei que eles não serão exibidos de novo.
+        </label>
+        <FieldError id={`${idGuardados}-erro`}>{erroGuardados}</FieldError>
+      </div>
+      <Button variant="secondary" size="sm" onClick={concluir}>
         Já guardei os códigos
       </Button>
     </div>
